@@ -154,7 +154,7 @@ lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
       simp only [← natCast_zsmul, Equiv.subRight_apply]
       rw [← neg_zsmul]
       apply torsion_mul_eq (p := p)
-      simp only [Lean.Omega.Fin.ofNat_val_sub, Fin.is_le', Nat.cast_sub, Int.emod_def, neg_sub,
+      simp only [Fin.coe_sub, Int.natCast_mod, Nat.cast_add, Fin.is_le', Nat.cast_sub, Int.emod_def, neg_sub,
         Int.modEq_iff_add_fac]
       use ((↑p.m - ↑↑j + ↑↑i) / ↑p.m) - 1
       ring
@@ -216,7 +216,7 @@ lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
       simp only [← natCast_zsmul, Equiv.subRight_apply]
       rw [←neg_zsmul]
       apply torsion_mul_eq (p := p)
-      simp only [Lean.Omega.Fin.ofNat_val_sub, Fin.is_le', Nat.cast_sub, Int.emod_def,
+      simp only [Fin.coe_sub, Int.natCast_mod, Nat.cast_add, Fin.is_le', Nat.cast_sub, Int.emod_def,
         Int.modEq_iff_add_fac]
       use ((↑p.m - ↑↑j + ↑↑i) / ↑p.m) - 1
       ring
