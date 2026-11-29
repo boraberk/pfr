@@ -967,12 +967,7 @@ lemma offDiag_mul_sum {m : ℕ} (f : Fin m → Fin m → ℝ) (c : ℝ) :
   all_goals simp [h]
 
 lemma offDiag_sum_le {m : ℕ} (f g : Fin m → Fin m → ℝ) (h : ∀ j k, j ≠ k → f j k ≤ g j k) :
-    offDiag_sum f ≤ offDiag_sum g := by
-  apply Finset.sum_le_sum; intro j _
-  apply Finset.sum_le_sum; intro k _
-  by_cases hjk : j = k
-  · simp [hjk]
-  simp [hjk, h j k hjk]
+    offDiag_sum f ≤ offDiag_sum g := by bound
 
 set_option linter.flexible false in
 /-- To prove multidist_ruzsa_I, we first establish a special case when the random variables are
