@@ -277,7 +277,7 @@ lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurabl
     congr 1
     rw [AY']
   have : KL[X + Z ; μ # Y + Z; μ] ≤ ∑ s, w s * KL[X' s ; μ # Y' s ; μ] := by
-    apply KLDiv_of_convex (fun s _ ↦ by positivity)
+    apply KLDiv_of_convex (by aesop)
     · omega
     · omega
     · intro s _ x
@@ -342,7 +342,7 @@ lemma condKLDiv_eq {S : Type*} [MeasurableSpace S] [Finite S] [MeasurableSinglet
   congr
   have hXg : (μ.map X).real {g} ≠ 0 := by
     intro h
-    rw [this, Finset.sum_eq_zero_iff_of_nonneg (fun a ha ↦ by positivity)] at h
+    rw [this, Finset.sum_eq_zero_iff_of_nonneg (by bound)] at h
     specialize h s (Finset.mem_univ _)
     rw [mul_eq_zero] at h
     tauto
@@ -368,7 +368,7 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
     apply h'g
     rw [measureReal_eq_zero_iff]
     apply habs
-    exact (ν'.null_iff_toMeasure_null {g}).mpr h
+    exact by simp_all
   apply Tendsto.log; swap
   · simp_all
   apply Tendsto.div tendsto_const_nhds _ (by simp_all)

@@ -155,7 +155,7 @@ variable [MeasurableSpace α] [MeasurableSpace β]
 lemma identDistrib_map {X : Ω → α} (hX : Measurable X) {f : α → β} (hf : Measurable f)
     (μ : Measure Ω) : IdentDistrib f (f ∘ X) (μ.map X) μ where
   aemeasurable_fst := hf.aemeasurable
-  aemeasurable_snd := (hf.comp hX).aemeasurable
+  aemeasurable_snd := by fun_prop
   map_eq := map_map hf hX
 
 lemma identDistrib_ulift_self {X : Ω → α} (hX : Measurable X) :
@@ -193,7 +193,7 @@ lemma identDistrib_of_sum {X : Ω → α} {Y : Ω' → α} {μ : T → Measure �
 (in the first factor). -/
 lemma identDistrib_comp_fst {X : Ω → α} (hX : Measurable X) (μ : Measure Ω) (μ' : Measure Ω')
     [IsProbabilityMeasure μ'] : IdentDistrib (X ∘ Prod.fst) X (μ.prod μ') μ where
-  aemeasurable_fst := (hX.comp measurable_fst).aemeasurable
+  aemeasurable_fst := by fun_prop
   aemeasurable_snd := hX.aemeasurable
   map_eq := by
     rw [← Measure.map_map hX measurable_fst, Measure.map_fst_prod]
@@ -203,7 +203,7 @@ lemma identDistrib_comp_fst {X : Ω → α} (hX : Measurable X) (μ : Measure Ω
 (in the second factor). -/
 lemma identDistrib_comp_snd {X : Ω → α} (hX : Measurable X) (μ : Measure Ω) (μ' : Measure Ω')
   [SigmaFinite μ] [IsProbabilityMeasure μ'] : IdentDistrib (X ∘ Prod.snd) X (μ'.prod μ) μ where
-  aemeasurable_fst := (hX.comp measurable_snd).aemeasurable
+  aemeasurable_fst := by fun_prop
   aemeasurable_snd := hX.aemeasurable
   map_eq := by
     rw [← Measure.map_map hX measurable_snd, Measure.map_snd_prod]
@@ -230,10 +230,10 @@ lemma independent_copies_two {Ω : Type u} {Ω' : Type v} [MeasureSpace Ω] [Mea
   refine ⟨Ω × Ω', by infer_instance, X ∘ Prod.fst, Y ∘ Prod.snd, by infer_instance,
     hX.comp measurable_fst, hY.comp measurable_snd, ?_, ?_, ?_⟩
   · exact indepFun_fst_snd.comp hX hY
-  · refine ⟨(hX.comp measurable_fst).aemeasurable, hX.aemeasurable, ?_⟩
+  · refine ⟨(by fun_prop), hX.aemeasurable, ?_⟩
     have : (ℙ : Measure (Ω × Ω')) = (ℙ : Measure Ω).prod (ℙ : Measure Ω') := rfl
     simp [← Measure.map_map hX measurable_fst, this]
-  · refine ⟨(hY.comp measurable_snd).aemeasurable, hY.aemeasurable, ?_⟩
+  · refine ⟨(by fun_prop), hY.aemeasurable, ?_⟩
     have : (ℙ : Measure (Ω × Ω')) = (ℙ : Measure Ω).prod (ℙ : Measure Ω') := rfl
     simp [← Measure.map_map hY measurable_snd, this]
 
@@ -255,7 +255,7 @@ lemma independent_copies' {I : Type u} [Finite I] {α : I → Type u'}
     simp +contextual only [← hus, preimage_comp, pi_eval_preimage]
     simp_rw [← Finset.mem_coe, ← Set.pi_def, pi_pi_finset]
   · fun_prop
-  · refine ⟨(hX i).comp (measurable_pi_apply i) |>.aemeasurable, (hX i).aemeasurable, ?_⟩
+  · refine ⟨(hX i).comp (measurable_pi_apply i) |>.aemeasurable, (by fun_prop), ?_⟩
     rw [← Measure.map_map (hX i) (measurable_pi_apply i), Measure.map_eval_pi]
 
 /-- A version with exactly 3 random variables that have the same codomain.
@@ -296,7 +296,7 @@ lemma independent_copies3_nondep {α : Type u}
     Fin.cases isProbabilityMeasure_comap_down Fin.rec0
   obtain ⟨A, mA, μA, X', hμ, hi, hX'⟩ := independent_copies' X hX μ
   refine ⟨A, mA, μA, X' 0, X' 1, X' 2, hμ, ?_,
-    (hX' 0).1, (hX' 1).1, (hX' 2).1,
+    (by simp_all), (by simp_all), (by simp_all),
     (hX' 0).2.trans ((identDistrib_ulift_self hX₁).symm),
     (hX' 1).2.trans (identDistrib_ulift_self hX₂).symm,
     (hX' 2).2.trans (identDistrib_ulift_self hX₃).symm⟩
@@ -344,7 +344,7 @@ lemma independent_copies4_nondep {α : Type u}
     Fin.cases isProbabilityMeasure_comap_down <| Fin.cases isProbabilityMeasure_comap_down Fin.rec0
   obtain ⟨A, mA, μA, X', hμ, hi, hX'⟩ := independent_copies' X hX μ
   refine ⟨A, mA, μA, X' 0, X' 1, X' 2, X' 3, hμ, ?_,
-    (hX' 0).1, (hX' 1).1, (hX' 2).1, (hX' 3).1,
+    (by simp_all), (by simp_all), (by simp_all), (by simp_all),
     (hX' 0).2.trans ((identDistrib_ulift_self hX₁).symm),
     (hX' 1).2.trans ((identDistrib_ulift_self hX₂).symm),
     (hX' 2).2.trans ((identDistrib_ulift_self hX₃).symm),

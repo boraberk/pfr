@@ -80,7 +80,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
       ext x ; constructor <;> intro hx
       · obtain ⟨x, ⟨⟨c, hc, h, hh, hch⟩, hx⟩⟩ := hx
         rewrite [← hx]
-        exact ⟨c.1, Set.mem_image_of_mem Prod.fst hc, h.1, ((hH₀H₁ h).mp hh).1,
+        exact ⟨c.1, Set.mem_image_of_mem Prod.fst hc, h.1, (by simp_all),
           (Prod.ext_iff.mp hch).1⟩
       · obtain ⟨_, ⟨c, hc⟩, h, hh, hch⟩ := hx
         refine ⟨c + (h, φ h), ⟨⟨c, hc.1, (h, φ h), ?_⟩, by simp_all⟩⟩
@@ -114,7 +114,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     replace := by simpa [A] using hA' hxA''
     rewrite [← hxx, this, ← hchx, ← hch, hc, hh]
     change c.2 + h + x'.2 = φ (c.1 + 0 + x'.1) + (-φ c.1 + c.2 + h)
-    replace : φ x'.1 = x'.2 := (Set.mem_graphOn.mp hx).2
+    replace : φ x'.1 = x'.2 := by simp_all
     rw [map_add, map_add, map_zero, add_zero, this, add_comm (φ c.1), add_assoc x'.2,
       ← add_assoc (φ c.1), ← add_assoc (φ c.1), ← sub_eq_add_neg, sub_self, zero_add, add_comm]
   have h_translate_card c h : Nat.card (translate c h) = Nat.card (Prod.fst '' translate c h) :=
@@ -123,7 +123,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
   let cH₁ := (c ×ˢ H₁).toFinite.toFinset
   replace hc : c.Nonempty := by
     obtain ⟨x, hx, _, _, _⟩ := hH_cover hA'₀.choose_spec
-    exact ⟨x, hx⟩
+    exact by tauto
   replace : A' = Finset.biUnion cH₁ fun ch ↦ (translate ch.1 ch.2).toFinite.toFinset := by
     ext x ; constructor <;> intro hx
     · obtain ⟨c', hc, h, hh, hch⟩ := hH_cover hx
@@ -145,7 +145,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
       Finset.exists_le_of_sum_le ((Set.Finite.toFinset_nonempty _).mpr (hc.prod H₁.nonempty)) this
     refine ⟨ch.1, ch.2, hch.2.trans ?_⟩
     rewrite [Set.Finite.card_toFinset, ← Nat.card_eq_fintype_card, h_translate_card]
-    exact Nat.cast_le.mpr <| Nat.card_mono (Set.toFinite _) (h_translate ch.1 ch.2)
+    exact Nat.cast_le.mpr <| Nat.card_mono (Set.toFinite _) (by simp_all)
   clear! hA' hA'1 hH_cover hH₀H₁ translate h_translate h_translate_card
   use φ, -φ c'.1 + c'.2 + h
   calc
@@ -223,7 +223,7 @@ theorem card_of_dual_constrained [Finite G] (x : G) (hx : x ≠ 0) :
         contrapose! hx
         apply Basis.ofVectorSpace (ZMod 2) G |> Basis.ext_elem
         simp [hx]
-      exact h_exists_i.imp fun _ hi ↦ (Fin.exists_fin_two.mp ⟨_, rfl⟩).resolve_left hi
+      exact h_exists_i.imp fun _ hi ↦ (Fin.exists_fin_two.mp (by tauto)).resolve_left hi
     -- Define $f : G →+ ZMod 2$ by $f(z) = y(z)(i)$ for all $z \in G$.
     set f : G →+ ZMod 2 := (Pi.evalAddMonoidHom (fun _ => ZMod 2) i).comp y
     tauto

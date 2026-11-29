@@ -535,9 +535,9 @@ lemma dist_of_U_add_le {G : Type*} [MeasurableFinGroup G] {Ω : Type u} [hΩ : M
           (2 + α * n / 2) * (I[T₁ : T₂] + I[T₁ : T₃] + I[T₂ : T₃]) + α * ∑ i, d[Y i # T₂] := by
   let δ := I[T₁ : T₂] + I[T₁ : T₃] + I[T₂ : T₃]
   have h1 := ent_bsg (μ := ℙ) hmes₁ hmes₂
-  have h₁₂ : I[T₁ : T₂] = H[T₁] + H[T₂] - H[ ⟨T₁, T₂⟩ ] := mutualInfo_def _ _ _
-  have h₁₃ : I[T₁ : T₃] = H[T₁] + H[T₃] - H[ ⟨T₁, T₃⟩ ] := mutualInfo_def _ _ _
-  have h₂₃ : I[T₂ : T₃] = H[T₂] + H[T₃] - H[ ⟨T₂, T₃⟩ ] := mutualInfo_def _ _ _
+  have h₁₂ : I[T₁ : T₂] = H[T₁] + H[T₂] - H[ ⟨T₁, T₂⟩ ] := by rfl
+  have h₁₃ : I[T₁ : T₃] = H[T₁] + H[T₃] - H[ ⟨T₁, T₃⟩ ] := by rfl
+  have h₂₃ : I[T₂ : T₃] = H[T₂] + H[T₃] - H[ ⟨T₂, T₃⟩ ] := by rfl
   have h₃_neg : H[T₁+T₂] = H[T₃] := by
     rw [← entropy_neg (by fun_prop)]; congr; rwa [← add_eq_zero_iff_neg_eq]
   have h₁₃_eq : H[ ⟨T₁, T₃⟩ ] = H[ ⟨T₁, T₂⟩ ] := by
@@ -781,7 +781,7 @@ theorem rdist_le_of_isUniform_of_card_add_le' {G : Type*} [AddCommGroup G] {A : 
     replace UU'_indep : IndepFun U (-U') ℙ := UU'_indep.neg_right
     replace U'unif : IsUniform (-A) (-U') := by
       let A' := A.toFinite.toFinset
-      have hAA' : A' = A := Finite.coe_toFinset (toFinite A)
+      have hAA' : A' = A := by aesop
       rw [←hAA'] at U'unif
       classical
       simpa [hAA', Function.comp_def, Pi.neg_def] using IsUniform.comp U'unif neg_injective
@@ -804,12 +804,12 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
       ∧ (H : Set G).ncard ≤ K ^ (256 * m^3) * A.ncard
       ∧ A.ncard ≤ K ^ (256 * m^3) * (H : Set G).ncard ∧ A ⊆ c + H := by
   let : MeasurableSpace G := ⊤
-  have : MeasurableSingletonClass G := ⟨fun _ ↦ trivial⟩
+  have : MeasurableSingletonClass G := by infer_instance
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
     PFR_conjecture_pos_aux' A_fin h₀A hA
   let A' := A.toFinite.toFinset
   have h₀A' : Finset.Nonempty A' := by simpa [Finset.Nonempty, Set.Nonempty, A'] using h₀A
-  have hAA' : A' = A := Finite.coe_toFinset (toFinite A)
+  have hAA' : A' = A := by aesop
   rcases exists_isUniform_measureSpace A' h₀A' with ⟨Ω₀, mΩ₀, UA, hP₀, UAmeas, UAunif, -, -⟩
   rw [hAA'] at UAunif
   -- without 2-torsion one only gets d[U_A; -U_A] ≤ log K, hence d[U_A; U_A] ≤ 2 log K
@@ -827,7 +827,7 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
   rw [← hAA'] at VA'unif
   have VHunif : IsUniform H VH := UHunif.of_identDistrib idVH.symm .of_discrete
   let H' := (H : Set G).toFinite.toFinset
-  have hHH' : H' = (H : Set G) := (toFinite (H : Set G)).coe_toFinset
+  have hHH' : H' = (H : Set G) := by aesop
   have VH'unif := VHunif
   rw [← hHH'] at VH'unif
   have : d[VA # VH] ≤ 64 * m^3 * (2*log K) := by rw [idVA.rdist_congr idVH]; apply huH.trans; gcongr
@@ -969,11 +969,10 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
     have A_rg : A ⊆ range ι := by simp [G', ι]
     have cardA' : Nat.card A' = A.ncard := Nat.card_preimage_of_injective ι_inj A_rg
     have hA' : Nat.card (A' + A') ≤ K * A'.ncard := by
-      rw [show A'.ncard = Nat.card A' from (Nat.card_coe_set_eq _).symm]
+      rw [show A'.ncard = Nat.card A' from (by rfl)]
       rwa [cardA', ← preimage_add _ ι_inj A_rg A_rg,
         Nat.card_preimage_of_injective ι_inj (add_subset_range _ A_rg A_rg)]
-    have htorsion' : ∀ x : G', m • x = 0 := fun x ↦ by
-      tauto
+    have htorsion' : ∀ x : G', m • x = 0 := by simp_all
     obtain ⟨H', c', hc', hH'fin, hcard, hH'A, hsub⟩ :=
       H htorsion' (Set.toFinite A') (h₀A.preimage' A_rg) hA' inferInstance
     have hHmap : ((H'.map f : AddSubgroup G) : Set G) = ι '' (H' : Set G') := by

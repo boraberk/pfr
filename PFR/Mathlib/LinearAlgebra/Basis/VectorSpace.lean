@@ -49,14 +49,14 @@ theorem exists_equiv_fst_sndModFst (E : Submodule R (B × F)) :
         change p₂ (φ x.val.1 - φ' (f₁ (φ x.val.1))) = 0
         rw [this, ← f₁.comp_apply φ', hφ', LinearMap.id_apply, sub_self, p₂.map_zero]
   let f := equivProdOfSurjectiveOfIsCompl f₁ f₂ f₁_surj f₂'.range_rangeRestrict h_compl
-  refine ⟨E.map π₁, range f₂', f, p₂.comp φ, fun _ ↦ ⟨rfl, rfl⟩, fun x₁ x₂ ↦ ?_⟩
+  refine ⟨E.map π₁, range f₂', f, p₂.comp φ, (by tauto), fun x₁ x₂ ↦ ?_⟩
   let x : E := f.symm (x₁, x₂)
   have hf : f₁ x = x₁ ∧ f₂ x = x₂ := (Prod.mk.injEq ..).mp (f.apply_symm_apply (x₁, x₂))
   have : (f₂ x).val = x.val.2 - p₂ (φ x.val.1) := rfl
   have : x₂.val + p₂ (φ x.val.1) = x.val.2 :=
-    eq_sub_iff_add_eq.mp (Eq.trans (Subtype.ext_iff.mp hf.right).symm this)
+    by simp_all
   change x.val = _
   rw [← hf.left]
-  exact (Prod.mk.injEq ..).mpr ⟨rfl (a := x.val.1), this.symm⟩
+  exact (Prod.mk.injEq ..).mpr (by tauto)
 
 end Submodule

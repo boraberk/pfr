@@ -285,7 +285,7 @@ lemma condIndep_copies' (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY 
       hXY₂.symm.ae_snd (p := uncurry p) hp.setOf hp'⟩
   refine ⟨{ω // p (X₁ ω) (Y' ω) ∧ p (X₂ ω) (Y' ω)}, inferInstance, X₁ ∘ (↑), X₂ ∘ (↑), Y' ∘ (↑),
     ν.comap (↑), ?_, hX₁.comp measurable_subtypeVal, hX₂.comp measurable_subtypeVal,
-    hY'.comp measurable_subtypeVal, ?_, ?_, ?_, fun ω ↦ ω.property.1, fun ω ↦ ω.property.2⟩
+    hY'.comp measurable_subtypeVal, ?_, ?_, ?_, (by simp_all), (by simp)⟩
   · exact hi.isProbabilityMeasure_comap hi'
   · grind [hXY.comp_right]
   · exact hXY₁.comp_left hi hi' <| hX₁.prodMk hY'
