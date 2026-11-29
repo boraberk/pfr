@@ -51,12 +51,6 @@ lemma IndepFun.cond_left (hi : IndepFun A B μ) {s : Set α}
       hi.measure_inter_preimage_eq_mul _ _ hs hv, ← mul_assoc (μ (A ⁻¹' s))⁻¹,
       ← mul_assoc (μ (A ⁻¹' s))⁻¹, ENNReal.inv_mul_cancel h' h, one_mul]
 
-/-- If `A` is independent of `B`, then they remain independent when conditioning on an event
-of the form `B ∈ t` of positive probability. -/
-lemma IndepFun.cond_right (h : IndepFun A B μ) {t : Set β}
-    (ht : MeasurableSet t) (hB : Measurable B) :
-    IndepFun A B (μ[| B⁻¹' t]) :=
-  (h.symm.cond_left ht hB).symm
 
 /-- If `A` is independent of `B`, then they remain independent when conditioning on an event
 of the form `A ∈ s ∩ B ∈ t` of positive probability. -/

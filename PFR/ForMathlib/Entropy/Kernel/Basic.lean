@@ -100,18 +100,7 @@ lemma aefiniteKernelSupport_condDistrib
   rw [ha]
   exact finiteSupport_of_finiteRange.finite
 
-lemma entropy_le_log_card
-   [MeasurableSingletonClass S]
-   (κ : Kernel T S) (μ : Measure T) [Fintype S] [IsProbabilityMeasure μ] :
-    Hk[κ, μ] ≤ log (Fintype.card S) := by
-  refine (integral_mono_of_nonneg ?_ (integrable_const (log (Fintype.card S))) ?_).trans ?_
-  · exact ae_of_all _ (fun _ ↦ measureEntropy_nonneg _)
-  · exact ae_of_all _ (fun _ ↦ measureEntropy_le_log_card _)
-  · simp
 
-lemma entropy_eq_integral_sum (κ : Kernel T S) [IsZeroOrMarkovKernel κ] (μ : Measure T) :
-    Hk[κ, μ] = μ[fun y ↦ ∑' x, negMulLog ((κ y).real {x})] := by
-  simp_rw [entropy, measureEntropy_of_isProbabilityMeasure]
 
 -- entropy_map_of_injective is a special case of this (see def of map)
 lemma entropy_snd_compProd_deterministic_of_injective [MeasurableSingletonClass U]
@@ -295,21 +284,7 @@ lemma entropy_compProd [Countable S] [MeasurableSingletonClass S]
   rw [← h_ent1, ← h_ent2, ← h_ent3,
     entropy_compProd' hκ.finiteKernelSupport_mk hη.finiteKernelSupport_mk]
 
-@[simp]
-lemma entropy_deterministic [MeasurableSingletonClass S]
-    [Countable T] [MeasurableSingletonClass T] (f : T → S) (μ : Measure T) :
-    Hk[deterministic f .of_discrete, μ] = 0 := by
-  simp_rw [entropy]
-  convert integral_zero T ℝ
-  apply measureEntropy_dirac
 
-@[simp]
-lemma entropy_compProd_deterministic [Countable S] [MeasurableSingletonClass S]
-    [Countable T] [MeasurableSingletonClass T] [MeasurableSingletonClass U]
-    (κ : Kernel T S) [IsZeroOrMarkovKernel κ] (μ : Measure T) [IsFiniteMeasure μ] (f : T × S → U)
-    [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
-    Hk[κ ⊗ₖ (deterministic f .of_discrete), μ] = Hk[κ, μ] := by
-  simp [entropy_compProd hκ ((FiniteKernelSupport.deterministic f).aefiniteKernelSupport _)]
 
 lemma nonempty_of_isMarkovKernel {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (κ : Kernel α β) [IsMarkovKernel κ] [Nonempty α] : Nonempty β :=
@@ -414,18 +389,6 @@ lemma entropy_of_map_eq_of_map {κ : Kernel T S} {η : Kernel T U}
   · rw [h2]; exact entropy_map_le g hη
   · rw [h1]; exact entropy_map_le f hκ
 
-lemma entropy_snd_le {κ : Kernel T (S × U)} [IsZeroOrMarkovKernel κ]
-    {μ : Measure T} [IsZeroOrProbabilityMeasure μ]
-    [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
-    Hk[snd κ, μ] ≤ Hk[κ, μ] := by
-  rw [snd_eq]
-  exact entropy_map_le _ hκ
 
-lemma entropy_fst_le (κ : Kernel T (S × U)) [IsZeroOrMarkovKernel κ]
-    (μ : Measure T) [IsZeroOrProbabilityMeasure μ]
-    [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
-    Hk[fst κ, μ] ≤ Hk[κ, μ] := by
-  rw [fst_eq]
-  exact entropy_map_le _ hκ
 
 end ProbabilityTheory.Kernel

@@ -186,17 +186,6 @@ lemma reindex_four_cbad :
   ext i
   fin_cases i <;> rfl
 
-lemma reindex_four_dabc :
-    iIndepFun ![Z₄, Z₁, Z₂, Z₃] := by
-  let σ : Fin 4 ≃ Fin 4 :=
-  { toFun := ![3, 0, 1, 2]
-    invFun := ![1, 2, 3, 0]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
 lemma reindex_four_dacb :
     iIndepFun ![Z₄, Z₁, Z₃, Z₂] := by
@@ -210,29 +199,7 @@ lemma reindex_four_dacb :
   ext i
   fin_cases i <;> rfl
 
-lemma reindex_four_dbac :
-    iIndepFun ![Z₄, Z₂, Z₁, Z₃] := by
-  let σ : Fin 4 ≃ Fin 4 :=
-  { toFun := ![3, 1, 0, 2]
-    invFun := ![2, 1, 3, 0]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
-lemma reindex_four_dbca :
-    iIndepFun ![Z₄, Z₂, Z₃, Z₁] := by
-  let σ : Fin 4 ≃ Fin 4 :=
-  { toFun := ![3, 1, 2, 0]
-    invFun := ![3, 1, 2, 0]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
 private abbrev κ : Fin 3 → Type
   | 0 | 1 => Fin 1

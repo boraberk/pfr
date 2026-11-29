@@ -50,16 +50,7 @@ instance (κ : Kernel α (β × γ × δ)) [IsZeroOrMarkovKernel κ] :
     IsZeroOrMarkovKernel (deleteMiddle κ) := by
   rw [deleteMiddle_eq]; infer_instance
 
-@[simp]
-lemma fst_deleteMiddle (κ : Kernel α (β × γ × δ)) : fst (deleteMiddle κ) = fst κ := by
-  rw [deleteMiddle_eq, fst_map_prod, fst_eq]
-  exact measurable_snd.comp measurable_snd
 
-@[simp]
-lemma snd_deleteMiddle (κ : Kernel α (β × γ × δ)) : snd (deleteMiddle κ) = snd (snd κ) := by
-  rw [deleteMiddle_eq, snd_map_prod, snd_eq, snd_eq, map_map _ measurable_snd measurable_snd]
-  · rfl
-  · exact measurable_fst
 
 @[simp] lemma deleteMiddle_zero : deleteMiddle (0 : Kernel α (β × γ × δ)) = 0 := by
   simp [deleteMiddle_eq]
@@ -112,33 +103,8 @@ instance (κ : Kernel α (β × γ × δ)) [IsZeroOrMarkovKernel κ] :
     IsZeroOrMarkovKernel (deleteRight κ) := by
   rw [deleteRight_eq]; infer_instance
 
-@[simp]
-lemma fst_deleteRight (κ : Kernel α (β × γ × δ)) : fst (deleteRight κ) = fst κ := by
-  rw [deleteRight_eq, fst_map_prod, fst_eq]
-  exact measurable_fst.comp measurable_snd
 
-@[simp]
-lemma snd_deleteRight (κ : Kernel α (β × γ × δ)) : snd (deleteRight κ) = fst (snd κ) := by
-  rw [deleteRight_eq, snd_map_prod, snd_eq, fst_eq, map_map _ measurable_snd measurable_fst]
-  · rfl
-  · exact measurable_fst
 
-@[simp, nolint simpNF]
-lemma deleteRight_map_prod (κ : Kernel α β) {f : β → γ} {g : β → δ} {g' : β → ε}
-    (hg' : Measurable g') :
-    deleteRight (map κ (fun b ↦ (f b, g b, g' b)))
-      = map κ (fun b ↦ (f b, g b)) := by
-  by_cases hfg : Measurable (fun b ↦ (f b, g b))
-  · have : Measurable f := hfg.fst
-    have : Measurable g := hfg.snd
-    rw [deleteRight_eq, map_map _ (by fun_prop) (by fun_prop)]
-    rfl
-  · have : ¬ (Measurable (fun b ↦ (f b, g b, g' b))) := by
-      contrapose hfg
-      have T : Measurable g := hfg.snd.fst
-      have U : Measurable f := hfg.fst
-      exact U.prod T
-    simp [map_of_not_measurable _ hfg, map_of_not_measurable _ this]
 
 /-- Given a kernel taking values in a product of three spaces, reverse the order of the spaces. -/
 noncomputable
@@ -150,7 +116,6 @@ def reverse (κ : Kernel α (β × γ × δ)) : Kernel α (δ × γ × β) :=
 lemma reverse_eq (κ : Kernel α (β × γ × δ)) : reverse κ = map κ (fun p ↦ (p.2.2, p.2.1, p.1)) := by
   simp [reverse]
 
-lemma reverse_zero : reverse (0 : Kernel α (β × γ × δ)) = 0 := by simp [reverse_eq]
 
 @[simp]
 lemma reverse_reverse (κ : Kernel α (β × γ × δ)) :
@@ -173,12 +138,6 @@ lemma swapRight_deleteMiddle_reverse (κ : Kernel α (β × γ × δ)) :
     map_map _ (by fun_prop) (by fun_prop), deleteMiddle_eq]
   rfl
 
-@[simp]
-lemma swapRight_snd_reverse (κ : Kernel α (β × γ × δ)) :
-    swapRight (snd (reverse κ)) = deleteRight κ := by
-  rw [swapRight_eq, reverse_eq, deleteRight_eq, snd_eq, map_map _ (by fun_prop) (by fun_prop),
-    map_map _ (by fun_prop) (by fun_prop)]
-  rfl
 
 @[simp]
 lemma swapRight_deleteRight_reverse (κ : Kernel α (β × γ × δ)) :

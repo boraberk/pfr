@@ -93,11 +93,6 @@ lemma Measure.compProd_compProd (μ : Measure T)
   rw [compProd_apply (measurable_prodMk_left hs)]
   congr
 
-lemma Measure.compProd_compProd' (μ : Measure T)
-    (ξ : Kernel T S) [IsSFiniteKernel ξ] (κ : Kernel (T × S) U) [IsSFiniteKernel κ] :
-    μ ⊗ₘ (ξ ⊗ₖ κ) = (μ ⊗ₘ ξ ⊗ₘ κ).comap
-      (MeasurableEquiv.prodAssoc.symm : T × S × U ≃ᵐ (T × S) × U) := by
-  rw [MeasurableEquiv.comap_symm, Measure.compProd_compProd]
 
 lemma Measure.compProd_compProd'' (μ : Measure T)
     (ξ : Kernel T S) [IsSFiniteKernel ξ] (κ : Kernel (T × S) U) [IsSFiniteKernel κ] :
@@ -139,12 +134,6 @@ lemma mutualInfo_nonneg [Countable T] {κ : Kernel T (S × U)} {μ : Measure T} 
 
 variable [Countable S] [Countable T]
 
-lemma mutualInfo_compProd
-    {κ : Kernel T S} [IsZeroOrMarkovKernel κ]
-    {η : Kernel (T × S) U} [IsMarkovKernel η] {μ : Measure T} [IsZeroOrProbabilityMeasure μ]
-    [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η (μ ⊗ₘ κ)) :
-    Ik[κ ⊗ₖ η, μ] = Hk[κ, μ] + Hk[snd (κ ⊗ₖ η), μ] - Hk[κ ⊗ₖ η, μ] := by
-  rw [mutualInfo, entropy_compProd hκ hη, fst_compProd]
 
 variable [Countable U]
 

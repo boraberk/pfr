@@ -144,12 +144,6 @@ lemma condKernel_prod_ae_eq (κ : Kernel T S) [IsFiniteKernel κ] {μ}
   simp_rw [← compProd_swapLeft_prodMkLeft]
   exact condKernel_compProd_ae_eq _ _ _
 
-lemma ae_eq_condKernel_of_compProd_eq (κ : Kernel T (S × U)) [IsFiniteKernel κ] {μ}
-    (η : Kernel (T × S) U) [IsMarkovKernel η] (h : fst κ ⊗ₖ η = κ) :
-    η =ᵐ[μ ⊗ₘ fst κ] condKernel κ := by
-  have : condKernel κ = condKernel ((fst κ) ⊗ₖ η) := by congr; exact h.symm
-  rw [this]
-  exact (condKernel_compProd_ae_eq _ _ _).symm
 
 lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
     [DiscreteMeasurableSpace V] [Countable V]
@@ -378,15 +372,6 @@ lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
   rw [Kernel.prodMkLeft_apply', condDistrib_apply' hY hX _ _ hx hs]
   rfl
 
-lemma condDistrib_unit_right [Nonempty S]
-    (hX : Measurable X) (μ : Measure Ω) [IsProbabilityMeasure μ] :
-    condDistrib X (fun _ ↦ ()) μ = Kernel.const Unit (μ.map X) := by
-  ext x s hs
-  rw [condDistrib_apply' hX measurable_const _ _ _ hs]
-  · simp only [Set.mem_singleton_iff, Set.preimage_const_of_mem, measure_univ, inv_one,
-      Set.univ_inter, one_mul]
-    rw [Kernel.const_apply, Measure.map_apply hX hs]
-  · simp
 
 lemma map_compProd_condDistrib [Nonempty S] (hX : Measurable X) (hZ : Measurable Z)
     (μ : Measure Ω) [IsProbabilityMeasure μ] :
@@ -698,12 +683,6 @@ lemma local_support_of_finiteKernelSupport
   contrapose!; intro h
   use t
 
-/-- Finite range implies finite kernel support. -/
-lemma finiteKernelSupport_of_finite_range [Finite S] (κ : Kernel T S) : FiniteKernelSupport κ := by
-  cases nonempty_fintype S
-  intro t
-  use Finset.univ
-  simp
 
 /-- Deterministic kernels have finite kernel support. -/
 lemma FiniteKernelSupport.deterministic [Countable S] [Countable T]

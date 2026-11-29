@@ -16,20 +16,7 @@ variable {Z₁ Z₂ Z₃ : Ω → G} (h_indep : iIndepFun ![Z₁, Z₂, Z₃])
 
 include h_indep
 
-lemma reindex_three_abc :
-    iIndepFun ![Z₁, Z₂, Z₃] := h_indep
 
-lemma reindex_three_acb :
-    iIndepFun ![Z₁, Z₃, Z₂] := by
-  let σ : Fin 3 ≃ Fin 3 :=
-  { toFun := ![0, 2, 1]
-    invFun := ![0, 2, 1]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
 lemma reindex_three_bac :
     iIndepFun ![Z₂, Z₁, Z₃] := by
@@ -43,41 +30,8 @@ lemma reindex_three_bac :
   ext i
   fin_cases i <;> rfl
 
-lemma reindex_three_bca :
-    iIndepFun ![Z₂, Z₃, Z₁] := by
-  let σ : Fin 3 ≃ Fin 3 :=
-  { toFun := ![1, 2, 0]
-    invFun := ![2, 0, 1]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
-lemma reindex_three_cab :
-    iIndepFun ![Z₃, Z₁, Z₂] := by
-  let σ : Fin 3 ≃ Fin 3 :=
-  { toFun := ![2, 0, 1]
-    invFun := ![1, 2, 0]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
-lemma reindex_three_cba :
-    iIndepFun ![Z₃, Z₂, Z₁] := by
-  let σ : Fin 3 ≃ Fin 3 :=
-  { toFun := ![2, 1, 0]
-    invFun := ![2, 1, 0]
-    left_inv i := by fin_cases i <;> rfl
-    right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
-  ext i
-  fin_cases i <;> rfl
 
 private abbrev κ : Fin 2 → Type
   | 0 => Fin 1

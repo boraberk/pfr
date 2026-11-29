@@ -87,27 +87,6 @@ lemma KLDiv_nonneg [Finite G] [MeasurableSingletonClass G] [IsZeroOrProbabilityM
     simp [Measure.real, habs i hi]
 
 
-/-- `KL(X ‖ Y) = 0` if and only if `Y` is a copy of `X`. -/
-lemma KLDiv_eq_zero_iff_identDistrib [Finite G] [MeasurableSingletonClass G]
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] (hX : Measurable X) (hY : Measurable Y)
-    (habs : ∀ x, (μ'.map Y).real {x} = 0 → (μ.map X).real {x} = 0) :
-    KL[X ; μ # Y ; μ'] = 0 ↔ IdentDistrib X Y μ μ' := by
-  cases nonempty_fintype G
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp [KLDiv, h.map_eq]⟩
-  let νY := μ'.map Y
-  let νX := μ.map X
-  obtain ⟨r, hr⟩ : ∃ (r : ℝ), ∀ x ∈ Finset.univ, (νX.real {x}) = r * νY.real {x} := by
-    apply sum_mul_log_div_eq_iff (by simp) (by simp) fun i _ hi ↦ ?_
-    · simpa [KLDiv_eq_sum] using h
-    · simp [habs i hi, νX]
-  have r_eq : r = 1 := by
-    have : r * ∑ x, νY.real {x} = ∑ x, νX.real {x} := by
-      simp only [Finset.mul_sum, Finset.mem_univ, hr]
-    simpa using this
-  have : νX = νY := by
-    apply Measure.ext_iff_singleton.mpr (fun x ↦ ?_)
-    simpa [Measure.real, r_eq, ENNReal.toReal_eq_toReal_iff'] using hr x (Finset.mem_univ _)
-  exact ⟨hX.aemeasurable, hY.aemeasurable, this⟩
 
 /-- If $S$ is a finite set, $w_s$ is non-negative,
 and ${\bf P}(X=x) = \sum_{s\in S} w_s {\bf P}(X_s=x)$, ${\bf P}(Y=x) =
@@ -182,10 +161,6 @@ lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace
     simp only [Set.mem_preimage, Function.comp_apply, Set.mem_singleton_iff] at hz
     exact Set.mem_range.2 ⟨X z, hz⟩
 
-lemma KLDiv_add_const [AddCommGroup G] [DiscreteMeasurableSpace G]
-    {X : Ω → G} {Y : Ω' → G} (hX : Measurable X) (hY : Measurable Y) (s : G) :
-    KL[(fun ω ↦ X ω + s) ; μ # (fun ω ↦ Y ω + s) ; μ'] = KL[X ; μ # Y ; μ'] :=
-  KLDiv_of_comp_inj (f := fun g ↦ g + s) (add_left_injective s) hX hY
 
 open Set
 
@@ -394,19 +369,6 @@ lemma condKLDiv_eq {S : Type*} [MeasurableSpace S] [Finite S] [MeasurableSinglet
   rw [Real.log_div hg hYg', Real.log_div hXg hYg']
   abel
 
-/-- `KL(X|Z ‖ Y) ≥ 0`. -/
-lemma condKLDiv_nonneg {S : Type*} [MeasurableSingletonClass G] [Finite G]
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω → S}
-    [IsZeroOrProbabilityMeasure μ'] (hX : Measurable X)
-    (habs : ∀ x, μ'.map Y {x} = 0 → μ.map X {x} = 0) :
-    0 ≤ KL[X | Z; μ # Y ; μ'] := by
-  rw [condKLDiv]
-  refine tsum_nonneg (fun i ↦ mul_nonneg (by simp) ?_)
-  apply KLDiv_nonneg
-  intro s hs
-  specialize habs s hs
-  rw [Measure.map_apply hX (measurableSet_singleton s)] at habs ⊢
-  exact cond_absolutelyContinuous habs
 
 lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G]
     [DiscreteMeasurableSpace G] [IsFiniteMeasure μ]

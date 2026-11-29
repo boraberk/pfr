@@ -21,14 +21,6 @@ instance {Y : Type*} [MeasurableSpace Y] :
 
 variable {ι X : Type*} [MeasurableSpace X] [TopologicalSpace X]
 
-/-- The measure of any connected component depends continuously on the `FiniteMeasure`. -/
-lemma continuous_finiteMeasure_apply_of_isClopen [OpensMeasurableSpace X]
-    {s : Set X} (s_clopen : IsClopen s) :
-    Continuous fun μ : FiniteMeasure X ↦ (μ : Measure X).real s := by
-  convert FiniteMeasure.continuous_integral_boundedContinuousFunction
-    (BoundedContinuousFunction.indicator s s_clopen)
-  have s_mble : MeasurableSet s := s_clopen.isOpen.measurableSet
-  simp [integral_indicator, s_mble, Measure.real]
 
 /-- The probability of any connected component depends continuously on the `ProbabilityMeasure`. -/
 lemma continuous_probabilityMeasure_apply_of_isClopen [OpensMeasurableSpace X]

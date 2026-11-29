@@ -11,9 +11,6 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {s : Set α}
 variable [MeasurableSingletonClass α]
 
 -- TODO: Change RHS of `lintegral_fintype`
-lemma lintegral_eq_sum (μ : Measure α) (f : α → ℝ≥0∞) [Fintype α] :
-    ∫⁻ x, f x ∂μ = ∑ x, μ {x} * f x := by
-  simp_rw [lintegral_fintype, mul_comm]
 
 lemma lintegral_eq_tsum (μ : Measure α) (f : α → ℝ≥0∞) [Countable α] :
     ∫⁻ x, f x ∂μ = ∑' x, μ {x} * f x := by

@@ -28,16 +28,6 @@ open scoped Pointwise
 
 variable {G G' : Type*} [AddCommGroup G] [AddCommGroup G'] [Module (ZMod 2) G] [Module (ZMod 2) G']
 
-/-- Let $H_0$ be a subgroup of $G$. Then every homomorphism $\phi: H_0 \to G'$ can be extended to a
-homomorphism $\tilde \phi: G \to G'$. -/
-lemma hahn_banach (H₀ : AddSubgroup G) (φ : H₀ →+ G') : ∃ (φ' : G →+ G'), ∀ x : H₀, φ x = φ' x := by
-  let H₀ := AddSubgroup.toZModSubmodule 2 H₀
-  let φ := (show H₀ →+ G' from φ).toZModLinearMap 2
-  obtain ⟨φ', hφ'⟩ := φ.exists_extend
-  use φ'
-  intro x
-  change φ x = φ'.comp H₀.subtype x
-  rw [hφ']
 
 /-- Let $H$ be a subgroup of $G \times G'$. Then there exists a subgroup $H_0$ of $G$, a
 subgroup $H_1$ of $G'$, and a homomorphism $\phi: G \to G'$ such that

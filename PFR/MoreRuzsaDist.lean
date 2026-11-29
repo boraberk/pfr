@@ -706,13 +706,6 @@ lemma ent_sub_zsmul_le {Y : Ω → G} {X' : Ω → G} [FiniteRange X] [FiniteRan
       simp only [add_comm, sub_left_inj, _root_.add_left_inj]
       exact hident'.entropy_congr
 
-/-- Let `X,Y,X'` be independent `G`-valued random variables, with `X'` a copy of `X`,
-and let `a` be an integer. Then `H[X - (a+1)Y] ≤ H[X - aY] + H[X - Y - X'] - H[X]` -/
-lemma ent_sub_nsmul_le {Y : Ω → G} {X' : Ω → G} [FiniteRange X] [FiniteRange Y] [FiniteRange X']
-    [IsProbabilityMeasure μ] (hX : Measurable X) (hY : Measurable Y) (hX' : Measurable X')
-    (h_indep : iIndepFun ![X, Y, X'] μ) (hident : IdentDistrib X X' μ μ) {a : ℕ} :
-    H[X - (a + 1) • Y; μ] ≤ H[X - a • Y; μ] + H[X - Y - X'; μ] - H[X; μ] :=
-  mod_cast ent_sub_zsmul_le hX hY hX' h_indep hident (a := a)
 
 /-- Let `X,Y,X'` be independent `G`-valued random variables, with `X'` a copy of `X`,
 and let `a` be an integer. Then `H[X - (a-1)Y] ≤ H[X - aY] + H[X - Y - X'] - H[X]` -/
@@ -863,19 +856,7 @@ lemma ent_sub_zsmul_sub_ent_le {Y : Ω → G} [IsProbabilityMeasure μ] [Finite 
         norm_num
       _ = _ := by rw [← ha]
 
-/-- Let `X,Y` be independent `G`-valued random variables, and let `a` be a natural number. Then
-`H[X - aY] - H[X] ≤ 4 a d[X ; Y]`. -/
-lemma ent_sub_nsmul_sub_ent_le {Y : Ω → G} [IsProbabilityMeasure μ] [Finite G]
-    (hX : Measurable X) (hY : Measurable Y) (h_indep : IndepFun X Y μ) {a : ℕ} :
-    H[X - a • Y ; μ] - H[X ; μ] ≤ 4 * a * d[X ; μ # Y ; μ] := by
-  simpa using ent_sub_zsmul_sub_ent_le hX hY h_indep (a := a)
 
-/-- Let `X,Y` be independent `G`-valued random variables, and let `a` be a natural number. Then
-`H[X + aY] - H[X] ≤ 4 a d[X ; Y]`. -/
-lemma ent_add_nsmul_sub_ent_le {Y : Ω → G} [IsProbabilityMeasure μ] [Finite G]
-    (hX : Measurable X) (hY : Measurable Y) (h_indep : IndepFun X Y μ) {a : ℕ} :
-    H[X + a • Y ; μ] - H[X ; μ] ≤ 4 * a * d[X ; μ # Y ; μ] := by
-  simpa using ent_sub_zsmul_sub_ent_le hX hY h_indep (a := -a)
 
 section multiDistance
 

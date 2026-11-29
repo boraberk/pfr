@@ -78,10 +78,6 @@ lemma IdentDistrib.entropy_congr {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Meas
     (h : IdentDistrib X X' μ μ') : H[X ; μ] = H[X' ; μ'] := by
   simp [entropy_def, h.map_eq]
 
-/-- Entropy is at most the logarithm of the cardinality of the range. -/
-lemma entropy_le_log_card [Fintype S] [MeasurableSingletonClass S]
-    (X : Ω → S) (μ : Measure Ω) : H[X ; μ] ≤ log (Fintype.card S) :=
-  measureEntropy_le_log_card _
 
 /-- Entropy is at most the logarithm of the cardinality of a set in which X almost surely takes
 values in. -/
@@ -105,9 +101,6 @@ lemma entropy_eq_sum (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] :
     entropy X μ = ∑' x, negMulLog ((μ.map X).real {x}) := by
   rw [entropy_def, measureEntropy_of_isProbabilityMeasure]
 
-lemma entropy_eq_sum' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] :
-    entropy X μ = ∑' x, negMulLog ((μ.map X).real {x}) := by
-  simp only [entropy_def, measureEntropy_of_isProbabilityMeasure, Measure.real]
 
 lemma entropy_eq_sum_finset {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
     {A : Finset S} (hA : (μ.map X) Aᶜ = 0) :
@@ -127,15 +120,7 @@ lemma entropy_eq_sum_finset' {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
     entropy X μ = ∑ x ∈ A, negMulLog ((μ.map X).real {x}) :=
   entropy_eq_sum_finset hA
 
-lemma entropy_eq_sum_finiteRange [MeasurableSingletonClass S]
-    (hX : Measurable X) {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ] [FiniteRange X] :
-    entropy X μ = ∑ x ∈ FiniteRange.toFinset X, negMulLog ((μ.map X).real {x}) :=
-  entropy_eq_sum_finset (A := FiniteRange.toFinset X) (full_measure_of_finiteRange hX)
 
-lemma entropy_eq_sum_finiteRange' [MeasurableSingletonClass S] (hX : Measurable X) {μ : Measure Ω}
-    [IsZeroOrProbabilityMeasure μ] [FiniteRange X] :
-    entropy X μ = ∑ x ∈ FiniteRange.toFinset X, negMulLog ((μ.map X).real {x}) :=
-  entropy_eq_sum_finiteRange hX
 
 /-- `H[X | Y=y] = ∑_s P[X=s | Y=y] log 1/(P[X=s | Y=y])`. -/
 lemma entropy_cond_eq_sum (μ : Measure Ω) (y : T) :
@@ -145,13 +130,6 @@ lemma entropy_cond_eq_sum (μ : Measure Ω) (y : T) :
     simp
   · rw [entropy_eq_sum]
 
-lemma entropy_cond_eq_sum_finiteRange [MeasurableSingletonClass S]
-    (hX : Measurable X) (μ : Measure Ω) (y : T) [FiniteRange X] :
-    H[X | Y ← y ; μ] = ∑ x ∈ FiniteRange.toFinset X, negMulLog (((μ[|Y ← y]).map X).real {x}) := by
-  by_cases hy : μ (Y ⁻¹' {y}) = 0
-  · rw [entropy_def, cond_eq_zero_of_meas_eq_zero hy]
-    simp
-  · rw [entropy_eq_sum_finiteRange hX]
 
 /-- If `X`, `Y` are `S`-valued and `T`-valued random variables, and `Y = f(X)` for
 some injection `f : S \to T`, then `H[Y] = H[X]`.
@@ -196,19 +174,6 @@ lemma IsUniform.entropy_eq' [DiscreteMeasurableSpace S]
   have : IsUniform hA.toFinset X μ := by simpa using hX
   simpa using this.entropy_eq hX'
 
-/-- If `X` is `S`-valued random variable, then `H[X] = log |S|` if and only if `X` is uniformly
-distributed. -/
-lemma entropy_eq_log_card {X : Ω → S} [Fintype S] [MeasurableSingletonClass S]
-    (hX : Measurable X) (μ : Measure Ω) [hμ : NeZero μ]
-    [IsFiniteMeasure μ] :
-    entropy X μ = log (Fintype.card S) ↔ ∀ s, μ.map X {s} = μ Set.univ / Fintype.card S := by
-  rcases eq_zero_or_neZero (μ.map X) with h | h
-  · have := Measure.le_map_apply (@Measurable.aemeasurable Ω S _ _ X μ hX) Set.univ
-    simp [h] at this; simp [this] at hμ
-  have : IsFiniteMeasure (μ.map X) := by
-    apply Measure.isFiniteMeasure_map
-  rw [entropy_def, measureEntropy_eq_card_iff_measure_eq, Measure.map_apply hX MeasurableSet.univ]
-  simp
 
 /-- If `X` is an `S`-valued random variable, then there exists `s ∈ S` such that
 `P[X = s] ≥ \exp(- H[X])`. -/
@@ -373,13 +338,6 @@ section
 
 variable [MeasurableSingletonClass T]
 
-lemma condEntropy_eq_zero (hY : Measurable Y) (μ : Measure Ω) [IsFiniteMeasure μ] (t : T)
-    (ht : (μ.map Y).real {t} = 0) : H[X | Y ← t ; μ] = 0 := by
-  convert entropy_zero_measure X
-  apply cond_eq_zero_of_meas_eq_zero
-  rw [map_measureReal_apply hY (.singleton t)] at ht
-  rw [← measureReal_eq_zero_iff]
-  exact ht
 
 /-- Conditional entropy of a random variable is equal to the entropy of its conditional kernel. -/
 lemma condEntropy_eq_kernel_entropy [Nonempty S] [Countable S] [MeasurableSingletonClass S]
@@ -422,14 +380,6 @@ lemma condEntropy_zero_measure (X : Ω → S) (Y : Ω → T) : H[X | Y ; (0 : Me
 lemma condEntropy_nonneg (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : 0 ≤ H[X | Y ; μ] :=
   integral_nonneg (fun _ ↦ measureEntropy_nonneg _)
 
-/-- Conditional entropy is at most the logarithm of the cardinality of the range. -/
-lemma condEntropy_le_log_card [MeasurableSingletonClass S] [Fintype S]
-    (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) [IsProbabilityMeasure μ] :
-    H[X | Y ; μ] ≤ log (Fintype.card S) := by
-  refine (integral_mono_of_nonneg ?_ (integrable_const (log (Fintype.card S))) ?_).trans ?_
-  · exact ae_of_all _ (fun _ ↦ entropy_nonneg _ _)
-  · exact ae_of_all _ (fun _ ↦ entropy_le_log_card _ _)
-  · simp
 
 /-- `H[X|Y] = ∑_y P[Y=y] H[X|Y=y]`. -/
 lemma condEntropy_eq_sum [MeasurableSingletonClass T] (X : Ω → S) (Y : Ω → T) (μ : Measure Ω)
@@ -472,15 +422,6 @@ lemma condEntropy_prod_eq_sum {X : Ω → S} {Y : Ω → T} {Z : Ω → T'} [Mea
 
 variable [MeasurableSingletonClass S]
 
-/-- `H[X|Y] = ∑_y ∑_x P[Y=y] P[X=x|Y=y] log ⧸(P[X=x|Y=y])`$. -/
-lemma condEntropy_eq_sum_sum (hX : Measurable X) {Y : Ω → T} (hY : Measurable Y)
-    (μ : Measure Ω) [IsProbabilityMeasure μ] [FiniteRange X] [FiniteRange Y] :
-    H[X | Y ; μ]
-      = ∑ y ∈ FiniteRange.toFinset Y, ∑ x ∈ FiniteRange.toFinset X,
-        ((μ.map Y).real {y}) * negMulLog (((μ[|Y ← y]).map X).real {x}) := by
-  rw [condEntropy_eq_sum _ _ _ hY]
-  congr with y
-  rw [entropy_cond_eq_sum_finiteRange hX, Finset.mul_sum]
 
 omit [MeasurableSingletonClass S] in
 /-- `H[X|Y] = ∑_y ∑_x P[Y=y] P[X=x|Y=y] log ⧸(P[X=x|Y=y])`$. -/
@@ -491,13 +432,6 @@ lemma condEntropy_eq_sum_sum_fintype {Y : Ω → T} (hY : Measurable Y)
   congr with y
   rw [entropy_cond_eq_sum, tsum_fintype, Finset.mul_sum, map_measureReal_apply hY (.singleton _)]
 
-/-- Same as previous lemma, but with a sum over a product space rather than a double sum. -/
-lemma condEntropy_eq_sum_prod (hX : Measurable X) {Y : Ω → T}
-    (hY : Measurable Y)
-    (μ : Measure Ω) [IsProbabilityMeasure μ] [FiniteRange X] [FiniteRange Y] :
-    H[X | Y ; μ] = ∑ p ∈ (FiniteRange.toFinset X) ×ˢ (FiniteRange.toFinset Y),
-      (μ.map Y).real {p.2} * negMulLog (((μ[|Y ⁻¹' {p.2}]).map X).real {p.1}) := by
-  rw [condEntropy_eq_sum_sum hX hY, Finset.sum_product_right]
 
 variable [Countable S]
 

@@ -807,14 +807,6 @@ lemma rhoMinus_of_sum [IsZeroOrProbabilityMeasure μ]
     IdentDistrib.KLDiv_eq _ _ hXX' hTU
   exact ((I₁.trans_eq I₂).trans I₃).trans_eq I₄
 
-/-- If $X,Y$ are independent, one has
-$$ \rho^+(X+Y) \leq \rho^+(X) + \bbH[X+Y] - \bbH[X]$$ -/
-lemma rhoPlus_of_sum [IsZeroOrProbabilityMeasure μ]
-    (hX : Measurable X) (hY : Measurable Y) (hA : A.Nonempty) (h_indep : IndepFun X Y μ) :
-    ρ⁺[X + Y ; μ # A] ≤ ρ⁺[X ; μ # A] + H[X + Y ; μ] - H[X ; μ] := by
-  simp [rhoPlus]
-  have := rhoMinus_of_sum hX hY hA h_indep
-  linarith
 
 /-- If $X,Y$ are independent, one has
 $$\rho(X+Y) \leq \rho(X) + \frac{1}{2}( \bbH[X+Y] - \bbH[X]).$$ -/
@@ -867,11 +859,6 @@ notation3:max "ρ⁻[" X " | " Z " ; " μ " # " A "]" => condRhoMinus X Z A μ
 @[inherit_doc condRhoPlus]
 notation3:max "ρ⁺[" X " | " Z " ; " μ " # " A "]" => condRhoPlus X Z A μ
 
-/-- For any $s\in G$, $\rho(X+s|Y)=\rho(X|Y)$. -/
-lemma condRho_of_translate {S : Type*}
-    {Y : Ω → S} (hX : Measurable X) (hA : A.Nonempty) (s : G) :
-    ρ[fun ω ↦ X ω + s | Y ; μ # A] = ρ[X | Y ; μ # A] := by
-  simp [condRho, rho_of_translate hX hA]
 
 omit [Finite G] [DiscreteMeasurableSpace G] in
 variable (X) in
@@ -1505,25 +1492,6 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
   have := mul_le_mul_of_nonneg_left this (show 0 ≤ (Measure.real ℙ (S ⁻¹' {g})) by simp)
   linarith
 
-include h_min in
-omit [IsProbabilityMeasure (ℙ : Measure Ω)] in
-/-- If $G$-valued random variables $T_1,T_2,T_3$ satisfy $T_1+T_2+T_3=0$, then
-  $$d[X_1;X_2] \leq \sum_{1 \leq i < j \leq 3} \bbI[T_i:T_j]
-  + \frac{\eta}{3} \sum_{1 \leq i < j \leq 3} (\rho(T_i|T_j) + \rho(T_j|T_i) -\rho(X_1)-\rho(X_2))$$
--/
-lemma dist_le_of_sum_zero' {Ω' : Type*} [MeasureSpace Ω']
-    [IsProbabilityMeasure (ℙ : Measure Ω')] {T₁ T₂ T₃ : Ω' → G} (hsum : T₁ + T₂ + T₃ = 0)
-    (hT₁ : Measurable T₁) (hT₂ : Measurable T₂) (hT₃ : Measurable T₃) :
-    k ≤ I[T₁ : T₂] + I[T₁ : T₃] + I[T₂ : T₃]
-      + (η / 3) * ((ρ[T₁ | T₂ # A] + ρ[T₂ | T₁ # A] - ρ[X₁ # A] - ρ[X₂ # A])
-                 + (ρ[T₁ | T₃ # A] + ρ[T₃ | T₁ # A] - ρ[X₁ # A] - ρ[X₂ # A])
-                 + (ρ[T₂ | T₃ # A] + ρ[T₃ | T₂ # A] - ρ[X₁ # A] - ρ[X₂ # A])) := by
-  have := dist_le_of_sum_zero h_min hsum hT₁ hT₂ hT₃ (μ := ℙ)
-  have : T₁ + T₃ + T₂ = 0 := by convert hsum using 1; abel
-  have := dist_le_of_sum_zero h_min this hT₁ hT₃ hT₂ (μ := ℙ)
-  have : T₂ + T₃ + T₁ = 0 := by convert hsum using 1; abel
-  have := dist_le_of_sum_zero h_min this hT₂ hT₃ hT₁ (μ := ℙ)
-  linarith
 
 include h_min in
 omit [IsProbabilityMeasure (ℙ : Measure Ω)] in

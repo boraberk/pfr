@@ -31,8 +31,6 @@ lemma identDistrib_id_left {X : α → β} (hX : AEMeasurable X μ) : IdentDistr
 lemma identDistrib_id_right {X : α → β} (hX : AEMeasurable X μ) : IdentDistrib X id μ (μ.map X) :=
   (identDistrib_id_left hX).symm
 
-@[simp] lemma identDistrib_id {μ ν : Measure α} : IdentDistrib id id μ ν ↔ μ = ν := by
-  simp [identDistrib_iff id id μ ν, aemeasurable_id]
 
 /-- The first projection in a product space with measure `μ.prod ν` is distributed like `μ`. -/
 lemma IdentDistrib.fst_id

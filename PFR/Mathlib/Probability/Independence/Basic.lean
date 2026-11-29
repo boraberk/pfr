@@ -76,16 +76,6 @@ lemma iIndepFun.blocks {f : ∀ i, Ω → β i} {J : Type*} {K : J → Type*}
     iIndepFun (fun j a k ↦ f (S j k) a) μ :=
   Kernel.iIndepFun.blocks S hS hf hmeas
 
-/-- Measurable functions of disjoint blocks, indexed by arbitrary dependent types,
-form an independent family. -/
-lemma iIndepFun.blocks_comp {f : ∀ i, Ω → β i} {J : Type*} {K : J → Type*}
-    (S : ∀ j, K j → ι)
-    (hS : Pairwise fun j j' ↦ Disjoint (Set.range (S j)) (Set.range (S j')))
-    (hf : iIndepFun f μ) (hmeas : ∀ i, Measurable (f i))
-    {γ : J → Type*} {mγ : ∀ j, MeasurableSpace (γ j)}
-    (φ : (j : J) → ((k : K j) → β (S j k)) → γ j) (hφ : ∀ j, Measurable (φ j)) :
-    iIndepFun (fun j a ↦ φ j (fun k ↦ f (S j k) a)) μ :=
-  (Kernel.iIndepFun.blocks S hS hf hmeas).comp φ hφ
 
 lemma iIndepFun.finsetSum [MeasurableSpace β'] [AddCommMonoid β'] [MeasurableAdd₂ β']
     {f : ι → Ω → β'} {J : Type*}
@@ -198,21 +188,6 @@ lemma IndepFun.comp_right {i : Ω' → Ω} (hi : MeasurableEmbedding i) (hi' : �
   | exact hi.measurable <| (hf hs).inter <| hg ht
 
 -- Same as `iIndepFun_iff` except that the function `f'` returns measurable sets even on junk values
-lemma iIndepFun_iff' [MeasurableSpace Ω] {β : ι → Type*}
-    (m : ∀ i, MeasurableSpace (β i)) (f : ∀ i, Ω → β i) (μ : Measure Ω) :
-    iIndepFun f μ ↔ ∀ (s : Finset ι) ⦃f' : ι → Set Ω⦄
-      (_hf' : ∀ i, MeasurableSet[(m i).comap (f i)] (f' i)),
-      μ (⋂ i ∈ s, f' i) = ∏ i ∈ s, μ (f' i) := by
-  classical
-  rw [iIndepFun_iff]
-  refine forall_congr' fun s ↦ ⟨fun h f hf ↦ h fun i _ ↦ hf _, fun h f hf ↦ ?_⟩
-  let g (i : ι) : Set Ω := if i ∈ s then f i else univ
-  have (i : ι) (hi : i ∈ s) : f i = g i := (ite_eq_left hi).symm
-  convert @h g _ using 2
-  · exact iInter₂_congr this
-  · rw [this _ ‹_›]
-  · rintro i
-    by_cases hi : i ∈ s <;> simp [g, hi, hf]
 
 end IndepFun
 end ProbabilityTheory
@@ -221,9 +196,6 @@ namespace ProbabilityTheory
 variable {ι Ω : Type*} {κ : ι → Type*} {α : ∀ i, κ i → Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   [m : ∀ i j, MeasurableSpace (α i j)] {f : ∀ i j, Ω → α i j}
 
-lemma measurable_sigmaCurry :
-    Measurable (Sigma.curry : (∀ ij : Σ i, κ i, α ij.1 ij.2) → ∀ i j, α i j) := by
-  measurability
 
 variable [Fintype ι] [∀ i, Fintype (κ i)]
 
