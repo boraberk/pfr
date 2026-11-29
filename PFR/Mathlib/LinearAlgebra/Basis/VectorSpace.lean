@@ -35,17 +35,16 @@ theorem exists_equiv_fst_sndModFst (E : Submodule R (B × F)) :
       have h_zero₁ : x.val.1 = 0 := Subtype.ext_iff.mp h_ker.left
       have h_zero₂ : x.val.2 = 0 := calc
         x.val.2 = (f₂'' x).val.2 := by
-          change _ = (x - φ' (f₁ x)).val.2
-          rw [mem_ker.mp h_ker.left, φ'.map_zero, sub_zero]
+          aesop
         _ = 0 := (mk_eq_zero _ _).mp h_ker.right
-      exact h_nezero (Subtype.ext (Prod.ext h_zero₁ h_zero₂))
+      aesop
     · apply eq_top_iff'.mpr
       intro x
       apply mem_sup'.mpr
       have : φ x.val.1 = φ' (f₁ x) := rfl
       refine ⟨⟨f₂'' x, ?_⟩, ⟨φ x.val.1, ?_⟩, sub_add_cancel x (φ x.val.1)⟩
       · change f₁ x - (f₁.comp φ') (f₁ x) = 0
-        rw [hφ']; exact sub_self (f₁ x)
+        aesop
       · rewrite [ker_rangeRestrict]
         change p₂ (φ x.val.1 - φ' (f₁ (φ x.val.1))) = 0
         rw [this, ← f₁.comp_apply φ', hφ', LinearMap.id_apply, sub_self, p₂.map_zero]

@@ -18,8 +18,7 @@ lemma map_prod_comap_swap (hX : Measurable X) (hZ : Measurable Z) (μ : Measure 
   rw [Measure.map_apply (hZ.prodMk hX) hs, Measure.comap_apply _ Prod.swap_injective _ _ hs]
   · rw [Measure.map_apply (hX.prodMk hZ)]
     · congr!
-      ext ω
-      simp only [Set.image_swap_eq_preimage_swap, Set.mem_preimage, Prod.swap_prod_mk]
+      grind
     · exact MeasurableEquiv.prodComm.measurableEmbedding.measurableSet_image' hs
   · exact fun t ht ↦ MeasurableEquiv.prodComm.measurableEmbedding.measurableSet_image' ht
 
@@ -38,8 +37,7 @@ lemma prod_of_full_measure_finset {μ : Measure α} {ν : Measure β} [SigmaFini
     (μ.prod ν) (A ×ˢ B : Finset (α × β))ᶜ = 0 := by
   have : (↑(A ×ˢ B) : Set (α × β))ᶜ = ((A : Set α)ᶜ ×ˢ Set.univ) ∪ (Set.univ ×ˢ (B : Set β)ᶜ) := by
     ext ⟨s, t⟩; simp; tauto
-  rw [this]
-  simp [hA, hB]
+  simp_all
 
 end MeasureTheory.Measure
 

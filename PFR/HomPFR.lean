@@ -47,12 +47,12 @@ lemma goursat (H : Submodule (ZMod 2) (G × G')) :
       · intro hx
         let x : H := { val := x, property := hx }
         · constructor
-          · exact Set.mem_of_eq_of_mem (hf x).1.symm (f x).1.property
+          · grind
           · exact Set.mem_of_eq_of_mem (hf x).2.symm (f x).2.property
       · intro hx
         · let x₁ : S₁ := { val := x.1, property := hx.1 }
           let x₂ : S₂ := { val := x.2 - φ x.1, property := hx.2 }
-          exact Set.mem_of_eq_of_mem (by rw [hf_inv, sub_add_cancel]) (f.symm (x₁, x₂)).property
+          grind
 
 variable [Finite G] [Finite G']
 
@@ -77,7 +77,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
       simp only [mem_graphOn, A] at ha ha'
       rw [Set.mem_sub]
       refine ⟨(x.1, f x.1), ?_, (0, f (a.1 + a'.1) - f a.1 - f a'.1), ?_⟩
-      · simp [A]
+      · aesop
       · simp only [singleton_prod, mem_image, Prod.mk.injEq, true_and,
           exists_eq_right, Prod.mk_sub_mk, sub_zero]
         exact ⟨hS a.1 a'.1,
@@ -113,7 +113,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
       Nat.card (c' + (H₀ : Set G)) ≤ Nat.card c' * Nat.card H₀ := natCard_add_le
       _ ≤ Nat.card c * Nat.card H₀ := by gcongr
   have : (Nat.card H₁ : ℝ) ≤ (Nat.card H / Nat.card A) * Nat.card c := by calc
-      (Nat.card H₁ : ℝ) = (Nat.card H : ℝ) / Nat.card H₀ := by rw [hH_card]; push_cast; field_simp
+      (Nat.card H₁ : ℝ) = (Nat.card H : ℝ) / Nat.card H₀ := by simp_all
       _ ≤ (Nat.card H : ℝ) / (Nat.card G / Nat.card c) := by
         gcongr
         rw [div_le_iff₀' (by positivity)]
@@ -128,7 +128,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         gcongr
         rintro ⟨g, g'⟩ hg
         simp only [SetLike.mem_coe, hH₀₁] at hg
-        exact ⟨(0, g' - φ g), by simp [hg.2], (g, φ g), by simp⟩
+        exact ⟨(0, g' - φ g), by simp_all, (g, φ g), by simp⟩
       _ = ⋃ (a ∈ T), {(x, a + φ x) | x : G} := by
         rw [← add_assoc, ← vadd_eq_add, ← Set.iUnion_vadd_set, Set.biUnion_image]
         congr! 3 with a
@@ -140,11 +140,11 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
       _ ≤ Nat.card c * Nat.card H₁ := by
         norm_cast
         apply natCard_add_le.trans
-        rw [Set.card_singleton_prod] ; rfl
+        simp
       _ ≤ Nat.card c * ((Nat.card H / Nat.card A) * Nat.card c) := by gcongr
       _ = Nat.card c ^ 2 * (Nat.card H / Nat.card A) := by ring
       _ ≤ (Nat.card S ^ 5 * Nat.card A ^ (1 / 2 : ℝ) * Nat.card H ^ (-1 / 2 : ℝ)) ^ 2
-          * (Nat.card H / Nat.card A) := by gcongr; exact hcS
+          * (Nat.card H / Nat.card A) := by bound
       _ = (Nat.card S : ℝ) ^ (10 : ℝ) := by
         rw [← Real.rpow_two, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv]
         have : 0 < Nat.card S := by
@@ -159,7 +159,4 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
   · intro g
     specialize this (⟨g, by simp⟩ : (g, f g) ∈ A)
     simp only [mem_iUnion, mem_ofPred_eq, Prod.mk.injEq, exists_eq_left] at this
-    obtain ⟨t, ht, h⟩ := this
-    rw [← h]
-    convert ht
-    abel
+    grind

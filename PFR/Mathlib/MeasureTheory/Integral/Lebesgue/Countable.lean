@@ -25,6 +25,6 @@ lemma lintegral_eq_single (μ : Measure α) (a : α) (f : α → ℝ≥0∞) (ha
     ∫⁻ x, f x ∂μ = f a * μ {a} := by
   rw [← lintegral_add_compl f (.singleton _), lintegral_singleton,
     setLIntegral_congr_fun (.compl <| .singleton a), lintegral_zero, add_zero]
-  simp +contextual [Set.EqOn, ha]
+  simpa
 
 end MeasureTheory

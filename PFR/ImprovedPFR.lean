@@ -99,14 +99,14 @@ lemma gen_ineq_aux2 :
   _ = ∑ w, (Measure.real ℙ (⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w})) *
         d[Y ; ℙ # Z₁ + Z₂ ; ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w]] := by
     rw [condRuzsaDist'_eq_sum']
-    · exact hZ₁.add hZ₂
-    · exact (hZ₁.add hZ₃).prodMk (hZ₂.add hZ₄)
+    · fun_prop
+    fun_prop
   _ ≤ ∑ w, Measure.real ℙ (⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w}) * (d[Y ; ℙ # Z₁ ; ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w]]
       + d[Z₁ ; ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w}] # Z₂ ; ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w}]] / 2
       + H[Z₂ | ⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w] / 4 - H[Z₁ | ⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w] / 4) := by
     apply Finset.sum_le_sum (fun w _h'w ↦ ?_)
     rcases eq_or_ne (Measure.real ℙ (⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w})) 0 with hw|hw
-    · simp [hw]
+    · simp_all
     gcongr
     have : IsProbabilityMeasure (ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w]) := cond_isProbabilityMeasure_of_real hw
     have : IndepFun Z₁ Z₂ (ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w}]) := by
@@ -138,14 +138,14 @@ lemma gen_ineq_aux2 :
       have J : IndepFun (Z₁ + Z₃) (Z₂ + Z₄) := by exact I.comp measurable_add measurable_add
       rw [J.measureReal_inter_preimage_eq_mul (.singleton x) (.singleton y)]
       rcases eq_or_ne (Measure.real ℙ ((Z₁ + Z₃) ⁻¹' {x})) 0 with h1|h1
-      · simp [h1]
+      · simp_all
       rcases eq_or_ne (Measure.real ℙ ((Z₂ + Z₄) ⁻¹' {y})) 0 with h2|h2
-      · simp [h2]
+      · simp_all
       congr 1
       have A : IdentDistrib Z₁ Z₁ (ℙ[|(Z₁ + Z₃) ⁻¹' {x} ∩ (Z₂ + Z₄) ⁻¹' {y}])
           (ℙ[|(Z₁ + Z₃) ⁻¹' {x}]) := by
-        rw [← cond_cond_eq_cond_inter' (by exact hZ₁.add hZ₃ (.singleton _))
-          (by exact hZ₂.add hZ₄ (.singleton _)) (by finiteness)]
+        rw [← cond_cond_eq_cond_inter' (by measurability)
+          (by measurability) (by finiteness)]
         have : IsProbabilityMeasure (ℙ[|(Z₁ + Z₃) ⁻¹' {x}]) := cond_isProbabilityMeasure_of_real h1
         apply (IndepFun.identDistrib_cond _ (.singleton _) hZ₁ (by fun_prop) _).symm
         · have : IndepFun (⟨Z₁, Z₃⟩) (⟨Z₂, Z₄⟩) (ℙ[|(⟨Z₁, Z₃⟩) ⁻¹' {p | p.1 + p.2 = x}]) :=
@@ -154,12 +154,12 @@ lemma gen_ineq_aux2 :
           exact this.comp measurable_fst measurable_add
         · rw [cond_apply, J.measure_inter_preimage_eq_mul _ _ (.singleton x) (.singleton y)]
           · simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-            simp [h1, h2]
-          · exact hZ₁.add hZ₃ (.singleton _)
+            simp_all
+          measurability
       have B : IdentDistrib Z₂ Z₂ (ℙ[|(Z₁ + Z₃) ⁻¹' {x} ∩ (Z₂ + Z₄) ⁻¹' {y}])
           (ℙ[|(Z₂ + Z₄) ⁻¹' {y}]) := by
-        rw [Set.inter_comm, ← cond_cond_eq_cond_inter' (by exact hZ₂.add hZ₄ (.singleton _))
-          (by exact hZ₁.add hZ₃ (.singleton _)) (by finiteness)]
+        rw [Set.inter_comm, ← cond_cond_eq_cond_inter' (by measurability)
+          (by measurability) (by finiteness)]
         have : IsProbabilityMeasure (ℙ[|(Z₂ + Z₄) ⁻¹' {y}]) := cond_isProbabilityMeasure_of_real h2
         apply (IndepFun.identDistrib_cond _ (.singleton _) hZ₂ (hZ₁.add hZ₃) _).symm
         · have : IndepFun (⟨Z₂, Z₄⟩) (⟨Z₁, Z₃⟩) (ℙ[|(⟨Z₂, Z₄⟩) ⁻¹' {p | p.1 + p.2 = y}]) :=
@@ -169,7 +169,7 @@ lemma gen_ineq_aux2 :
         · rw [cond_apply (hZ₂.add hZ₄ (.singleton y)),
             J.symm.measure_inter_preimage_eq_mul _ _ (.singleton _) (.singleton _)]
           simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-          simp [h1, h2]
+          simp_all
       exact A.rdist_congr B
     · have I1 : H[Z₂ | Z₂ + Z₄] = H[Z₂ | ⟨Z₂ + Z₄, Z₁ + Z₃⟩] := by
         apply (condEntropy_prod_eq_of_indepFun hZ₂ (by fun_prop) (by fun_prop) _).symm
@@ -243,7 +243,7 @@ lemma gen_ineq_10 : d[Y # Z₃ + Z₄ | ⟨Z₁ + Z₃, Sum⟩] - d[Y # Z₁] �
       condRuzsaDist'_prod_eq_sum _ _ (by fun_prop) hS (by fun_prop)]
   congr with w
   rcases eq_or_ne (Measure.real ℙ ((Z₁ + Z₃) ⁻¹' {w})) 0 with hw|hw
-  · simp [hw]
+  · simp_all
   have : IsProbabilityMeasure (ℙ[|(Z₁ + Z₃) ⁻¹' {w}]) := cond_isProbabilityMeasure_of_real hw
   have : Sum = (Z₁ + Z₂) + (Z₃ + Z₄) := by abel
   rw [this, condRuzsaDist'_of_inj_map' hY (by fun_prop) (by fun_prop)]
@@ -331,7 +331,7 @@ lemma construct_good_prelim' : k ≤ δ + p.η * c[T₁ | T₃ # T₂ | T₃] :=
   let sum4 : ℝ := (Measure.map T₃ ℙ)[fun t ↦ ψ[T₁; ℙ[|T₃ ⁻¹' {t}] # T₂; ℙ[|T₃ ⁻¹' {t}]]]
   have h2T₃ : T₃ = T₁ + T₂ := by
     calc T₃ = T₁ + T₂ + T₃ - T₃ := by simp [hT, ZModModule.neg_eq_self]
-      _ = T₁ + T₂ := by rw [add_sub_cancel_right]
+      _ = T₁ + T₂ := by simp
   -- control sum1 with entropic BSG
   have h1 : sum1 ≤ δ := by
     have h1 : sum1 ≤ 3 * I[T₁ : T₂] + 2 * H[T₃] - H[T₁] - H[T₂] := by
@@ -360,13 +360,13 @@ lemma construct_good_prelim' : k ≤ δ + p.η * c[T₁ | T₃ # T₂ | T₃] :=
     rw [this, h2, h3, add_assoc, mul_add]
     linarith
   have hk : k ≤ sum4 := by
-    suffices (Measure.map T₃ ℙ)[fun _ ↦ k] ≤ sum4 by simpa using this
+    suffices (Measure.map T₃ ℙ)[fun _ ↦ k] ≤ sum4 by simp_all
     refine integral_mono_ae .of_finite .of_finite <| ae_iff_of_countable.2 fun t ht ↦ ?_
     have : IsProbabilityMeasure (ℙ[|T₃ ⁻¹' {t}]) :=
-      cond_isProbabilityMeasure (by simpa [hT₃] using ht)
+      cond_isProbabilityMeasure (by simp_all)
     dsimp only
     linarith only [distance_ge_of_min' (μ := ℙ[|T₃ ⁻¹' {t}]) (μ' := ℙ[|T₃ ⁻¹' {t}]) p h_min hT₁ hT₂]
-  exact hk.trans h4
+  linarith
 
 open Module
 
@@ -399,7 +399,6 @@ lemma construct_good_improved' :
   have Z312 := construct_good_prelim' h_min h312 hT₃ hT₁ hT₂
   have h321 : T₃ + T₂ + T₁ = 0 := by rw [← hT]; abel
   have Z321 := construct_good_prelim' h_min h321 hT₃ hT₂ hT₁
-  simp only [I1, I2, I3] at Z123 Z132 Z213 Z231 Z312 Z321
   linarith
 
 include h_min in
@@ -446,10 +445,8 @@ lemma averaged_construct_good :
   have hUVW : U + V + W = 0 := sum_uvw_eq_zero X₁ X₂ X₁'
   have hz (a : ℝ) : a = ∑ z, (Measure.real ℙ (S ⁻¹' {z})) * a := by
     rw [← Finset.sum_mul, sum_measureReal_preimage_singleton]
-    · simp only [Finset.coe_univ, Set.preimage_univ, probReal_univ, one_mul]
-    · intro y hy
-      apply hS
-      exact measurableSet_singleton y
+    · simp
+    · bound
   rw [hz k, hz (d[p.X₀₁ # X₁]), hz (d[p.X₀₂ # X₂])]
   simp only [condMutualInfo_eq_sum' hS, ← Finset.sum_add_distrib, ← mul_add,
     condRuzsaDist'_prod_eq_sum', hU, hS, hV, hW, ← Finset.sum_sub_distrib, ← mul_sub,
@@ -556,7 +553,7 @@ lemma dist_diff_bound_1 :
     simp [add_comm (X₁ ω), add_assoc (X₂ ω), ZModModule.add_self]
   simp only [C1, C2, C3, C4, C5, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19,
     C20, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30] at I1 I2 I3 I4 I5 I6 ⊢
-  linarith only [I1, I2, I3, I4, I5, I6]
+  linarith
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep in
 omit [IsProbabilityMeasure (ℙ : Measure Ω₀₁)] in
@@ -661,7 +658,7 @@ lemma dist_diff_bound_2 :
   simp only [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19,
     C20, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31]
     at I1 I2 I3 I4 I5 I6 ⊢
-  linarith only [I1, I2, I3, I4, I5, I6]
+  linarith
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep h_min in
 lemma averaged_final : k ≤ (6 * p.η * k - (1 - 5 * p.η) / (1 - p.η) * (2 * p.η * k - I₁))
@@ -804,8 +801,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
     have L1 : Tendsto (fun n ↦ d[id ; (μ (φ n)).1 # id ; (μ (φ n)).2]) atTop
       (𝓝 (d[id ; ν.1 # id ; (ν.2 : Measure G)])) := by
         apply Tendsto.comp (continuous_rdist_restrict_probabilityMeasure.tendsto _) hν
-    have L2 : Tendsto (fun n ↦ d[id ; (μ (φ n)).1 # id ; (μ (φ n)).2]) atTop (𝓝 0) := by simp [I]
-    exact tendsto_nhds_unique L1 L2
+    simp_all
 
 /-- `entropic_PFR_conjecture_improv`: For two $G$-valued random variables $X_1^0, X_2^0$, there is
 some subgroup $H \leq G$ such that $d[X_1^0;U_H] + d[X_2^0;U_H] \le 10 d[X_1^0;X_2^0]$, and
@@ -829,7 +825,7 @@ theorem entropic_PFR_conjecture_improv (hpη : p.η = 1 / 8) :
   refine ⟨H.toZModSubmodule 2, Ω', inferInstance, U, inferInstance, hU, hH_unif, hsum, ?_⟩
   have : d[p.X₀₁ # U] ≤ d[p.X₀₁ # p.X₀₂] + d[p.X₀₂ # U] := rdist_triangle p.hmeas1 p.hmeas2 hU
   have : d[p.X₀₂ # U] ≤ d[p.X₀₂ # p.X₀₁] + d[p.X₀₁ # U] := rdist_triangle p.hmeas2 p.hmeas1 hU
-  exact ⟨by linarith, by linarith⟩
+  bound
 
 end EntropicPFR
 

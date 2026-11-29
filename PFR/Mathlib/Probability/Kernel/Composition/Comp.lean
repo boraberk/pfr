@@ -78,10 +78,10 @@ lemma deleteMiddle_compProd (ξ : Kernel α β) [IsSFiniteKernel ξ]
     deleteMiddle (ξ ⊗ₖ κ) = ξ ⊗ₖ snd κ := by
   ext x s hs
   rw [deleteMiddle_eq, map_apply' _ (by fun_prop) _ hs, compProd_apply hs, compProd_apply]
-  swap; · exact measurable_fst.prodMk measurable_snd.snd hs
+  swap; · measurability
   congr with b
   rw [snd_apply']
-  swap; · exact measurable_prodMk_left hs
+  swap; · measurability
   congr
 
 /-- Given a kernel taking values in a product of three spaces, forget the last variable. -/

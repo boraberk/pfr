@@ -50,7 +50,7 @@ lemma entropy_congr {μ} {κ η : Kernel T S} (h : κ =ᵐ[μ] η) : Hk[κ, μ] 
   simp_rw [entropy]
   refine integral_congr_ae ?_
   filter_upwards [h] with x hx
-  rw [hx]
+  simp_all
 
 lemma entropy_nonneg (κ : Kernel T S) (μ : Measure T) :
     0 ≤ Hk[κ, μ] := integral_nonneg (fun _ ↦ measureEntropy_nonneg _)
@@ -79,8 +79,7 @@ lemma finiteSupport_of_compProd' [MeasurableSingletonClass S] [MeasurableSinglet
   use A ×ˢ B
   rw [Measure.ae_compProd_iff (by exact (Finset.finite_toSet _).measurableSet)]
   filter_upwards [ae_mem_support μ] with t ht
-  filter_upwards [hB t ht] with s hs
-  exact Finset.mk_mem_product ht hs
+  aesop
 
 lemma finiteSupport_of_compProd
     [MeasurableSingletonClass S] [Countable T] [MeasurableSingletonClass T]
@@ -114,7 +113,7 @@ lemma entropy_snd_compProd_deterministic_of_injective [MeasurableSingletonClass 
     ext s hs
     rw [snd_apply' _ _ hs, compProd_deterministic_apply, map_apply' _ (by fun_prop) _ hs]
     · rfl
-    · exact measurable_snd hs
+    · measurability
   simp_rw [entropy]
   congr with y
   convert measureEntropy_map_of_injective (κ y) _ (hmes.comp measurable_prodMk_left) (hf y)
@@ -149,7 +148,7 @@ lemma entropy_comap [MeasurableSingletonClass T]
     simp only [Finset.coe_image, hf.injective.compl_image_eq, measure_union_null_iff]
     constructor
     · rwa [← Measure.comap_apply f hf.injective hf.measurableSet_image']
-      exact MeasurableSet.compl (Finset.measurableSet A)
+      measurability
     exact ae_eq_univ.mp hf_range
   simp_rw [entropy]
   simp_rw [integral_eq_setIntegral hA, integral_eq_setIntegral this,
@@ -173,8 +172,8 @@ lemma FiniteSupport.comap_equiv [MeasurableSingletonClass T]
   rwa [Finset.coe_image, ← Set.image_compl_eq (MeasurableEquiv.bijective f.symm),
     Measure.comap_apply f (MeasurableEquiv.injective f),MeasurableEquiv.image_symm,
     MeasurableEquiv.image_preimage]
-  · exact fun _ ↦ (MeasurableEquiv.measurableSet_image f).mpr
-  · exact f.symm.measurableSet_image.mpr A.measurableSet.compl
+  · simp
+  measurability
 
 lemma entropy_comap_equiv [MeasurableSingletonClass T]
     {T' : Type*} [MeasurableSpace T'] [MeasurableSingletonClass T']
@@ -222,7 +221,7 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
       lintegral_eq_setLIntegral (ae_iff.1 <| hB t ht), setLIntegral_eq_sum]
     apply Finset.sum_eq_zero
     intro s hs
-    simpa using .inr <| measure_mono_null (by simp [*]) (hC (t, s) <| by simp [ht, hs])
+    simpa using .inr <| measure_mono_null (by simp_all) (hC (t, s) <| by simp_all)
   rw [measureEntropy_eq_sum hκη, measureEntropy_eq_sum (hB t ht),
     setIntegral_finset _ .finset,
     ← Finset.sum_add_distrib, Finset.sum_product]
@@ -236,7 +235,7 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
       ((comap η (Prod.mk t) measurable_prodMk_left) s).real {u} := by
     rw [← Finset.mul_sum]
     simp only [coe_comap, Function.comp_apply, sum_measureReal_singleton]
-    suffices (η (t, s)).real ↑C = (η (t, s)).real Set.univ by simp [this]
+    suffices (η (t, s)).real ↑C = (η (t, s)).real Set.univ by simp_all
     have := hC (t, s) hts
     rw [ae_iff, ← measureReal_eq_zero_iff] at this
     change (η (t, s)).real Cᶜ = 0 at this
@@ -263,8 +262,7 @@ lemma entropy_compProd' [MeasurableSingletonClass S] [Countable S] [MeasurableSi
   rw [entropy_compProd_aux hκ hη]
   congr
   rw [entropy, Measure.integral_compProd]
-  · simp_rw [entropy]
-    congr
+  · rfl
   · have := finiteSupport_of_compProd' hκ (μ := μ)
     exact integrable_of_finiteSupport (μ ⊗ₘ κ)
 
@@ -331,9 +329,7 @@ lemma entropy_prodMkRight' [Countable S] [MeasurableSingletonClass S] [Countable
     [FiniteSupport μ] [FiniteSupport ν] :
     Hk[prodMkRight S η, μ.prod ν] = Hk[η, μ] := by
   rw [← entropy_prodMkRight (μ := μ) ((finiteKernelSupport_of_const ν).aefiniteKernelSupport _)]
-  congr
-  ext s hs
-  simp_rw [Measure.prod_apply hs, Measure.compProd_apply hs, Kernel.const_apply]
+  simp
 
 @[simp]
 lemma entropy_prodMkLeft [Countable S] [MeasurableSingletonClass S] [Countable T]

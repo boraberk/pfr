@@ -48,13 +48,10 @@ lemma ProbabilityTheory.iIndepFun.sum_elim {Ω I J G : Type*} [MeasurableSpace �
       congr! with i hi
       simp [← (hF _ hi).2]
     all_goals {
-      apply MeasurableSet.iInter; intro ⟨i, hi⟩
-      simp only
-      convert! measurableSet_preimage (measurable_pi_apply i) _
-      apply (hF _ _).1
+      measurability
     }
-  · intro i hi; apply hE; exact Finset.mem_toRight.mp hi
-  intro j hj; apply hE; exact Finset.mem_toLeft.mp hj
+  · aesop
+  aesop
 
 set_option linter.flexible false in
 lemma condMultiDist_of_cast {m m' : ℕ} (h : m' = m) {Ω : Fin m → Type*}
@@ -124,7 +121,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         simp only [Function.comp_apply, Finset.sum_apply, ← Finset.sum_product']
         apply Function.Bijective.sum_comp ⟨_, _⟩ (fun x ↦ X' x ω)
         · intro ⟨_, _⟩ ⟨_, _⟩ h
-          simpa using h
+          simp_all
         intro ⟨i, j⟩
         use ⟨i.cast hm'.symm, j.cast hm'.symm⟩
         simp
@@ -136,8 +133,8 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
           simp only [Finset.mem_Iio, Fin.mk_lt_mk, Finset.mem_image, Finset.mem_univ, true_and,
             last]
           constructor
-          · intro h; use ⟨n, by omega⟩; simp
-          rintro ⟨⟨n', hn'⟩, h⟩; simp at h; omega
+          · tauto
+          grind
         · simp only [X'', A, column, S]
           congr 1
           · convert multiDist_of_cast hm' (fun _ ↦ hΩ') inferInstance _ with i
@@ -147,7 +144,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
           ext i ω
           simp only [Finset.sum_apply]
           convert! Finset.sum_map _ (finCongr hm'.symm).toEmbedding _
-          ext i; simp
+          simp
         simpa [Function.comp_def] using (Fin.cast_injective _).comp (Fin.castSucc_injective _)
       simp only [Fin.cast_top, B, column, X'']; congr 1
       · symm; convert multiDist_of_cast hm' (fun _ ↦ hΩ') inferInstance _ with i
@@ -199,7 +196,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
       · obtain ⟨j, hj'⟩ := j; ext ⟨k, hk⟩
         simp [last, one] at hj ⊢
         have : (j+1) % p.m = j+1 := Nat.mod_eq_of_lt (by omega)
-        simp [← Fin.val_fin_le, Fin.val_add, this]
+        grind
       simp
     _ = _ := by
       congr; apply ProbabilityTheory.IndepFun.condEntropy_eq_entropy <;> try fun_prop
@@ -208,13 +205,12 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
       let φ : (T → G) → G := fun f ↦ ∑ k : Finset.Ici (j + one), f ⟨(i, k), by
         obtain ⟨⟨k, hk⟩, hk'⟩ := k; obtain ⟨j, hj'⟩ := j; simp [last] at hj ⊢
         have : (j+1) % p.m = j+1 := Nat.mod_eq_of_lt (by omega)
-        simp [T,←Fin.val_fin_le, Fin.val_add, this, one] at hj ⊢ hk'; omega⟩
-      let φ' : (T' → G) → G := fun f ↦ f ⟨(i, j), by simp [T']⟩
+        grind⟩
+      let φ' : (T' → G) → G := fun f ↦ f ⟨(i, j), by grind⟩
       convert iIndepFun.finsets_comp' _ h_indep' (by fun_prop) (φ := φ)
         (show Measurable φ by fun_prop) (show Measurable φ' by fun_prop) with ω ω <;> try simp [φ]
       · simp [S, ← Finset.sum_attach (.Ici _)]
-      rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'
-      simp [T,T'] at h h'; order
+      rw [Finset.disjoint_left]; grind
   have h4a (i : Fin p.m) :
       ∑ j ∈ .Iio last, (H[S i j] - H[S i (j + one)]) = H[V i] - H[X' (i, last)] := by
     convert Finset.sum_range_sub' (fun k ↦ H[∑ j ∈ {j|j.val ≥ k}, X' (i, j)]) (p.m-1)
@@ -223,16 +219,16 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         ext ⟨j, hj⟩; obtain ⟨k, hk⟩ := k; simp
       simp_rw [this]
       convert Finset.sum_nbij (fun i ↦ i.val) (s := Finset.Iio last) ..
-      · intro ⟨_, _⟩; simp [last]
+      · grind
       · intro ⟨_, _⟩ _ ⟨_, _⟩ _; simp
-      · intro _ hi; simpa [last] using hi
+      · intro _ hi; aesop
       intro ⟨j, hj⟩ hj'
       simp only [Finset.mem_Iio, Fin.mk_lt_mk, ge_iff_le, Fin.val_fin_le, sub_right_inj, last,
         one] at hj' ⊢
       rcongr ⟨k, hk⟩
       have : (j+1) % p.m = j+1 := Nat.mod_eq_of_lt (by omega)
-      simp [←Fin.val_fin_le, Fin.val_add, this]
-    · ext ω; simp [V]
+      grind
+    · aesop
     ext ω
     simp only [ge_iff_le, tsub_le_iff_right, Finset.sum_apply]
     symm
@@ -244,10 +240,9 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
     ∑ j ∈ .Iio last, d[ X' (i, j) # X' (i, j) | S i j ]
       ≤ ∑ j ∈ .Iio last, d[ X' (i, j) # X' (i, j) ] + (H[V i] - H[X' (i, last)]) / 2 := calc
       _ ≤ ∑ j ∈ .Iio last, (d[ X' (i, j) # X' (i, j) ] + (H[S i j] - H[S i (j+one)]) / 2) := by
-        apply Finset.sum_le_sum; intro j hj; exact h4 i hj
+        bound
       _ = _ := by
-        rw [Finset.sum_add_distrib, ←Finset.sum_div]; congr
-        exact h4a i
+        rw [Finset.sum_add_distrib, ←Finset.sum_div]; simp_all
   have h6 (i : Fin p.m) :
     d[ X' (i, last) # V i ] ≤ d[ X' (i, last) # X' (i, last) ]
       + (H[V i] - H[X' (i, last)]) / 2 := by
@@ -257,15 +252,15 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         simp only [Pi.add_apply, Finset.sum_apply, V]
         convert Finset.add_sum_erase (a := last) .. using 3
         · rfl
-        · ext ⟨j, hj⟩; simp [last]; omega
+        · grind
         simp
       simp only [this, ← inv_mul_eq_div, ge_iff_le]
       apply kvm_ineq_III_aux' <;> try fun_prop
       let T : Finset (Fin p.m × Fin p.m) := {q|q.2=last}
       let T' : Finset (Fin p.m × Fin p.m) := {q|q.2<last}
-      let φ : (T → G) → G := fun f ↦ f ⟨(i, last), by simp [T]⟩
+      let φ : (T → G) → G := fun f ↦ f ⟨(i, last), by grind⟩
       let φ' (f : T' → G) : G :=
-        ∑ j : Finset.Iio last, f ⟨(i, j), by obtain ⟨j, hj⟩ := j; simpa [T'] using hj⟩
+        ∑ j : Finset.Iio last, f ⟨(i, j), by grind⟩
       convert iIndepFun.finsets_comp' _ h_indep' (by fun_prop) (φ := φ)
         (show Measurable φ by fun_prop) (show Measurable φ' by fun_prop) with ω ω
       · simp only [Finset.sum_apply, Finset.univ_eq_attach, φ']
@@ -277,15 +272,15 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
     apply h1.trans
     calc
       _ ≤ ∑ j ∈ .Iio last, (p.η * (∑ i, d[ X' (i, j) # X' (i, j) | S i j ])) +
-        p.η * ∑ i, d[ X' (i, last) # V i ] := by gcongr with j hj; exact h2 hj
+        p.η * ∑ i, d[ X' (i, last) # V i ] := by gcongr with j hj; simp_all
       _ ≤ p.η * (∑ i, (∑ j ∈ .Iio last, d[ X' (i, j) # X' (i, j) ] +
         (H[V i] - H[X' (i, last)]) / 2)) +
           p.η * ∑ i, (d[ X' (i, last) # X' (i, last) ] + (H[V i] - H[X' (i, last)]) / 2) := by
         simp only [← Finset.mul_sum, Finset.sum_add_distrib]
         rw [Finset.sum_comm]
         gcongr
-        · rw [←Finset.sum_add_distrib]; apply Finset.sum_le_sum; intro i _; exact h5 i
-        rw [←Finset.sum_add_distrib]; apply Finset.sum_le_sum; intro i _; exact h6 i
+        · rw [←Finset.sum_add_distrib]; bound
+        rw [←Finset.sum_add_distrib]; apply Finset.sum_le_sum; simp_all
       _ = p.η * (∑ i, (∑ j ∈ .Iio last, d[X' (i, j) # X' (i, j) ] + d[X' (i, last) # X' (i, last)])
         + ∑ i, H[V i] - ∑ i, H[X' (i, last)]) := by
         simp_rw [Finset.sum_add_distrib, ←Finset.sum_div, Finset.sum_sub_distrib]; ring
@@ -344,7 +339,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         t, Z, Z']
       apply Finset.sum_nbij' (Prod.snd) (fun j ↦ (i, j))
       on_goal 5 =>
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Prod.forall]; rintro a b rfl; rfl
+        simp_all
       all_goals simp
     · apply IdentDistrib.entropy_congr
       convert! hident_X.symm.comp (u := fun x ↦ ∑ j, x j) _ <;> try fun_prop
@@ -353,8 +348,8 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
     · let g : Fin p.m ⊕ (Fin p.m × Fin p.m) → Fin p.m := fun x ↦ match x with
       | Sum.inl i => i
       | Sum.inr (i, j) => j
-      apply Finset.sum_nbij' (fun j ↦ Sum.inr (i, j)) g (by simp [t]) (by simp [t, g])
-        (by simp [g]) (by simp [t, g])
+      apply Finset.sum_nbij' (fun j ↦ Sum.inr (i, j)) g (by grind) (by simp)
+        (by tauto) (by grind)
       simp only [Finset.mem_univ, Sum.elim_inr, Sum.elim_inl, forall_const, f]
       intro j
       have hident_1 : IdentDistrib (X' (i, j)) (Z' (i, j)) ℙ ℙ := by
@@ -380,7 +375,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
     intro x; simp [f,t,s]; aesop
   have h9 : ∑ i, H[V i] ≤ p.m * ∑ i, d[X i # X i] + ∑ i, H[X i] + p.m * k := calc
     _ ≤ ∑ i, (H[ ∑ j, X j] + ∑ j, d[X' (i, j) # X' (i, j)]) := by
-      apply Finset.sum_le_sum; intro i _; exact h8 i
+      bound
     _ ≤ p.m * H[∑ j, X j] + ∑ j, ∑ i, d[X' (i, j) # X' (i, j)] := by
       rw [Finset.sum_add_distrib, Finset.sum_comm]; simp
     _ = (∑ i, H[X i] + p.m * k) + ∑ j:Fin p.m, ∑ i, d[X i # X i] := by

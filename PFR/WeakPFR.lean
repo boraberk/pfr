@@ -128,7 +128,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
     _ = H[⟨Y'₁ - Y'₂, X' - Y'₁ - Y'₂⟩; μA] := by
       refine entropy_comp_of_injective μA (Measurable.prod ?_ ?_) f hf
       · exact Measurable.sub hY'₁_meas hY'₂_meas
-      · exact Measurable.sub (Measurable.sub hX'_meas hY'₁_meas) hY'₂_meas
+      · fun_prop
     _ ≤ H[Y'₁ - Y'₂; μA] + H[X' - Y'₁ - Y'₂; μA] :=
       entropy_pair_le_add (hY'₁_meas.sub hY'₂_meas) (hX'_meas.sub hY'₁_meas |>.sub hY'₂_meas) μA
   have : H[⟨X', ⟨Y'₁ - Y'₂, X' - 2 • Y'₁⟩⟩; μA] + H[X' - 2 • Y'₁; μA] ≤

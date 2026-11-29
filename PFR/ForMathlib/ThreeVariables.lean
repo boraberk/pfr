@@ -44,7 +44,7 @@ private def κ_equiv : (Σ i, κ i) ≃ Fin 3 where
     | Sigma.mk 1 ⟨1, _⟩ => 2
   invFun := ![Sigma.mk 0 ⟨0, zero_lt_one⟩,
     Sigma.mk 1 ⟨0, zero_lt_two⟩, Sigma.mk 1 ⟨1, one_lt_two⟩]
-  left_inv := by rintro ⟨i, j⟩; fin_cases i <;> fin_cases j <;> rfl
+  left_inv := by rintro ⟨i, j⟩; aesop
   right_inv i := by fin_cases i <;> rfl
 
 private instance fintype_kappa : ∀ (i : Fin 2), Fintype (κ i)
@@ -69,8 +69,6 @@ lemma pair_last_of_three
   let M i : MeasurableSpace (self_or_prod G i) := by match i with | 0 | 1 => infer_instance
   have := T.comp phi_third
   refine (this ?_).indepFun (i := 0) (j := 1) zero_ne_one
-  intro i
-  match i with
-  | 0 | 1 => fun_prop
+  measurability
 
 end ProbabilityTheory.iIndepFun

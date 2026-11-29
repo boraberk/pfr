@@ -95,7 +95,7 @@ lemma _root_.MeasureTheory.MeasurePreserving.identDistrib {α β γ : Type*} {X 
     IdentDistrib X (X ∘ f) ν μ := by
   have A : AEMeasurable X (Measure.map f μ) := by rwa [hf.map_eq]
   constructor
-  · exact hX
+  · omega
   · exact AEMeasurable.comp_aemeasurable A hf.aemeasurable
   · rw [← AEMeasurable.map_map_of_aemeasurable A hf.aemeasurable, hf.map_eq]
 
@@ -187,7 +187,7 @@ lemma identDistrib_of_sum {X : Ω → α} {Y : Ω' → α} {μ : T → Measure �
     simp only [_root_.map_sum, map_smul]
     congr with y E _
     rcases eq_or_ne (w y) 0 with hy | hy
-    · simp [hy]
+    · simp_all
     congr 3
     rw [Measure.mapₗ_apply_of_measurable hX, Measure.mapₗ_apply_of_measurable hY]
     exact (h_ident y hy).map_eq
@@ -200,7 +200,6 @@ lemma identDistrib_comp_fst {X : Ω → α} (hX : Measurable X) (μ : Measure Ω
   aemeasurable_snd := hX.aemeasurable
   map_eq := by
     rw [← Measure.map_map hX measurable_fst, Measure.map_fst_prod]
-    congr
     simp
 
 /-- A random variable is identically distributed to its lift to a product space
@@ -211,7 +210,6 @@ lemma identDistrib_comp_snd {X : Ω → α} (hX : Measurable X) (μ : Measure Ω
   aemeasurable_snd := hX.aemeasurable
   map_eq := by
     rw [← Measure.map_map hX measurable_snd, Measure.map_snd_prod]
-    congr
     simp
 
 /-- For `X, Y` random variables, one can find independent copies `X', Y'` of `X, Y`. -/
@@ -259,7 +257,7 @@ lemma independent_copies' {I : Type u} [Finite I] {α : I → Type u'}
     choose! u _ hus using hs
     simp +contextual only [← hus, preimage_comp, pi_eval_preimage]
     simp_rw [← Finset.mem_coe, ← Set.pi_def, pi_pi_finset]
-  · exact (hX i).comp (measurable_pi_apply i)
+  · fun_prop
   · refine ⟨(hX i).comp (measurable_pi_apply i) |>.aemeasurable, (hX i).aemeasurable, ?_⟩
     rw [← Measure.map_map (hX i) (measurable_pi_apply i), Measure.map_eval_pi]
 

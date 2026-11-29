@@ -41,7 +41,7 @@ lemma uniformOn_real (hs : s.Finite) (t : Set Ω) :
 
 lemma uniformOn_real_singleton (hs : s.Finite) (ω : Ω) [Decidable (ω ∈ s)] :
     (uniformOn s).real {ω} = if ω ∈ s then (s.ncard : ℝ)⁻¹ else 0 := by
-  simp [uniformOn_real hs, Set.ncard_inter_singleton]; split <;> simp
+  simp [uniformOn_real hs, Set.ncard_inter_singleton]; bound
 
 instance uniformOn.instIsProbabilityMeasure [Nonempty s] [Finite s] :
     IsProbabilityMeasure (uniformOn s) := isProbabilityMeasure_uniformOn ‹_› .of_subtype

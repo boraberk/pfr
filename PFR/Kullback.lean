@@ -64,9 +64,9 @@ lemma KLDiv_eq_sum_negMulLog [Fintype G] :
   rw [KLDiv_eq_sum]
   congr with g
   rcases eq_or_ne ((μ.map X).real {g}) 0 with h | h
-  · simp [h]
+  · simp_all
   rcases eq_or_ne ((μ'.map Y).real {g}) 0 with h' | h'
-  · simp [h']
+  · simp_all
   simp only [negMulLog, ← mul_assoc]
   field_simp
 
@@ -106,20 +106,17 @@ lemma KLDiv_of_convex [Finite G]
         log ((w s * (μ''.map (X' s)).real {x}) / (w s * ((μ'''.map (Y' s)).real {x}))) := by
     rw [hconvex, hconvex']
     apply sum_mul_log_div_leq (fun s hs ↦ ?_) (fun s hs ↦ ?_) (fun s hs h's ↦ ?_)
-    · exact mul_nonneg (by simp [hw s hs]) (by simp)
-    · exact mul_nonneg (by simp [hw s hs]) (by simp)
-    · rcases mul_eq_zero.1 h's with h | h
-      · simp [h]
-      · simp [habs s hs x h]
+    · bound
+    · bound
+    · grind
   have B x : (μ.map X).real {x} * log ((μ.map X).real {x} / ((μ'.map Y).real {x}))
     ≤ ∑ s ∈ S, (w s * (μ''.map (X' s)).real {x}) *
         log ((μ''.map (X' s)).real {x} / ((μ'''.map (Y' s)).real {x})) := by
     apply (A x).trans_eq
     apply Finset.sum_congr rfl (fun s _ ↦ ?_)
     rcases eq_or_ne (w s) 0 with h's | h's
-    · simp [h's]
-    · congr 2
-      rw [mul_div_mul_left _ _ h's]
+    · simp_all
+    · grind
   apply (Finset.sum_le_sum (fun x _ ↦ B x)).trans_eq
   rw [Finset.sum_comm]
   simp_rw [mul_assoc, ← Finset.mul_sum, KLDiv_eq_sum]
@@ -136,18 +133,18 @@ lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace
     have A : (Measure.map X μ) {x} = (Measure.map (f ∘ X) μ) {f x} := by
       rw [Measure.map_apply, Measure.map_apply]
       · rw [Set.preimage_comp, ← Set.image_singleton, Set.preimage_image_eq _ hf]
-      · exact .comp .of_discrete hX
-      · exact measurableSet_singleton (f x)
-      · exact hX
-      · exact measurableSet_singleton x
+      · fun_prop
+      · simp
+      · omega
+      · simp
     have B : (Measure.map Y μ') {x} = (Measure.map (f ∘ Y) μ') {f x} := by
       rw [Measure.map_apply, Measure.map_apply]
       · congr
-        exact Set.Subset.antisymm (fun ⦃a⦄ ↦ congrArg f) fun ⦃a⦄ a_1 ↦ hf a_1
-      · exact .comp .of_discrete hY
-      · exact measurableSet_singleton (f x)
-      · exact hY
-      · exact measurableSet_singleton x
+        grind
+      · fun_prop
+      · simp
+      · omega
+      · simp
     simp [A, B, measureReal_def]
   · intro y hy
     have : (μ.map (f ∘ X)).real {y} ≠ 0 := by
@@ -157,9 +154,7 @@ lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace
     have : f ∘ X ⁻¹' {y} ≠ ∅ := by
       intro h
       simp [h] at this
-    obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.1 this
-    simp only [Set.mem_preimage, Function.comp_apply, Set.mem_singleton_iff] at hz
-    exact Set.mem_range.2 ⟨X z, hz⟩
+    grind
 
 
 open Set
@@ -187,15 +182,8 @@ lemma ProbabilityTheory.IndepFun.map_add_eq_sum
       simp [hy.1, hy.2, add_comm]
   rw [this, measure_iUnion, tsum_fintype]; rotate_left
   · intro i j hij
-    simp only [Function.onFun, singleton_add, image_add_left, neg_neg]
-    apply Disjoint.inter_left'
-    apply Disjoint.inter_right'
-    apply disjoint_left.2 (fun a ha hb ↦ ?_)
-    rw [← ha, ← hb] at hij
-    exact hij rfl
-  · intro i
-    exact (hX (DiscreteMeasurableSpace.forall_measurableSet _)).inter
-      (hZ (measurableSet_singleton _))
+    grind
+  · measurability
   congr with i
   rw [h_indep.measure_inter_preimage_eq_mul _ _ (DiscreteMeasurableSpace.forall_measurableSet _)
     (measurableSet_singleton _), mul_comm,
@@ -251,8 +239,8 @@ lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [DiscreteMea
   rw [IX.map_add_singleton_eq_sum hX hZ, Finset.sum_eq_zero_iff]
   intro i hi
   rcases mul_eq_zero.1 (hx i hi) with h'i | h'i
-  · simp [h'i]
-  · simp [habs _ h'i]
+  · simp_all
+  simp_all
 
 /-- If $X, Y, Z$ are independent $G$-valued random variables, then
   $$D_{KL}(X+Z\Vert Y+Z) \leq D_{KL}(X\Vert Y).$$ -/
@@ -295,9 +283,9 @@ lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurabl
     congr 1
     rw [AY']
   have : KL[X + Z ; μ # Y + Z; μ] ≤ ∑ s, w s * KL[X' s ; μ # Y' s ; μ] := by
-    apply KLDiv_of_convex (fun s _ ↦ by simp [w])
-    · exact A
-    · exact B
+    apply KLDiv_of_convex (fun s _ ↦ by positivity)
+    · omega
+    · omega
     · intro s _ x
       simpa [AX', AY', measureReal_eq_zero_iff] using habs _
   apply this.trans_eq
@@ -354,9 +342,9 @@ lemma condKLDiv_eq {S : Type*} [MeasurableSpace S] [Finite S] [MeasurableSinglet
   congr with s
   rw [mul_assoc, ← mul_add, ← mul_add]
   rcases eq_or_ne ((Measure.map Z μ).real {s}) 0 with hs | hs
-  · simp [hs]
+  · simp_all
   rcases eq_or_ne ((Measure.map X μ[|Z ⁻¹' {s}]).real {g}) 0 with hg | hg
-  · simp [hg]
+  · simp_all
   congr
   have hXg : (μ.map X).real {g} ≠ 0 := by
     intro h
@@ -389,8 +377,8 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
     apply habs
     exact (ν'.null_iff_toMeasure_null {g}).mpr h
   apply Tendsto.log; swap
-  · simp only [Measure.map_id, ne_eq, div_eq_zero_iff, h'g, false_or, νg, not_false_eq_true]
-  apply Tendsto.div tendsto_const_nhds _ (by simpa using νg)
+  · simp_all
+  apply Tendsto.div tendsto_const_nhds _ (by simp_all)
   simp only [Measure.map_id]
   simp only [measureReal_def]
   rw [ENNReal.tendsto_toReal_iff (by simp) (by simp)]

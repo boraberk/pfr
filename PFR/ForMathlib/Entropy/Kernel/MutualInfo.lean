@@ -76,7 +76,7 @@ lemma compProd_assoc' (ξ : Kernel T S) [IsSFiniteKernel ξ]
   swap; · exact measurable_kernel_prodMk_left' (MeasurableEquiv.prodAssoc.measurable hs) _
   congr with a
   rw [compProd_apply]
-  swap; · exact measurable_prodMk_left hs
+  swap; · measurability
   congr
 
 lemma Measure.compProd_compProd (μ : Measure T)
@@ -89,8 +89,8 @@ lemma Measure.compProd_compProd'' (μ : Measure T)
     μ ⊗ₘ ξ ⊗ₘ κ = Measure.comap MeasurableEquiv.prodAssoc (μ ⊗ₘ (ξ ⊗ₖ κ)) := by
   rw [Measure.compProd_compProd, ← MeasurableEquiv.map_symm, Measure.map_map]
   · simp
-  · exact MeasurableEquiv.prodAssoc.symm.measurable
-  · exact MeasurableEquiv.prodAssoc.measurable
+  · fun_prop
+  fun_prop
 
 section
 
@@ -213,10 +213,6 @@ instance IsZeroOrProbabilityMeasure.compProd
     {α β : Type*} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}
     (μ : Measure α) [IsZeroOrProbabilityMeasure μ] (κ : Kernel α β)
     [IsZeroOrMarkovKernel κ] : IsZeroOrProbabilityMeasure (μ ⊗ₘ κ) := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ
-  · simp only [Measure.compProd_zero_right]; infer_instance
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
-  · simp only [Measure.compProd_zero_left]; infer_instance
   infer_instance
 
 lemma entropy_condKernel_compProd_triple [Nonempty V] (ξ : Kernel T S) [IsZeroOrMarkovKernel ξ]
@@ -348,8 +344,7 @@ lemma entropy_triple_add_entropy_le' {κ : Kernel T (S × U × V)} [IsZeroOrMark
   have hκ : Hk[κ, μ] = Hk[κ', μ] := by
     rw [hκ'_def, entropy_map_of_injective _ _ _ (by fun_prop)]
     exact MeasurableEquiv.prodAssoc.symm.injective
-  rw [h_right, h_middle, hκ, ← h_compProd_triple_eq, fst_compProd]
-  · exact h
+  simp_all
 
 /-- The submodularity inequality:
 $$ H[X,Y,Z] + H[Z] \leq H[X,Z] + H[Y,Z].$$ -/

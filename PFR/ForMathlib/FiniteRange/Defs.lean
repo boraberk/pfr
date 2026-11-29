@@ -27,10 +27,7 @@ lemma finiteRange_of_finset {Ω G : Type*} (f : Ω → G) (A : Finset G) (h : �
     FiniteRange f := by
   constructor
   apply Set.Finite.subset (Finset.finite_toSet A)
-  intro y hy
-  simp only [Set.mem_range] at hy
-  rcases hy with ⟨ω, rfl⟩
-  exact h ω
+  grind
 
 lemma FiniteRange.range {Ω G : Type*} (X : Ω → G) [hX : FiniteRange X] :
     Set.range X = FiniteRange.toFinset X := by simp [FiniteRange.toFinset]
@@ -127,8 +124,8 @@ instance FiniteRange.finprod {Ω G I : Type*} [CommMonoid G] {s : Finset I} (X :
     have h_eq : ∏ j ∈ insert k s, X j = X k * ∏ j ∈ s, X j := Finset.prod_insert hk
     suffices h : FiniteRange (X k * ∏ j ∈ s, X j) from by
       convert h
-      exact h_eq
-    exact FiniteRange.mul (X k) (∏ j ∈ s, X j)
+      omega
+    infer_instance
 
 open MeasureTheory
 
@@ -137,8 +134,7 @@ lemma FiniteRange.full {Ω G : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     (μ.map X) (FiniteRange.toFinset X) = μ Set.univ := by
   rw [Measure.map_apply hX (by measurability)]
   congr
-  ext ω
-  simp
+  bound
 
 lemma FiniteRange.real_full {Ω G : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
     [MeasurableSingletonClass G] {X : Ω → G} (hX : Measurable X) [FiniteRange X] (μ : Measure Ω) :

@@ -29,11 +29,7 @@ def symmGroup (X : Ω → G) (hX : Measurable X) : AddSubgroup G where
     let f : G → G := fun g ↦ g + x
     have : IdentDistrib (f ∘ X) (fun ω ↦ f (X ω + y)) := hy.comp <| measurable_add_const _
     have Z := hx.trans this
-    dsimp
-    convert Z using 1
-    ext ω
-    simp only [f]
-    abel
+    grind
   zero_mem' := by simpa using IdentDistrib.refl hX.aemeasurable
   neg_mem' := by
     intro x hx
@@ -41,12 +37,8 @@ def symmGroup (X : Ω → G) (hX : Measurable X) : AddSubgroup G where
     let f : G → G := fun g ↦ g - x
     have : IdentDistrib (f ∘ X) (fun ω ↦ f (X ω + x)) := hx.comp <| measurable_sub_const' _
     convert this.symm using 1
-    · ext ω
-      simp only [f]
-      abel
-    · ext ω
-      simp only [Function.comp_apply, f]
-      abel_nf
+    · grind
+    grind
 
 @[simp] lemma mem_symmGroup (hX : Measurable X) {x : G} :
     x ∈ symmGroup X hX ↔ IdentDistrib X (fun ω ↦ X ω + x) := Iff.rfl
@@ -95,7 +87,7 @@ lemma sub_mem_symmGroup (hX : Measurable X) (hdist : d[X # X] = 0)
           apply h_indep.comp this measurable_id
         rw [indepFun_iff_measure_inter_preimage_eq_mul.1 hFY' _ _ hs .of_discrete]
       _ = ℙ ((X' - Y') ⁻¹' s ∩ Y' ⁻¹' {c}) := by
-        congr 1; ext z; simp +contextual [F]
+        congr 1; aesop
       _ = ℙ ((X' - Y') ⁻¹' s) * ℙ (Y' ⁻¹' {c}) := by
         rw [indepFun_iff_measure_inter_preimage_eq_mul.1 I _ _ hs .of_discrete]
     rwa [ENNReal.mul_left_inj hc (measure_ne_top ℙ _)] at this
@@ -108,9 +100,9 @@ lemma sub_mem_symmGroup (hX : Measurable X) (hdist : d[X # X] = 0)
   have : IdentDistrib X' (fun ω ↦ X' ω + (x - y)) := by
     have : Measurable (fun c ↦ c + x) := measurable_add_const x
     convert J.comp this using 1
-    · ext ω; simp
-    · ext ω; simp; abel
-  exact this
+    · bound
+    · grind
+  simp_all
 
 /-- If `d[X # X] = 0`, then `X - x₀` is the uniform distribution on the subgroup of `G`
 stabilizing the distribution of `X`, for any `x₀` of positive probability. -/
@@ -127,8 +119,7 @@ lemma isUniform_sub_const_of_rdist_eq_zero (hX : Measurable X) (hdist : d[X # X]
       have Z := (mem_symmGroup hX).1 (AddSubgroup.neg_mem (symmGroup X hX) hz)
       simp [← sub_eq_add_neg] at Z
       exact Z.symm.measure_mem_eq .of_discrete
-    intro x hx y hy
-    rw [A x hx, A y hy]
+    simp_all
   measure_preimage_compl := by
     apply (measure_preimage_eq_zero_iff_of_countable (Set.to_countable _)).2
     intro x hx

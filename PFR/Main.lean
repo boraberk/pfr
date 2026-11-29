@@ -42,9 +42,7 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
   rw [this, measureReal_iUnion_fintype _ (fun i ↦ (Umeas .of_discrete).inter <| Vmeas .of_discrete)]
   swap
   · intro g g' hgg'
-    apply Set.disjoint_iff_inter_eq_empty.2
-    ext a
-    simp (config := {contextual := True}) [hgg']
+    grind
   let W : Finset G := A ∩ B
   calc
     ∑ p, (ℙ : Measure Ω).real (U ⁻¹' {p} ∩ V ⁻¹' {p})
@@ -54,7 +52,7 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
     _ = ∑ p ∈ W, (ℙ : Measure Ω).real (U ⁻¹' {p}) * (ℙ : Measure Ω).real (V ⁻¹' {p}) := by
         apply (Finset.sum_subset W.subset_univ _).symm
         intro i _ hi
-        obtain hi | hi : i ∉ A ∨ i ∉ B := by simpa [or_iff_not_imp_left, W] using hi
+        obtain hi | hi : i ∉ A ∨ i ∉ B := by grind
         · simp [Uunif.measureReal_preimage_of_nmem hi]
         · simp [Vunif.measureReal_preimage_of_nmem hi]
     _ = ∑ p ∈ W, (1 / A.card : ℝ) * (1 / B.card) := by
@@ -97,7 +95,7 @@ lemma PFR_conjecture_pos_aux {G : Type*} [AddCommGroup G] {A : Set G} (hA : A.Fi
   have KA_pos : 0 < K ∧ (0 : ℝ) < A.ncard := by
     have I : ¬ (A.ncard : ℝ) < 0 := by simp
     simpa [Nat.cast_pos, I, and_false, or_false] using mul_pos_iff.1 (card_AA_pos.trans_le hAK)
-  exact ⟨KA_pos.2, card_AA_pos, KA_pos.1⟩
+  simp_all
 
 lemma PFR_conjecture_pos_aux' {G : Type*} [AddCommGroup G] {A : Set G} (hA : A.Finite) {K : ℝ}
     (hA₀ : A.Nonempty) (hAK : (A + A).ncard ≤ K * A.ncard) :
@@ -106,7 +104,7 @@ lemma PFR_conjecture_pos_aux' {G : Type*} [AddCommGroup G] {A : Set G} (hA : A.F
   have KA_pos : 0 < K ∧ (0 : ℝ) < A.ncard := by
     have I : ¬ (A.ncard : ℝ) < 0 := by simp
     simpa [Nat.cast_pos, I, and_false, or_false] using mul_pos_iff.1 (card_AA_pos.trans_le hAK)
-  exact ⟨KA_pos.2, card_AA_pos, KA_pos.1⟩
+  simp_all
 
 variable {G : Type*} [AddCommGroup G] {A : Set G} {K : ℝ} [Countable G]
 
@@ -238,12 +236,12 @@ lemma PFR_conjecture_aux (hA₀ : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncar
       _ ≤ (K ^ (13/2 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         (A ∩ (↑H + {x₀})).ncard := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
-    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by exact Z3)
+    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by tauto)
   have A_subset_uH : A ⊆ u + H := by
     grw [hAu, inter_subset_right]
     rw [add_sub_add_comm, singleton_sub_singleton, sub_self]
     simp
-  exact ⟨H, u, hucard, IHA, IAH, A_subset_uH⟩
+  tauto
 
 /-- The polynomial Freiman-Ruzsa (PFR) conjecture: if `A` is a subset of an elementary abelian
 2-group of doubling constant at most `K`, then `A` can be covered by at most `2 * K ^ 12` cosets of
@@ -272,7 +270,7 @@ theorem PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     · rwa [Nat.card_image_of_injective ι_inj]
     · simpa [Set.ncard_image_of_injective _ ι_inj, ← cardA']
     · erw [← image_add]
-      exact ⟨⟨x, Submodule.subset_span hx⟩, hH'₂ hx, rfl⟩
+      grind
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < (A + A).ncard ∧ 0 < K :=
     PFR_conjecture_pos_aux' A.toFinite hA₀ hA
   -- consider the subgroup `H` given by Lemma `PFR_conjecture_aux`.
@@ -291,7 +289,7 @@ theorem PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     _ ≤ K ^ (13/2 : ℝ) * (K ^ 11 * (H : Set G).ncard) ^ (1/2) * (H : Set G).ncard ^ (-1/2 : ℝ) := by
       gcongr
     _ = K ^ 12 := by rpow_ring; norm_num
-    _ < 2 * K ^ 12 := by linarith [show 0 < K ^ 12 by positivity]
+    _ < 2 * K ^ 12 := by simp_all
   -- otherwise, we decompose `H` into cosets of one of its subgroups `H'`, chosen so that
   -- `#A / 2 < #H' ≤ #A`. This `H'` satisfies the desired conclusion.
   · obtain ⟨H', IH'A, IAH', H'H⟩ : ∃ H' : Submodule (ZMod 2) G, Nat.card H' ≤ A.ncard
@@ -305,7 +303,7 @@ theorem PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     obtain ⟨u, HH'u, hu⟩ :=
       H'.toAddSubgroup.exists_left_transversal_of_le (H := H.toAddSubgroup) H'H
     dsimp at HH'u
-    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by rwa [add_assoc, HH'u]⟩
+    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by grind⟩
     calc
     (Nat.card (c + u) : ℝ)
       ≤ Nat.card c * Nat.card u := mod_cast natCard_add_le

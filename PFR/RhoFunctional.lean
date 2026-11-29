@@ -39,7 +39,7 @@ lemma map_prod_uniformOn_ne_zero {y : G} (hA : A.Nonempty)
     (μ.prod (uniformOn A)).map (Prod.fst + Prod.snd) {y} ≠ 0 := by
   cases nonempty_fintype G
   intro h
-  obtain ⟨a, ha⟩ : ∃ x, x ∈ A := by exact hA
+  obtain ⟨a, ha⟩ : ∃ x, x ∈ A := by simpa
   let ν := uniformOn (A : Set G)
   have : IsProbabilityMeasure ν :=
     isProbabilityMeasure_uniformOn A.finite_toSet hA
@@ -48,16 +48,14 @@ lemma map_prod_uniformOn_ne_zero {y : G} (hA : A.Nonempty)
     Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ by simp)] at h
   specialize h a (Finset.mem_univ a)
   have : (Measure.map Prod.snd (μ.prod ν)) {a} ≠ 0 := by
-    simp [Measure.map_snd_prod, ν, uniformOn_apply_singleton_of_mem (by exact ha) A.finite_toSet]
-  simp only [mul_eq_zero, this, false_or, Measure.map_fst_prod] at h
-  simp only [measure_univ, one_smul] at h
-  exact hμ (y - a) h
+    simp [Measure.map_snd_prod, ν, uniformOn_apply_singleton_of_mem (by omega) A.finite_toSet]
+  simp_all
 
 lemma nonempty_rhoMinusSet [IsZeroOrProbabilityMeasure μ] (hA : A.Nonempty) :
     Set.Nonempty (rhoMinusSet X A μ) := by
   rcases eq_zero_or_isProbabilityMeasure μ with hμ | hμ
   · refine ⟨0, ⟨uniformOn (A : Set G), isProbabilityMeasure_uniformOn A.finite_toSet hA,
-      by simp [hμ], by simp [hμ, KLDiv]⟩⟩
+      by simp_all, by simp [hμ, KLDiv]⟩⟩
   set μ' := uniformOn (univ : Set G) with hμ'
   have : IsProbabilityMeasure μ' := isProbabilityMeasure_uniformOn finite_univ univ_nonempty
   refine ⟨_, ⟨μ', this, fun y hy ↦ (map_prod_uniformOn_ne_zero hA ?_ hy).elim, rfl⟩⟩
@@ -124,7 +122,7 @@ lemma rhoMinus_le [IsZeroOrProbabilityMeasure μ]
     simp [E]
   apply csInf_le bddBelow_rhoMinusSet
   simp only [rhoMinusSet, Set.mem_ofPred_eq]
-  exact ⟨μ'.map T, inferInstance, by rwa [M], by simp [KLDiv, M]⟩
+  exact ⟨μ'.map T, inferInstance, by simp_all, by simp [KLDiv, M]⟩
 
 /-- We have $\rho^-(X) \geq 0$. -/
 lemma rhoMinus_nonneg [IsZeroOrProbabilityMeasure μ]
@@ -154,7 +152,7 @@ private lemma rhoMinus_continuous_aux1 (hA : A.Nonempty)
       Pi.smul_apply, measure_univ, smul_eq_mul, mul_one, ν]
     rw [ENNReal.sub_add_eq_add_sub, ENNReal.add_sub_cancel_right]
     · exact ne_of_lt ((u_mem n).2.trans ENNReal.one_lt_top)
-    · exact (u_mem n).2.le
+    · grind
     · exact ne_of_lt ((u_mem n).2.trans ENNReal.one_lt_top)
   let νP n : ProbabilityMeasure G := ⟨ν n, P n⟩
   have L : Tendsto νP atTop (𝓝 μ₀) := by
@@ -178,7 +176,7 @@ private lemma rhoMinus_continuous_aux1 (hA : A.Nonempty)
   have Z := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ this
     (f := Prod.fst + Prod.snd) C
   have M (x : G) (hx : ((μ₀.prod PA).map (Prod.fst + Prod.snd)) {x} = 0) : μ.map X {x} = 0 :=
-    habs _ <| by simpa [hPA] using hx
+    habs _ <| by simp_all
   have T := tendsto_KLDiv_id_right (X := X) (μ := μ) (G := G) Z M
   have : KL[X ; μ # id ; Measure.map (Prod.fst + Prod.snd) (μ₀.toMeasure.prod (uniformOn ↑A))]
       = KL[X ; μ # Prod.fst + Prod.snd ; (μ₀.toMeasure.prod (uniformOn ↑A))] := by
@@ -189,7 +187,7 @@ private lemma rhoMinus_continuous_aux1 (hA : A.Nonempty)
   · simp [(u_mem n).1, ν, uniformOn_apply_singleton_of_mem (mem_univ _) finite_univ]
   · have : KL[X ; μ # id ; Measure.map (Prod.fst + Prod.snd) ((ν n).prod (uniformOn ↑A))]
       =  KL[X ; μ # Prod.fst + Prod.snd ; ((ν n).prod (uniformOn ↑A))] := by simp [KLDiv]
-    simpa [νP, this] using hn
+    aesop
 
 private lemma rhoMinus_continuous_aux2 (hA : A.Nonempty) {μ : ProbabilityMeasure G}
     {r : ℝ} (hr : ρ⁻[id ; μ # A] < r) [TopologicalSpace G] [DiscreteTopology G] :
@@ -235,8 +233,7 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
       rw [← cg]
       exact lt_of_le_of_ne (by simp) (Ne.symm hg)
     · apply Finset.min'_le
-      simp only [Finset.mem_image, mem_toFinset]
-      exact ⟨g, hg, rfl⟩
+      grind
   let C := (ρ⁻[id ; μ # A] + H[id ; (μ : Measure G)] + 3 * c / 2) / (c / 2)
   have C_nonneg : 0 ≤ C := by
     have : 0 ≤ ρ⁻[id ; μ # A] := rhoMinus_nonneg
@@ -245,7 +242,7 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
   obtain ⟨δ, δpos, hδc, hδ⟩ : ∃ (δ : ℝ), 0 < δ ∧ δ < c / 2 ∧ δ * (2 + C * Fintype.card G) < ε := by
     refine ⟨(min (c / 2) (ε / (2 + C * Fintype.card G))) / 2, ?_, ?_, ?_⟩
     · positivity
-    · exact (half_lt_self (by positivity)).trans_le (min_le_left _ _)
+    · bound
     · rw [← lt_div_iff₀ (by positivity)]
       exact (half_lt_self (by positivity)).trans_le (min_le_right _ _)
   have E₁ : ∀ᶠ (μ' : ProbabilityMeasure G) in 𝓝 μ,
@@ -292,64 +289,58 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
     congr with g
     simp only [Measure.map_id, negMulLog, neg_mul]
     rcases eq_or_ne (μ'.toMeasure.real {g}) 0 with h | h
-    · simp [h]
+    · grind
     rw [log_div, hm]
     · ring
-    · exact h
+    · omega
     · contrapose h
       simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h ⊢
-      apply h'_abs _ (by simpa [ENNReal.toReal_eq_zero_iff] using h)
+      simp_all
   have M g (hg : μ.toMeasure.real {g} ≠ 0) : |log (m.real {g})| ≤ C := by
     rw [le_div_iff₀' (by positivity)]
     calc
     (c / 2) * |log (m.real {g})|
     _ ≤ μ'.toMeasure.real {g} * |log (m.real {g})| := by
-      gcongr
-      apply h₃ _ (by simpa [ENNReal.toReal_eq_zero_iff, measure_ne_top, or_false] using hg)
+      bound
     _ ≤ ∑ g, ((μ' : Measure G) {g}).toReal * |log (m.real {g})| := by
       apply Finset.single_le_sum (a := g) (fun i hi ↦ by positivity) (Finset.mem_univ g)
     _ = ∑ g, ((μ' : Measure G) {g}).toReal * (-log (m.real {g})) := by
-      congr with g
-      rw [abs_of_nonpos (m_nonpos g)]
+      grind
     _ = KL[id ; μ' # Prod.fst + Prod.snd ; ν.prod (uniformOn A)] + H[id ; (μ' : Measure G)] := by
       simp_rw [I₀, mul_neg, Finset.sum_neg_distrib]
       abel
     _ ≤ (ρ⁻[id ; μ' # A] + δ) + H[id ; (μ' : Measure G)] := by linarith
     _ ≤ ((ρ⁻[id ; μ # A] + δ) + δ) + (H[id ; (μ : Measure G)] + δ) := by
-      gcongr
-      linarith [le_of_abs_le h₁.le]
+      grind
     _ ≤ ρ⁻[id ; μ # A] + H[id ; (μ : Measure G)] + 3 * c / 2 := by linarith
   calc
   ρ⁻[id ; μ # A]
   _ ≤ KL[id ; μ # Prod.fst + Prod.snd ; ν.prod (uniformOn A)] :=
-    rhoMinus_le_def (by simpa using h_abs)
+    rhoMinus_le_def (by simp_all)
   _ = - H[id ; (μ : Measure G)] - ∑ g, μ.toMeasure.real {g} * log (m.real {g}) := by
     rw [KLDiv_eq_sum, entropy_eq_sum, tsum_fintype, ← Finset.sum_neg_distrib,
       ← Finset.sum_sub_distrib]
     congr with g
     simp only [Measure.map_id, negMulLog, neg_mul]
     rcases eq_or_ne (μ.toMeasure.real {g}) 0 with h | h
-    · simp [h]
+    · grind
     rw [log_div, hm]
     · ring
-    · exact h
+    · omega
     · contrapose h
       simp only [measureReal_def, ENNReal.toReal_eq_zero_iff, measure_ne_top, or_false] at h ⊢
-      exact h_abs _ h
+      simp_all
   _ ≤ - H[id ; (μ : Measure G)] - ∑ g ∈ {g | μ.toMeasure.real {g} ≠ 0},
         μ.toMeasure.real {g} * log (m.real {g}) := by
     gcongr
-    · intro g hg h'g
-      simp only [ne_eq, Finset.mem_filter, Finset.mem_univ, true_and,
-        Decidable.not_not] at h'g
-      simp [h'g]
-    · exact Finset.filter_subset _ _
+    · grind
+    simp
    _ ≤ - H[id ; (μ : Measure G)] - ∑ g ∈ {g | μ.toMeasure.real {g} ≠ 0},
         (μ'.toMeasure.real {g} + δ) * log (m.real {g}) := by
     apply sub_le_sub le_rfl
     apply Finset.sum_le_sum (fun g hg ↦ ?_)
     apply mul_le_mul_of_nonpos_right _ (m_nonpos g)
-    linarith [neg_le_of_abs_le (h₂ g).le]
+    grind
   _  ≤ - H[id ; (μ : Measure G)] - (∑ g ∈ {g | μ.toMeasure.real {g} ≠ 0},
           μ'.toMeasure.real {g} * log (m.real {g})
         + ∑ g ∈ {g | μ.toMeasure.real {g} ≠ 0}, δ * (-C)) := by
@@ -357,23 +348,21 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
     gcongr with g hg
     rw [add_mul]
     gcongr
-    rw [neg_le]
-    exact (neg_le_abs _).trans (M g (by simpa using hg))
+    grind
   _ ≤ (-H[id ; (μ' : Measure G)] + δ) + (- ∑ g, μ'.toMeasure.real {g} * log (m.real {g})
         + Fintype.card G * (δ * C)) := by
     simp only [mul_neg, Finset.sum_const, nsmul_eq_mul, sub_eq_add_neg, neg_add, ←
       Finset.sum_neg_distrib, neg_neg]
     gcongr
-    · linarith [le_of_abs_le h₁.le]
+    · grind
     · intro g hg h'g
       rw [← neg_mul, neg_mul_comm]
       have T := neg_nonneg.2 (m_nonpos g)
       positivity
-    · exact Finset.filter_subset _ _
-    · exact Finset.card_le_univ _
+    · simp
+    grind
   _ = KL[id ; μ' # Prod.fst + Prod.snd ; ν.prod (uniformOn A)] + δ * (1 + C * Fintype.card G) := by
-    rw [I₀]
-    ring
+    linarith
   _ ≤ (ρ⁻[id ; μ' # A] + δ) + δ * (1 + C * Fintype.card G) := by linarith
   _ = ρ⁻[id ; μ' # A] + δ * (2 + C * Fintype.card G) := by ring
   _ < ρ⁻[id ; μ' # A] + ε := by linarith
@@ -401,8 +390,8 @@ lemma rhoPlus_continuous [TopologicalSpace G] [DiscreteTopology G] (hA : A.Nonem
   apply Continuous.add
   · apply Continuous.add
     · apply rhoMinus_continuous hA
-    · apply continuous_entropy_restrict_probabilityMeasure
-  · exact continuous_const
+    fun_prop
+  fun_prop
 
 lemma rhoPlus_eq_of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] {X' : Ω' → G} {μ' : Measure Ω'}
     (h : IdentDistrib X X' μ μ') : ρ⁺[X ; μ # A] = ρ⁺[X' ; μ' # A] := by
@@ -425,7 +414,7 @@ lemma exists_mem_card_inter_add (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty
     refine ⟨t, ht, ?_⟩
     exact mem_vadd_set.2 ⟨0, zero_mem H, by simp⟩
   refine ⟨Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G), Nat.card_pos, ?_⟩
-  simp only [mem_ofPred_eq, exists_apply_eq_apply]
+  simp
 
 omit [MeasurableSpace G] [DiscreteMeasurableSpace G] in
 lemma exists_card_inter_add_eq_sSup (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty) :
@@ -441,7 +430,7 @@ lemma exists_card_inter_add_eq_sSup (H : AddSubgroup G) {A : Set G} (hA : A.None
     apply lt_of_lt_of_le n_pos
     rw [ht]
     exact le_csSup bddAbove_card_inter_add hn
-  exact ⟨t, ht, this⟩
+  tauto
 
 private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
     {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U) :
@@ -474,7 +463,7 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     · intro x _ hH
       rw [map_measureReal_apply hU (measurableSet_singleton x), hunif.measureReal_preimage_of_nmem]
       · simp
-      · simpa [H'] using hH
+      aesop
     apply Finset.sum_congr rfl (fun i hi ↦ ?_)
     rw [hunif'.measureReal_preimage_of_mem' hU hi]
     congr <;> simp [H', ← Set.ncard_eq_toFinset_card]
@@ -520,10 +509,10 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     apply lt_of_le_of_ne (by simp) (fun h ↦ ?_)
     rw [Eq.comm] at h
     simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h
-    have : Measure.map (T + UA) ℙ ({(0 : G)} : Set G) = 0 := measure_mono_null (by simp [H']) h
+    have : Measure.map (T + UA) ℙ ({(0 : G)} : Set G) = 0 := measure_mono_null (by aesop) h
     have Z := habs _ this
     rw [Measure.map_apply hU (measurableSet_singleton 0),
-      hunif'.measure_preimage_of_mem hU (by simp [H'])] at Z
+      hunif'.measure_preimage_of_mem hU (by aesop)] at Z
     simp at Z
   convert! this using 1
   rw [log_div]
@@ -531,10 +520,7 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
   · norm_cast
     rcases exists_mem_card_inter_add H hA with ⟨k, k_pos, hk⟩
     exact (lt_of_lt_of_le k_pos (le_csSup bddAbove_card_inter_add hk)).ne'
-  · norm_cast
-    apply ne_of_gt
-    have : Nonempty { x // x ∈ A } := hA.to_subtype
-    exact Nat.card_pos
+  simp_all
 
 private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
     (t : G) {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty)
@@ -569,11 +555,11 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
       Measure.map_fst_prod] at h
     specialize h (t + v)
     simp only [Finset.mem_univ, measure_univ, one_smul,
-      uniformOn_apply_singleton_of_mem (by exact ha) A.finite_toSet, Finset.coe_sort_coe,
+      uniformOn_apply_singleton_of_mem (by omega) A.finite_toSet, Finset.coe_sort_coe,
       Nat.card_eq_fintype_card, Fintype.card_coe, one_div, μ'_sing, mul_eq_zero,
       ENNReal.inv_eq_zero, ENNReal.natCast_ne_top, false_or, true_implies] at h
     rw [uniformOn_apply_singleton_of_mem _ (toFinite (H : Set G))] at h
-    · simp at h
+    · simp_all
     · convert! (H.sub_mem yH vH) using 1
       abel
   let H' : Finset G := Set.toFinset H
@@ -582,7 +568,7 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
   · intro x _ hH
     rw [map_measureReal_apply hU (measurableSet_singleton x), hunif.measureReal_preimage_of_nmem]
     · simp
-    · simpa [H'] using hH
+    grind
   have :
     ∑ x ∈ H', (μ.map U).real {x} *
       log ((μ.map U).real {x} / ((μ'.prod (uniformOn ↑A)).map (Prod.fst + Prod.snd)).real {x})
@@ -593,8 +579,8 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
         hunif'.measureReal_preimage_of_mem hU hx]
       simp [H', ← Nat.card_coe_set_eq]
     congr! with x hx
-    · exact this _ hx
-    · exact this _ hx
+    · simp_all
+    · simp_all
     replace hx : x ∈ H := by simpa [H'] using hx
     have (y : G) : x - y + t ∈ H ↔ y ∈ t +ᵥ (H : Set G).toFinset := by
       simpa [sub_eq_add_neg, add_assoc, H.add_mem_cancel_left hx, ← Finset.neg_vadd_mem_iff]
@@ -612,8 +598,7 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) := h'A.to_subtype
     exact Nat.card_pos.ne'
   have C₃ : (H : Set G).ncard ≠ 0 := Nat.card_pos.ne'
-  rw [← log_div (by positivity) (by simpa using C₁)]
-  congr 1
+  rw [← log_div (by positivity) (by simp_all)]
   field_simp
 
 /-- If $H$ is a finite subgroup of $G$, then
@@ -662,7 +647,7 @@ lemma rho_of_uniform [IsProbabilityMeasure μ]
   have Z := rhoMinus_le hA (X := U) (T := fun _ ↦ 0) hunif measurable_const hU
     (indepFun_const 0).symm (μ := μ)
   have : (fun x ↦ 0) + U = U := by ext y; simp
-  simpa [this] using Z
+  simp_all
 
 /-- If $H$ is a finite subgroup of $G$, and $\rho(U_H) \leq r$, then there exists $t$ such
 that $|A \cap (H+t)| \geq e^{-r} \sqrt{|A||H|}$, and $|H|/|A| \in [e^{-2r}, e^{2r}]$. -/
@@ -696,7 +681,7 @@ lemma rho_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G} {U : Ω → 
     _ = |H[U ; μ] - log (Nat.card A)| := by rw [hunif.entropy_eq' (toFinite _) hU]
     _ = |ρ⁺[U ; μ # A] - ρ⁻[U ; μ # A]| := by congr 1; simp [rhoPlus]; abel
     _ ≤ ρ⁺[U ; μ # A] + ρ⁻[U ; μ # A] :=
-      (abs_sub _ _).trans_eq (by simp [abs_of_nonneg, Rm, RM])
+      (abs_sub _ _).trans_eq (by grind)
     _ = 2 * ρ[U ; μ # A] := by simp [rho]; ring
     _ ≤ 2 * r := by linarith
   refine ⟨t, ?_, ?_, ?_⟩
@@ -791,7 +776,7 @@ lemma rhoMinus_of_sum [IsZeroOrProbabilityMeasure μ]
       rw [this]
       apply absolutelyContinuous_add_of_indep hX'TUY' hX' (by fun_prop) hY'
       rw [hTU.map_eq, hP, hXX'.map_eq]
-      exact habs
+      omega
     · exact isUniform_uniformOn.of_identDistrib hU_unif.symm A.measurableSet
   have I₂ : KL[X + Y ; μ # (T + Y') + U ; ℙ] = KL[X' + Y' # (T + U) + Y'] := by
     apply IdentDistrib.KLDiv_eq _ _ hXY
@@ -801,11 +786,11 @@ lemma rhoMinus_of_sum [IsZeroOrProbabilityMeasure μ]
   have I₃ : KL[X' + Y' # (T + U) + Y'] ≤ KL[X' # T + U] := by
     apply KLDiv_add_le_KLDiv_of_indep _ (by fun_prop) (by fun_prop) (by fun_prop)
     · rw [hTU.map_eq, hP, hXX'.map_eq]
-      exact habs
-    · exact hX'TUY'
+      omega
+    · omega
   have I₄ : KL[X' # T + U] = KL[X ; μ # Prod.fst + Prod.snd ; μ'.prod (uniformOn (A : Set G))] :=
     IdentDistrib.KLDiv_eq _ _ hXX' hTU
-  exact ((I₁.trans_eq I₂).trans I₃).trans_eq I₄
+  linarith
 
 
 /-- If $X,Y$ are independent, one has
@@ -870,15 +855,12 @@ lemma condRho_of_injective {S T : Type*}
   rw [← hf.tsum_eq]
   · have I c : f ∘ Y ⁻¹' {f c} = Y ⁻¹' {c} := by
       ext z; simp [hf.eq_iff]
-    simp [I]
+    simp_all
   · intro y hy
     have : f ∘ Y ⁻¹' {y} ≠ ∅ := by
       intro h
       simp [h] at hy
-    rcases Set.ne_empty_iff_nonempty.1 this with ⟨a, ha⟩
-    simp only [mem_preimage, Function.comp_apply, mem_singleton_iff] at ha
-    rw [← ha]
-    exact mem_range_self (Y a)
+    grind
 
 lemma condRho_eq_of_identDistrib {S : Type*} [MeasurableSpace S] [MeasurableSingletonClass S]
     {Y : Ω → G} {W : Ω → S} {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'}
@@ -929,9 +911,8 @@ lemma condRhoMinus_le [IsZeroOrProbabilityMeasure μ] {S : Type*} [MeasurableSpa
     have T := habs y hy
     rw [Measure.map_apply hX (measurableSet_singleton _)] at T ⊢
     exact cond_absolutelyContinuous T
-  rw [condKLDiv_eq hX hZ (by exact habs)] at this
-  rw [← hP]
-  linarith
+  rw [condKLDiv_eq hX hZ (by omega)] at this
+  grind
 
 /-- $$ \rho^+(X|Z) \leq \rho^+(X)$$ -/
 lemma condRhoPlus_le [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
@@ -983,11 +964,11 @@ lemma condRho_prod_eq_sum [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace
     · have : μ.real (Z ⁻¹' {w'} ∩ T ⁻¹' {w}) = 0 :=
         le_antisymm (le_trans (measureReal_mono Set.inter_subset_right) hw) measureReal_nonneg
       have hw' : μ.real (T ⁻¹' {w}) = 0 := le_antisymm hw measureReal_nonneg
-      simp [hw', this]
+      simp_all
     · simp only [measureReal_ennreal_smul_apply, ENNReal.toReal_inv]
       rw [← mul_assoc, ← measureReal_def, mul_inv_cancel₀ hw.ne', one_mul]
       rw [measureReal_def, measureReal_def, Measure.restrict_apply]
-      exact hZ (measurableSet_singleton w')
+      bound
   · congr 1
     rw [A, cond_cond_eq_cond_inter' (hT (.singleton _)) (hZ (.singleton _)), Set.inter_comm]
     finiteness
@@ -1004,7 +985,7 @@ lemma condRho_prod_le [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
       (ρ[X ; μ[|T ⁻¹' {g}] # A] + (H[X ; μ[|T ⁻¹' {g}]] - H[X | Z ; μ[|T ⁻¹' {g}]]) / 2) := by
     apply Finset.sum_le_sum (fun g hg ↦ ?_)
     rcases eq_or_ne (μ.real (T ⁻¹' {g})) 0 with hpg | hpg
-    · simp [hpg]
+    · simp_all
     gcongr
     have hμ : IsProbabilityMeasure (μ[|T ⁻¹' {g}]) := cond_isProbabilityMeasure_of_real hpg
     exact condRho_le hX hZ hA
@@ -1023,11 +1004,11 @@ lemma condRho_prod_eq_of_indepFun [IsProbabilityMeasure μ]
   have : ρ[X | W ; μ # A] = ∑ z, μ.real (W' ⁻¹' {z}) * ρ[X | W ; μ # A] := by
     rw [← Finset.sum_mul, sum_measureReal_preimage_singleton]
     · simp
-    · exact fun y hy ↦ hW' (measurableSet_singleton y)
+    · bound
   rw [this]
   congr with w
   rcases eq_or_ne (μ.real (W' ⁻¹' {w})) 0 with hw|hw
-  · simp [hw]
+  · grind
   congr 1
   apply condRho_eq_of_identDistrib hX hW hX hW
   simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at hw
@@ -1195,9 +1176,9 @@ lemma le_rdist_of_phiMinimizes (h_min : phiMinimizes X₁ X₂ η A ℙ)
   let Y₂ : G × G → G := Prod.snd
   have : phi X₁ X₂ η A ℙ ≤ phi Y₁ Y₂ η A ℙ := h_min _ _ _ _ m_prob measurable_fst measurable_snd
   have Id₁ : IdentDistrib Y₁ X₁' ℙ μ₁ :=
-    ⟨measurable_fst.aemeasurable, hX₁'.aemeasurable, by simp [Y₁, hP, m]⟩
+    ⟨measurable_fst.aemeasurable, hX₁'.aemeasurable, by aesop⟩
   have Id₂ : IdentDistrib Y₂ X₂' ℙ μ₂ :=
-    ⟨measurable_snd.aemeasurable, hX₂'.aemeasurable, by simp [Y₂, hP, m]⟩
+    ⟨measurable_snd.aemeasurable, hX₂'.aemeasurable, by aesop⟩
   have I : d[Y₁ # Y₂] = d[X₁' ; μ₁ # X₂' ; μ₂] := Id₁.rdist_congr Id₂
   have J : ρ[Y₁ # A] = ρ[X₁' ; μ₁ # A] := rho_eq_of_identDistrib Id₁
   have K : ρ[Y₂ # A] = ρ[X₂' ; μ₂ # A] := rho_eq_of_identDistrib Id₂
@@ -1256,8 +1237,7 @@ lemma condRho_le_condRuzsaDist_of_phiMinimizes {S T : Type*}
       η * (ρ[X₂' ; μ' # A] - ρ[X₂ # A]) ≤ d[X₁' ; μ # X₂'; μ'] by
     replace this := mul_le_mul_of_nonneg_left this
       (show 0 ≤ (Measure.real ℙ (Z ⁻¹' {z})) * (Measure.real ℙ (W ⁻¹' {w})) by positivity)
-    convert this using 1
-    ring
+    linarith
   exact le_rdist_of_phiMinimizes h h1 h2
 
 
@@ -1378,8 +1358,7 @@ lemma I_two_aux' :
   have C₅ : d[X₂ + X₂' # X₁ + X₁'] = d[X₁ + X₁' # X₂ + X₂'] := rdist_symm
   have C₆ : d[X₂ | X₂ + X₂' # X₁ | X₁ + X₁'] = d[X₁ | X₁ + X₁' # X₂ | X₂ + X₂'] :=
     condRuzsaDist_symm
-  rw [C₁, C₂, C₃, C₄, C₅] at Z
-  linarith
+  grind
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep h_min hη in
 /-- $I_2\le 2\eta d[X_1;X_2] + \frac{\eta}{1-\eta}(2\eta d[X_1;X_2]-I_1)$. -/
@@ -1414,9 +1393,7 @@ lemma I_two_le (hA : A.Nonempty) (h'η : η < 1) :
   have one_eta : 0 < 1 - η := by linarith
   apply (mul_le_mul_iff_of_pos_left one_eta).1
   have : (1 - η) * I₂ ≤ 2 * η * k - I₁ * η := by linarith
-  apply this.trans_eq
-  field_simp
-  ring
+  grind
 
 /- ****************************************
 End Game
@@ -1441,7 +1418,7 @@ lemma dist_le_of_sum_zero {Ω' : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'}
         + η * (ρ[T₁ ; ℙ[|T₃ ← t] # A] - ρ[X₁ # A]) + η * (ρ[T₂ ; ℙ[|T₃ ← t] # A] - ρ[X₂ # A])) := by
     apply Finset.sum_le_sum (fun t ht ↦ ?_)
     rcases eq_or_ne (Measure.real ℙ (T₃ ⁻¹' {t})) 0 with h't | h't
-    · simp [h't]
+    · simp_all
     have : IsProbabilityMeasure (ℙ[|T₃ ← t]) := cond_isProbabilityMeasure_of_real h't
     gcongr
     exact le_rdist_of_phiMinimizes' h_min hT₁ hT₂
@@ -1457,7 +1434,7 @@ lemma dist_le_of_sum_zero {Ω' : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'}
       ≤ 3 * I[T₁ : T₂] + 2 * H[T₃] - H[T₁] - H[T₂] := by
     have h2T₃ : T₃ = T₁ + T₂ :=
       calc T₃ = T₁ + T₂ + T₃ - T₃ := by rw [hsum, _root_.zero_sub]; simp [ZModModule.neg_eq_self]
-        _ = T₁ + T₂ := by rw [add_sub_cancel_right]
+        _ = T₁ + T₂ := by simp
     subst h2T₃
     simpa [integral_fintype .of_finite, map_measureReal_apply hT₃ (.singleton _)]
       using ent_bsg hT₁ hT₂ (μ := ℙ)
@@ -1596,14 +1573,14 @@ lemma new_gen_ineq_aux2 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
     have J : IndepFun (Y₁ + Y₃) (Y₂ + Y₄) := by exact I.comp measurable_add measurable_add
     rw [J.measureReal_inter_preimage_eq_mul (.singleton x) (.singleton y)]
     rcases eq_or_ne (Measure.real ℙ ((Y₁ + Y₃) ⁻¹' {x})) 0 with h1|h1
-    · simp [h1, T₂]
+    · grind
     rcases eq_or_ne (Measure.real ℙ ((Y₂ + Y₄) ⁻¹' {y})) 0 with h2|h2
-    · simp [h2, T₂']
+    · grind
     congr 1
     have A : IdentDistrib Y₁ Y₁ (ℙ[|(Y₁ + Y₃) ⁻¹' {x} ∩ (Y₂ + Y₄) ⁻¹' {y}])
         (ℙ[|(Y₁ + Y₃) ⁻¹' {x}]) := by
-      rw [← cond_cond_eq_cond_inter' (by exact hY₁.add hY₃ (.singleton _))
-        (by exact hY₂.add hY₄ (.singleton _)) (by finiteness)]
+      rw [← cond_cond_eq_cond_inter' (by measurability)
+        (by measurability) (by finiteness)]
       have : IsProbabilityMeasure (ℙ[|(Y₁ + Y₃) ⁻¹' {x}]) := cond_isProbabilityMeasure_of_real h1
       apply (IndepFun.identDistrib_cond _ (.singleton _) hY₁ (by fun_prop) _).symm
       · have : IndepFun (⟨Y₁, Y₃⟩) (⟨Y₂, Y₄⟩) (ℙ[|(⟨Y₁, Y₃⟩) ⁻¹' {p | p.1 + p.2 = x}]) :=
@@ -1611,11 +1588,11 @@ lemma new_gen_ineq_aux2 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
         exact this.comp measurable_fst measurable_add
       · rw [cond_apply, J.measure_inter_preimage_eq_mul _ _ (.singleton x) (.singleton y)]
         · simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-          simp [h1, h2]
-        · exact hY₁.add hY₃ (.singleton _)
+          simp_all
+        measurability
     refine A.rdist_congr ?_
-    rw [Set.inter_comm, ← cond_cond_eq_cond_inter' (by exact hY₂.add hY₄ (.singleton _))
-      (by exact hY₁.add hY₃ (.singleton _)) (by finiteness)]
+    rw [Set.inter_comm, ← cond_cond_eq_cond_inter' (by measurability)
+      (by measurability) (by finiteness)]
     have : IsProbabilityMeasure (ℙ[|(Y₂ + Y₄) ⁻¹' {y}]) := cond_isProbabilityMeasure_of_real h2
     apply (IndepFun.identDistrib_cond _ (.singleton _) hY₂ (hY₁.add hY₃) _).symm
     · have : IndepFun (⟨Y₂, Y₄⟩) (⟨Y₁, Y₃⟩) (ℙ[|(⟨Y₂, Y₄⟩) ⁻¹' {p | p.1 + p.2 = y}]) :=
@@ -1624,7 +1601,7 @@ lemma new_gen_ineq_aux2 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
     · rw [cond_apply (hY₂.add hY₄ (.singleton y)),
         J.symm.measure_inter_preimage_eq_mul _ _ (.singleton _) (.singleton _)]
       simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-      simp [h1, h2]
+      simp_all
   _ = (ρ[Y₁ | T₂ # A] + ρ[Y₂ | T₂' # A] + d[Y₁ | T₂ # Y₂ | T₂']) / 2 := by
     congr 3
     · apply condRho_prod_eq_of_indepFun hY₁ (by fun_prop) (by fun_prop)
@@ -1788,12 +1765,9 @@ lemma dist_of_min_eq_zero' (hA : A.Nonempty) (hη' : η < 1 / 8) : d[X₁ # X₂
     _ = 2 * η * k + I₁ + 2 * I₂ + η / 3 * (I₂ - I₁) := by ring
     _ ≤ 2 * η * k + (2 * η * k - D) + 2 * (2 * η * k + η / (1 - η) * D)
         + η / 3 * ((2 * η * k + η / (1 - η) * D) - (2 * η * k - D)) := by
-      rw [I₁_eq]
-      gcongr
+      bound
     _ = 8 * η * k - (3 - 10 * η) / (3 * (1 - η)) * D := by
-      have : 1 - η ≠ 0 := ne_of_gt (by linarith)
-      field_simp
-      ring
+      grind
   have J₅ : k ≤ 8 * η * k - 0 := by
     apply J₄.trans
     gcongr
@@ -1868,8 +1842,7 @@ lemma phiMinimizer_exists_rdist_eq_zero (hA : A.Nonempty) :
     have : Tendsto (fun x ↦ d[Prod.fst ; μ (φ x) # Prod.snd ; μ (φ x)]) atTop
         (𝓝 d[@Prod.fst G G # @Prod.snd G G]) := by
       apply tendsto_rdist_probabilityMeasure continuous_fst continuous_snd hν
-    simp_rw [I0, tendsto_const_nhds_iff] at this
-    exact this.symm
+    simp_all
 
 end phiMinimizer
 
@@ -1897,7 +1870,7 @@ theorem rho_PFR_conjecture [MeasurableSpace G] [DiscreteMeasurableSpace G]
       exact h _
     refine IsProbabilityMeasure.ne_zero ((ℙ : Measure Ω').map X₁) ?_
     rw [← Measure.sum_smul_dirac (μ := (ℙ : Measure Ω').map X₁)]
-    simp [A]
+    simp_all
   have h_unif : IsUniform (symmGroup X₁ hX₁) (fun ω ↦ X₁ ω - x₀) := by
     have h' : d[X₁ # X₁] = 0 := by
       apply le_antisymm _ (rdist_nonneg hX₁ hX₁)
@@ -1906,7 +1879,7 @@ theorem rho_PFR_conjecture [MeasurableSpace G] [DiscreteMeasurableSpace G]
         _ = 0 := by rw [hdist, rdist_symm, hdist, zero_add]
     exact isUniform_sub_const_of_rdist_eq_zero hX₁ h' h₀
   refine ⟨AddSubgroup.toZModSubmodule 2 (symmGroup X₁ hX₁), Ω', by infer_instance,
-    fun ω ↦ X₁ ω - x₀, by infer_instance, by fun_prop, by exact h_unif, ?_⟩
+    fun ω ↦ X₁ ω - x₀, by infer_instance, by fun_prop, by simp_all, ?_⟩
   have J : d[X₁ # X₂] + (1/8) * (ρ[X₁ # A] + ρ[X₂ # A])
       ≤ d[Y₁ # Y₂] + (1/8) * (ρ[Y₁ # A] + ρ[Y₂ # A]) := by
     have Z := le_rdist_of_phiMinimizes htau_min hY₁ hY₂ (μ₁ := ℙ) (μ₂ := ℙ)
@@ -1960,9 +1933,7 @@ lemma better_PFR_conjecture_aux0 {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
   have : Nat.card A = Nat.card A' := by simp [← hAA']
   have I t : t +ᵥ (H : Set G) = (H : Set G) + {t} := by
     ext z; simp [mem_vadd_set_iff_neg_vadd_mem, add_comm]
-  simp_rw [← I]
-  convert Z
-  exact hAA'.symm
+  simp_all
 
 /-- Auxiliary statement towards the polynomial Freiman-Ruzsa (PFR) conjecture: if $A$ is a subset of
 an elementary abelian 2-group of doubling constant at most $K$, then there exists a subgroup $H$
@@ -2004,11 +1975,11 @@ lemma better_PFR_conjecture_aux {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
       _ ≤ (K ^ 5 * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         Nat.card ↑(A ∩ (↑H + {x₀})) := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
-    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by convert Z3)
+    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by omega)
   have A_subset_uH : A ⊆ u + H := by
     grw [hAu, inter_subset_right, add_sub_add_comm, singleton_sub_singleton, _root_.sub_self]
     simp
-  exact ⟨H, u, hucard, IHA, IAH, A_subset_uH⟩
+  tauto
 
 /-- If $A \subset {\bf F}_2^n$ is finite non-empty with $|A+A| \leq K|A|$, then there exists a
 subgroup $H$ of ${\bf F}_2^n$ with $|H| \leq |A|$ such that $A$ can be covered by at most $2K^9$
@@ -2039,7 +2010,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     · rwa [Nat.card_image_of_injective ι_inj]
     · simpa [Set.ncard_image_of_injective _ ι_inj, ← cardA']
     · erw [← image_add]
-      exact ⟨⟨x, Submodule.subset_span hx⟩, hH'₂ hx, rfl⟩
+      grind
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
     PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA
   -- consider the subgroup `H` given by Lemma `PFR_conjecture_aux`.
@@ -2058,7 +2029,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     _ ≤ K ^ 5 * (K ^ 8 * (H : Set G).ncard) ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ) := by
       gcongr
     _ = K ^ 9 := by simp_rw [← rpow_natCast]; rpow_ring; norm_num
-    _ < 2 * K ^ 9 := by linarith [show 0 < K ^ 9 by positivity]
+    _ < 2 * K ^ 9 := by simp_all
   -- otherwise, we decompose `H` into cosets of one of its subgroups `H'`, chosen so that
   -- `#A / 2 < #H' ≤ #A`. This `H'` satisfies the desired conclusion.
   · obtain ⟨H', IH'A, IAH', H'H⟩ : ∃ H' : Submodule (ZMod 2) G, Nat.card H' ≤ Nat.card A
@@ -2072,7 +2043,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     obtain ⟨u, HH'u, hu⟩ :=
       H'.toAddSubgroup.exists_left_transversal_of_le (H := H.toAddSubgroup) H'H
     dsimp at HH'u
-    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by rwa [add_assoc, HH'u]⟩
+    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by grind⟩
     calc
     (Nat.card (c + u) : ℝ)
       ≤ Nat.card c * Nat.card u := mod_cast natCard_add_le
@@ -2090,8 +2061,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
         field_simp
     _ = 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (H : Set G).ncard ^ (1 / 2 : ℝ) := by
         rpow_ring
-        field_simp
-        norm_num
+        linarith
     _ ≤ 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (K ^ 8 * Nat.card A) ^ (1 / 2 : ℝ) := by
         gcongr
     _ = 2 * K ^ 9 := by

@@ -83,10 +83,10 @@ lemma max_entropy_le_entropy_div_prod
     max (Hk[κ, μ]) (Hk[η, μ]) ≤ Hk[map (κ ×ₖ η) (fun p ↦ p.1 / p.2), μ] := by
   calc max (Hk[κ, μ]) (Hk[η, μ])
     = max (Hk[κ, μ]) (Hk[η, μ]) - Ik[κ ×ₖ η, μ] := by
-        rw [mutualInfo_prod _ hκ hη, sub_zero]
+        simp_all
   _ ≤ Hk[map (κ ×ₖ η) (fun p ↦ p.1 / p.2), μ] := by
         convert max_entropy_sub_mutualInfo_le_entropy_div (κ ×ₖ η) μ (hκ.prod hη)
         · simp
-        · simp
+        simp
 
 end ProbabilityTheory.Kernel

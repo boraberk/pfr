@@ -39,14 +39,14 @@ lemma IndepFun.cond_left (hi : IndepFun A B μ) {s : Set α}
   have : A ⁻¹' s ∩ (A ⁻¹' u ∩ B ⁻¹' v) = A ⁻¹' (s ∩ u) ∩ B ⁻¹' v := by aesop
   simp only [cond_apply (hA hs), this]
   rcases eq_or_ne (μ (A ⁻¹' s)) ∞ with h|h
-  · simp [h]
+  · simp_all
   rcases eq_or_ne (μ (A ⁻¹' s)) 0 with h'|h'
   · have I : μ (A ⁻¹' (s ∩ u) ∩ B ⁻¹' v) = 0 := by
       apply le_antisymm ((measure_mono _).trans h'.le) bot_le
       exact inter_subset_left.trans (preimage_mono inter_subset_left)
     have J : μ (A ⁻¹' s ∩ B ⁻¹' v) = 0 :=
       le_antisymm ((measure_mono inter_subset_left).trans h'.le) bot_le
-    simp only [I, J, mul_zero]
+    simp_all
   · rw [hi.measure_inter_preimage_eq_mul _ _ (hs.inter hu) hv, Set.preimage_inter,
       hi.measure_inter_preimage_eq_mul _ _ hs hv, ← mul_assoc (μ (A ⁻¹' s))⁻¹,
       ← mul_assoc (μ (A ⁻¹' s))⁻¹, ENNReal.inv_mul_cancel h' h, one_mul]
@@ -63,7 +63,7 @@ lemma IndepFun.cond (hi : IndepFun A B μ) {s : Set α} {t : Set β}
   have I3 : A ⁻¹' s ∩ B ⁻¹' t ∩ B ⁻¹' v = A ⁻¹' s ∩ B ⁻¹' (t ∩ v) := by aesop
   simp only [cond_apply ((hA hs).inter (hB ht)), I1, I2, I3]
   rcases eq_or_ne (μ (A ⁻¹' s ∩ B⁻¹' t)) ∞ with h|h
-  · simp [h]
+  · simp_all
   rcases eq_or_ne (μ (A ⁻¹' s ∩ B⁻¹' t)) 0 with h'|h'
   · have I : μ (A ⁻¹' (s ∩ u) ∩ B ⁻¹' (t ∩ v)) = 0 := by
       apply le_antisymm ((measure_mono _).trans h'.le) bot_le
@@ -72,7 +72,7 @@ lemma IndepFun.cond (hi : IndepFun A B μ) {s : Set α} {t : Set β}
     have J : μ (A ⁻¹' (s ∩ u) ∩ B ⁻¹' t) = 0 := by
       apply le_antisymm ((measure_mono _).trans h'.le) bot_le
       exact inter_subset_inter_left _ (preimage_mono inter_subset_left)
-    simp only [I, J, mul_zero, zero_mul]
+    simp_all
   · simp only [hi.measure_inter_preimage_eq_mul _ _ hs ht, ne_eq, mul_eq_zero, not_or] at h'
     simp only [hi.measure_inter_preimage_eq_mul _ _ hs ht, ne_eq, ENNReal.mul_eq_top, h'.1,
       not_false_eq_true, true_and, h'.2, and_true, not_or] at h
@@ -137,7 +137,7 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
     rw [mem_ae_iff, ← cond_inter_self]
     · have : (Y ⁻¹' {y}) ∩ { ω : Ω | Y ω = y }ᶜ = ∅ := by
         ext _; simp
-      simp [this]
+      simp_all
     exact hY <| .singleton y
   have h3 (y : β) : IdentDistrib (fun ω ↦ (X ω, y)) (⟨X, Y⟩) (μ[|Y ← y]) (μ[|Y ← y]) := by
     apply IdentDistrib.of_ae_eq (hX.prodMk measurable_const).aemeasurable
@@ -159,7 +159,7 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
     simp only [_root_.map_sum, LinearMapClass.map_smul, ν]
     congr with y
     rcases eq_or_ne (μ (Y ⁻¹' {y})) 0 with hy | hy
-    · simp [hy]
+    · simp_all
     have h6 : IsProbabilityMeasure (m' y) := h5 hy
     have h7 : IsProbabilityMeasure (μ[|Y ← y]) := cond_isProbabilityMeasure hy
     congr 3
@@ -179,11 +179,11 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
       simp only [mul_one]
       rw [sum_measure_preimage_singleton]
       · rw [← FiniteRange.range Y, preimage_range, measure_univ]
-      · exact fun y _ ↦ hY <| .singleton y
+      · bound
     rw [← this]
     congr with y
     rcases eq_or_ne (μ (Y ⁻¹' {y})) 0 with hy | hy
-    · simp [hy]
+    · simp_all
     have : IsProbabilityMeasure (m' y) := h5 hy
     simp
   · rw [condIndepFun_iff, h1]
@@ -194,7 +194,7 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
       intro y _
       by_cases hy : (μ.map Y) {y} = 0
       · simpa [hy] using (measure_eq_zero_iff_ae_notMem.mp hy)
-      · simp [hy]
+      · simp_all
     have hpos : ∀ᵐ y ∂μ.map Y, (μ.map Y) {y} ≠ 0 := by
       filter_upwards [hmem, (ae_ball_iff finY.toFinset.countable_toSet).2 hnull] with y hy hz
       exact fun h ↦ hz y hy h rfl
@@ -225,9 +225,7 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
       rw [Finset.sum_eq_single_of_mem y ?_]
       · rw [h3, ← mul_assoc, ENNReal.inv_mul_cancel hy'', one_mul]
         finiteness
-      · intro _ _ hx
-        rw [h3' hx]
-        simp
+      · simp_all
       · simpa using Set.preimage_singleton_nonempty.mp (nonempty_of_measure_ne_zero hy'')
     rw [h2, indepFun_iff_map_prod_eq_prod_map_map]
     · let f : (α × α) × β → α × α := Prod.fst
@@ -236,8 +234,8 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
       have : (m y).map f = (m' y).prod (m' y) := by simp [f, m]
       rw [← map_map measurable_fst measurable_fst, ← map_map measurable_snd measurable_fst, this]
       simp
-    · exact (measurable_fst.comp measurable_fst).aemeasurable
-    exact (measurable_snd.comp measurable_fst).aemeasurable
+    · fun_prop
+    fun_prop
   · rw [← sum_meas_smul_cond_fiber' hY μ]
     refine identDistrib_of_sum _ ((measurable_fst.comp measurable_fst).prodMk measurable_snd)
       (hX.prodMk hY) ?_

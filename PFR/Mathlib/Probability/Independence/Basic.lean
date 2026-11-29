@@ -39,12 +39,12 @@ variable (i : ι) [Inv (α i)] [MeasurableInv (α i)] [DecidableEq ι] in
 lemma iIndepFun.inv (h : iIndepFun f μ) : iIndepFun (update f i (f i)⁻¹) μ := by
   convert h.comp (update (fun _ ↦ id) i (·⁻¹)) _ with j
   · by_cases hj : j = i
-    · subst hj; ext x; simp
-    · simp [hj]
+    · bound
+    simp_all
   intro j
   by_cases hj : j = i
-  · subst hj; simp [measurable_inv]
-  · simp [hj, measurable_id]
+  · measurability
+  measurability
 
 
 /-- If `f` is a family of mutually independent random variables, `(S j)ⱼ` are pairwise disjoint
@@ -74,7 +74,7 @@ lemma iIndepFun.finsetSum [MeasurableSpace β'] [AddCommMonoid β'] [MeasurableA
   have := iIndepFun.finsets_comp S h_disjoint hf_Indep hf_meas φ hφ
   have φ_simple (j : J) (a : Ω) : (φ j (fun i => f ↑i a)) = ∑ i ∈ S j, f i a := by
     simp only [φ_def, Finset.univ_eq_attach, ←Finset.sum_attach (S j)]
-  simpa [φ_simple] using this
+  simp_all
 
 lemma IndepFun.finsetSum [m : MeasurableSpace β'] [AddCommMonoid β'] [MeasurableAdd₂ β']
     {f : ι → Ω → β'} {s t : Finset ι} (hf_Indep : iIndepFun f μ) (hf_meas : ∀ i, Measurable (f i))
@@ -83,12 +83,8 @@ lemma IndepFun.finsetSum [m : MeasurableSpace β'] [AddCommMonoid β'] [Measurab
   have h_disjoint : Set.PairwiseDisjoint Set.univ S := by
     intro b _ c _ hbc
     by_cases hb : b
-    · by_cases hc : c
-      · exfalso; exact hbc (hb ▸ hc.symm)
-      · simpa [hb, hc, Function.onFun, S] using h_disj
-    · by_cases hc : c
-      · simpa [hb, hc, Function.onFun, S] using h_disj.symm
-      · exfalso; exact hbc (Bool.eq_false_of_ne_true hb ▸ (Bool.eq_false_of_ne_true hc).symm)
+    · grind
+    · grind
   have hindep := iIndepFun.finsetSum S h_disjoint hf_Indep hf_meas
   have h_true : S true = s := by simp [S]
   have h_false : S false = t := by simp [S]
@@ -138,7 +134,7 @@ lemma indepFun_const [IsZeroOrProbabilityMeasure μ] (c : α) : IndepFun f (fun 
   rw [IndepFun_iff, MeasurableSpace.comap_const]
   intro t₁ t₂ _ ht₂
   rcases MeasurableSpace.measurableSet_bot_iff.mp ht₂ with h | h
-  all_goals simp [h]
+  all_goals simp_all
 
 lemma indepFun_fst_snd [IsZeroOrProbabilityMeasure μ] {μ'} [IsZeroOrProbabilityMeasure μ'] :
     IndepFun (Prod.fst : Ω × Ω' → Ω) (Prod.snd : Ω × Ω' → Ω') (μ.prod μ') := by
@@ -167,9 +163,9 @@ lemma IndepFun.comp_right {i : Ω' → Ω} (hi : MeasurableEmbedding i) (hi' : �
   all_goals first
   | exact hi.injective
   | exact hi.measurableSet_image'
-  | exact hi.measurable <| hf hs
-  | exact hi.measurable <| hg ht
-  | exact hi.measurable <| (hf hs).inter <| hg ht
+  | measurability
+  | measurability
+  | measurability
 
 -- Same as `iIndepFun_iff` except that the function `f'` returns measurable sets even on junk values
 
@@ -224,7 +220,7 @@ lemma iIndepFun.pi
   let meas i j := μ (set i j)
   let meas_σ ij := μ (set_σ ij)
   suffices μ (⋂ i ∈ s, ⋂ j, set i j) = ∏ i ∈ s, μ (⋂ j, set i j) by
-    convert this with k hk k hk ; all_goals { exact box k hk }
+    convert this with k hk k hk ; all_goals { tauto }
   let κ_σ (i : ι) := Finset.sigma {i} fun i ↦ Finset.univ (α := κ i)
   have reindex_prod (i : ι) : ∏ j, meas i j = ∏ ij : κ_σ i, meas_σ ij := by
     rw [Finset.prod_coe_sort, Finset.prod_sigma, Finset.prod_singleton]
@@ -238,13 +234,8 @@ lemma iIndepFun.pi
     symm
     rw [reindex_prod, reindex_inter, Finset.prod_coe_sort]
     apply hf (κ_σ i) (sets := fun ij ↦ sets' ij.fst ij.snd)
-    intro ij hij
-    rw [← Finset.mem_singleton.mp (Finset.mem_sigma.mp hij).left] at hi
-    simpa [sets', hi] using (h_sets ⟨ij.fst, hi⟩).left ij.snd
-  intros ij hij
-  obtain ⟨hi, _⟩ := Finset.mem_sigma.mp hij
-  simp_rw [sets', hi]
-  exact (h_sets ⟨ij.fst, hi⟩).1 ij.snd
+    grind
+  grind
 
 
 /-- If a family of functions `(i, j) ↦ f i j` is independent, then the family of function tuples
@@ -289,7 +280,7 @@ theorem iIndepFun.ae_eq {ι : Type*} {β : ι → Type*}
       use (f i)⁻¹' F
       simp only [hi, forall_const]
       constructor
-      · use F
+      · tauto
       rw [← hFE]
       exact Filter.EventuallyEq.preimage (hfg i) F
     use ∅

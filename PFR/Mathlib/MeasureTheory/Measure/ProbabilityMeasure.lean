@@ -29,7 +29,7 @@ lemma continuous_probabilityMeasure_apply_of_isClopen [OpensMeasurableSpace X]
   convert ProbabilityMeasure.continuous_integral_boundedContinuousFunction
     (BoundedContinuousFunction.indicator s s_clopen)
   have s_mble : MeasurableSet s := s_clopen.isOpen.measurableSet
-  simp [integral_indicator, s_mble, Measure.real]
+  simp_all
 
 variable [DiscreteTopology X] [BorelSpace X]
 
@@ -40,9 +40,7 @@ lemma continuous_pmf_apply' (i : X) :
 lemma continuous_pmf_apply (i : X) : Continuous fun μ : ProbabilityMeasure X ↦ μ {i} := by
   -- KK: The coercion fight here is one reason why I now prefer ℝ-valued and not ℝ≥0-valued probas.
   convert continuous_real_toNNReal.comp (continuous_pmf_apply' i)
-  ext
-  simp [Measure.real, Function.comp_apply]
-  rfl
+  simp
 
 open Filter in
 lemma tendsto_lintegral_of_forall_of_finite [Finite X] {L : Filter ι} (μs : ι → Measure X)
@@ -66,8 +64,8 @@ lemma ProbabilityMeasure.tendsto_iff_forall_apply_tendsto {L : Filter ι} [Finit
     intro a
     -- TODO: rename `ENNReal.continuous_coe` to `ENNReal.continuous_ofNNReal`?
     convert ENNReal.continuous_coe.continuousAt.tendsto.comp (h a)
-    · simp [Function.comp_apply, ennreal_coeFn_eq_coeFn_toMeasure]
-    · simp [ennreal_coeFn_eq_coeFn_toMeasure]
+    · simp
+    simp
 
 /-- Probability measures on a finite space tend to a limit if and only if the probability masses
 of all points tend to the corresponding limits. Version in ℝ≥0∞. -/

@@ -66,11 +66,10 @@ lemma condKernel_compProd_apply' (κ : Kernel T S) [IsFiniteKernel κ]
     Kernel.compProd_apply, lintegral_eq_single _ x.2, lintegral_eq_single _ x.2]
   · simp [Set.preimage_preimage, mul_comm]
     simp [← mul_assoc, ENNReal.inv_mul_cancel hx (measure_ne_top (κ x.1) {x.2})]
-  · intro b hb
-    rw [Set.eq_empty_of_forall_notMem (s := _ ⁻¹' _) (by simp [hb]), measure_empty]
+  · simp_all
   · intro b hb
     simp [hb, Set.preimage_preimage]
-  · measurability
+  measurability
 
 lemma condKernel_compProd_apply (κ : Kernel T S) [IsFiniteKernel κ]
     (η : Kernel (T × S) U) [IsMarkovKernel η]
@@ -101,14 +100,8 @@ lemma disintegration (κ : Kernel T (S × U)) [IsFiniteKernel κ] :
   conv_lhs => rw [← this]
   rw [measure_iUnion]
   · intro a a' haa'
-    rw [Function.onFun, Set.disjoint_iff]
-    intro su
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq,
-      Set.mem_empty_iff_false, and_imp]
-    intro h1 _ h1' _
-    exact haa' (h1.symm.trans h1')
-  · refine fun _ ↦ (measurable_fst (.singleton _)).inter ?_
-    exact measurable_prodMk_left.comp measurable_snd hs
+    grind
+  measurability
 
 variable [Countable T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
 
@@ -125,11 +118,7 @@ lemma condKernel_compProd_ae_eq
   push Not at hy
   classical
   rw [← Prod.eta x, ← Set.singleton_prod_singleton, Set.mk_preimage_prod_right_eq_if] at hy
-  simp only [ne_eq, Set.mem_singleton_iff] at hy
-  by_cases hyx1 : y = x.1
-  · simp only [hyx1, ite_true] at hy
-    exact hy.2
-  · simp [hyx1] at hy
+  aesop
 
 lemma compProd_swapLeft_prodMkLeft {α β γ : Type*} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}
     {mγ : MeasurableSpace γ} (κ : Kernel α β) [IsSFiniteKernel κ]
@@ -180,20 +169,12 @@ lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
   rw [condKernel_apply' _ _ _, condKernel_apply' _ _ h_ne_zero]; swap
   · rw [map_apply' _ .of_discrete _ (measurable_fst (.singleton _)),
       h_preimage]
-    exact h_ne_zero
+    omega
   rw [map_apply' _ .of_discrete _ (measurable_fst (.singleton _)), h_preimage]
   congr
   rw [map_apply' _ .of_discrete _ ((measurableSet_singleton _).prod hs)]
   congr
-  ext p
-  simp only [Set.singleton_prod, Set.mem_preimage, Set.mem_image, Prod.mk.injEq,
-    exists_eq_right_right, Set.mem_ofPred_eq]
-  refine ⟨fun h ↦ ⟨p.2, ?_, ?_⟩, fun ⟨p2, h_mem, h_eq⟩ ↦ ?_⟩
-  · rw [h.2, Prod.mk.eta]
-    exact h.1
-  · rw [h.2, Prod.mk.eta]
-  · rw [← h_eq]
-    simp [h_mem]
+  grind
 
 end condKernel
 
@@ -213,7 +194,7 @@ lemma condDistrib_apply' [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (�
   · rw [Measure.map_apply hY (.singleton _),
       Measure.map_apply (hY.prodMk hX) ((measurableSet_singleton _).prod hs)]
     congr
-  · rwa [Measure.map_apply hY (.singleton _)]
+  simp_all
 
 lemma condDistrib_apply [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω)
     [IsFiniteMeasure μ]
@@ -242,7 +223,7 @@ lemma condDistrib_fst_of_ne_zero [Nonempty S]
       = condDistrib X Z μ u := by
   ext A hA
   rw [Kernel.fst_apply' _ _ hA, condDistrib_apply' (hX.prodMk hY) hZ _ _ hu]
-  swap; · exact measurable_fst hA
+  swap; · measurability
   rw [condDistrib_apply' hX hZ _ _ hu hA]
   rfl
 
@@ -253,7 +234,7 @@ lemma condDistrib_fst_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y)
   rw [Filter.EventuallyEq, ae_iff_of_countable]
   intro x hx
   rw [condDistrib_fst_of_ne_zero hX hY hZ]
-  rwa [Measure.map_apply hZ (.singleton _)] at hx
+  simp_all
 
 lemma condDistrib_snd_of_ne_zero [Nonempty S]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
@@ -262,7 +243,7 @@ lemma condDistrib_snd_of_ne_zero [Nonempty S]
       = condDistrib Y Z μ u := by
   ext A hA
   rw [Kernel.snd_apply' _ _ hA, condDistrib_apply' (hX.prodMk hY) hZ _ _ hu]
-  swap; · exact measurable_snd hA
+  swap; · measurability
   rw [condDistrib_apply' hY hZ _ _ hu hA]
   rfl
 
@@ -273,7 +254,7 @@ lemma condDistrib_snd_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y)
   rw [Filter.EventuallyEq, ae_iff_of_countable]
   intro x hx
   rw [condDistrib_snd_of_ne_zero hX hY hZ]
-  rwa [Measure.map_apply hZ (.singleton _)] at hx
+  simp_all
 
 lemma condKernel_condDistrib_ae_eq [Nonempty S]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (μ : Measure Ω)
@@ -294,19 +275,16 @@ lemma condKernel_condDistrib_ae_eq [Nonempty S]
   swap
   · rw [condDistrib_apply' (hX.prodMk hY) hZ _ _ hx1]
     swap
-    · exact measurable_fst (.singleton _)
+    · measurability
     simp only [ne_eq, mul_eq_zero, ENNReal.inv_eq_zero, measure_ne_top μ, false_or]
     convert hx
-    ext ω
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
-    conv_rhs => rw [← Prod.eta x]
-    exact Prod.mk_inj.symm
+    grind
   rw [condDistrib_apply' (hX.prodMk hY) hZ _ _ hx1]
   swap
-  · exact measurable_fst (.singleton _)
+  · measurability
   rw [condDistrib_apply' (hX.prodMk hY) hZ _ _ hx1]
   swap
-  · exact (measurable_fst (.singleton _)).inter (measurable_snd hA)
+  · measurability
   rw [condDistrib_apply' hY (hZ.prodMk hX) _ _ hx hA]
   have : (fun a ↦ (X a, Y a)) ⁻¹' (Prod.fst ⁻¹' {x.2}) = X ⁻¹' {x.2} := by rfl
   simp_rw [this]
@@ -321,7 +299,7 @@ lemma condKernel_condDistrib_ae_eq [Nonempty S]
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_inter_iff]
     conv_lhs => rw [← Prod.eta x, Prod.mk_inj]
   rw [this, ENNReal.mul_inv (Or.inr (measure_ne_top _ _)), inv_inv]
-  swap; · left; simp [hx1]
+  swap; · simp_all
   calc (μ (Z ⁻¹' {x.1})) * (μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {x.2}))⁻¹ *
       ((μ (Z ⁻¹' {x.1}))⁻¹ * μ (Z ⁻¹' {x.1} ∩ (X ⁻¹' {x.2} ∩ Y ⁻¹' A)))
     = (μ (Z ⁻¹' {x.1})) * (μ (Z ⁻¹' {x.1}))⁻¹ * (μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {x.2}))⁻¹ *
@@ -346,7 +324,7 @@ lemma swap_condDistrib_ae_eq (hX : Measurable X) (hY : Measurable Y) (hZ : Measu
   swap; · rwa [Measure.map_apply (hZ.prodMk hX) (.singleton _), ← h_swap] at hx
   rw [condDistrib_apply' hY (hZ.prodMk hX) _ _ _ hA]
   swap; · rwa [Measure.map_apply (hZ.prodMk hX) (.singleton _)] at hx
-  rw [h_swap]
+  simp_all
 
 lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -365,7 +343,7 @@ lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
   swap
   · rw [Kernel.const_apply,
       Measure.map_apply (hX.prodMk hY) (measurable_fst (.singleton _))]
-    exact hx
+    simpa
   simp_rw [Kernel.const_apply,
     Measure.map_apply (hX.prodMk hY) (measurable_fst (.singleton _)),
     Measure.map_apply (hX.prodMk hY) ((measurableSet_singleton _).prod hs)]
@@ -385,7 +363,7 @@ lemma map_compProd_condDistrib [Nonempty S] (hX : Measurable X) (hZ : Measurable
     by_cases hx : μ (Z ⁻¹' {x}) = 0
     · simp [hx, measure_mono_null Set.inter_subset_left hx]
     rw [condDistrib_apply' hX hZ _ _ hx]
-    swap; · exact (measurable_prodMk_left hA)
+    swap; · measurability
     rw [← mul_assoc, ENNReal.mul_inv_cancel hx (measure_ne_top _ _), one_mul]
     congr
   rw [this]
@@ -394,15 +372,8 @@ lemma map_compProd_condDistrib [Nonempty S] (hX : Measurable X) (hZ : Measurable
     simp
   rw [this, measure_iUnion]
   · intro i j hij
-    rw [Function.onFun]
-    refine Disjoint.mono Set.inter_subset_left Set.inter_subset_left ?_
-    rw [Set.disjoint_iff]
-    intro z
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false,
-      and_imp]
-    exact fun hi hj ↦ hij (hi.symm.trans hj)
-  intro u
-  exact (hZ (.singleton _)).inter (measurable_const.prodMk hX hA)
+    grind
+  measurability
 
 section Independence
 
@@ -454,19 +425,12 @@ lemma condDistrib_eq_prod_of_indepFun [Nonempty S]
   rw [h_Union, Set.inter_iUnion, measure_iUnion]
   rotate_left
   · intro i j hij
-    rw [Function.onFun, Set.disjoint_iff]
-    intro y
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false,
-      and_imp]
-    exact fun _ _ h3 _ _ _ h7 _ ↦ hij (h3.symm.trans h7)
-  · intro b
-    refine ((hZ (.singleton _)).inter (hW (.singleton _))).inter ?_
-    exact (hX (.singleton _)).inter (hY (measurable_prodMk_left hs))
+    grind
+  · measurability
   congr with b
   calc μ (Z ⁻¹' {x.1} ∩ W ⁻¹' {x.2} ∩ (X ⁻¹' {b} ∩ Y ⁻¹' (Prod.mk b ⁻¹' s)))
     = μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {b} ∩ (W ⁻¹' {x.2} ∩ Y ⁻¹' (Prod.mk b ⁻¹' s))) := by
-        rw [Set.inter_assoc, ← Set.inter_assoc (W ⁻¹' {x.2}), Set.inter_comm (W ⁻¹' {x.2}),
-          ← Set.inter_assoc, ← Set.inter_assoc, ← Set.inter_assoc]
+        grind
   _ = μ ((fun ω ↦ (X ω, Z ω)) ⁻¹' {(b, x.1)}
       ∩ ((fun ω ↦ (Y ω, W ω)) ⁻¹' ((Prod.mk b ⁻¹' s) ×ˢ {x.2}))) := by
         rw [← Set.singleton_prod_singleton, Set.mk_preimage_prod, Set.inter_comm (Z ⁻¹' {x.1}),
@@ -474,7 +438,7 @@ lemma condDistrib_eq_prod_of_indepFun [Nonempty S]
   _ = μ ((fun ω ↦ (X ω, Z ω)) ⁻¹' {(b, x.1)})
       * μ ((fun ω ↦ (Y ω, W ω)) ⁻¹' ((Prod.mk b ⁻¹' s) ×ˢ {x.2})) := by
         refine indepFun_iff_measure_inter_preimage_eq_mul.mp h _ _ (.singleton _) ?_
-        exact (measurable_prodMk_left hs).prod (.singleton _)
+        measurability
   _ = μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {b}) * μ (W ⁻¹' {x.2} ∩ Y ⁻¹' (Prod.mk b ⁻¹' s)) := by
         rw [← Set.singleton_prod_singleton, Set.mk_preimage_prod, Set.inter_comm (Z ⁻¹' {x.1}),
           Set.mk_preimage_prod, Set.inter_comm (W ⁻¹' {x.2})]
@@ -506,15 +470,11 @@ lemma _root_.MeasureTheory.Measure.compProd_apply_singleton
     by_cases ha : a = t
     · simp only [ha, Set.mem_singleton_iff, Set.indicator_of_mem]
       congr
-      ext y
-      simp
+      grind
     · simp only [Set.mem_singleton_iff, ha, not_false_eq_true, Set.indicator_of_notMem]
-      suffices Prod.mk a ⁻¹' {(t, s)} = ∅ by simp [this]
-      ext y
-      simp [ha]
-  simp_rw [this]
-  rw [lintegral_indicator (.singleton _)]
-  simp
+      suffices Prod.mk a ⁻¹' {(t, s)} = ∅ by simp_all
+      grind
+  simp_all
 
 lemma _root_.MeasureTheory.Measure.ae_of_compProd_eq_zero {α β : Type*}
     {mα : MeasurableSpace α} {mβ : MeasurableSpace β}
@@ -537,8 +497,7 @@ lemma _root_.MeasureTheory.Measure.ae_of_ae_compProd {α β : Type*}
     ∀ᵐ a ∂μ, ∀ᵐ b ∂(κ a), p (a, b) := by
   rw [ae_iff] at hp
   have hp' := Measure.ae_of_compProd_eq_zero hp
-  filter_upwards [hp'] with a ha
-  rwa [ae_iff]
+  simpa
 
 lemma compProd_congr_ae {μ} [SFinite μ] {κ κ' : Kernel T S} [IsSFiniteKernel κ] [IsSFiniteKernel κ']
     {η η' : Kernel (T × S) U} [IsSFiniteKernel η] [IsSFiniteKernel η']
@@ -550,7 +509,7 @@ lemma compProd_congr_ae {μ} [SFinite μ] {κ κ' : Kernel T S} [IsSFiniteKernel
   rw [compProd_apply hs, compProd_apply hs, ← haκ]
   refine lintegral_congr_ae ?_
   filter_upwards [haη] with b hb
-  rw [hb]
+  simp_all
 
 /-- The analogue of FiniteSupport for probability kernels. -/
 noncomputable def FiniteKernelSupport (κ : Kernel T S) : Prop :=
@@ -617,7 +576,7 @@ lemma AEFiniteKernelSupport.finiteKernelSupport_mk [MeasurableSingletonClass S] 
   classical
   rw [mk_eq, piecewise_apply]
   split_ifs with ht
-  · exact ht
+  · omega
   · refine ⟨{hS.some}, ?_⟩
     simp
 
@@ -630,13 +589,13 @@ lemma AEFiniteKernelSupport.ae_eq_mk
     simp [Set.eq_empty_of_isEmpty s]
   filter_upwards [hκ] with t ht
   classical
-  rw [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply, ite_eq_left (by exact ht)]
+  rw [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply, ite_eq_left (by omega)]
 
 instance AEFiniteKernelSupport.isMarkovKernel_mk
     {κ : Kernel T S} [IsMarkovKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
     IsMarkovKernel hκ.mk := by
   rcases isEmpty_or_nonempty T with hT | hT
-  · exact ⟨fun x ↦ (IsEmpty.false x).elim⟩
+  · infer_instance
   inhabit T
   have : Nonempty S := (κ default).nonempty_of_neZero
   rw [AEFiniteKernelSupport.mk_eq]
@@ -646,15 +605,14 @@ instance AEFiniteKernelSupport.isZeroOrMarkovKernel_mk
     {κ : Kernel T S} [IsZeroOrMarkovKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
     IsZeroOrMarkovKernel hκ.mk := by
   rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
-  · simp only [mk_zero]
-    infer_instance
+  · simp_all
   · infer_instance
 
 instance AEFiniteKernelSupport.isSFiniteKernel_mk
     {κ : Kernel T S} [IsSFiniteKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
     IsSFiniteKernel hκ.mk := by
   rcases isEmpty_or_nonempty S with hS | hS
-  · simp only [mk_eq_zero_of_isEmpty]; infer_instance
+  · infer_instance
   rw [AEFiniteKernelSupport.mk_eq]
   infer_instance
 
@@ -663,7 +621,7 @@ lemma aefiniteKernelSupport_iff [MeasurableSingletonClass S] {κ : Kernel T S} {
   refine ⟨fun h ↦ ⟨h.mk, h.finiteKernelSupport_mk, h.ae_eq_mk.symm⟩, fun ⟨κ', hκ', h_eq⟩ ↦ ?_⟩
   filter_upwards [h_eq] with x hx
   rw [← hx]
-  exact hκ' x
+  tauto
 
 end
 
@@ -677,11 +635,7 @@ lemma local_support_of_finiteKernelSupport
   change κ t (A.biUnion fun t ↦ (h t).choose)ᶜ = 0
   set B := (h t).choose
   refine measure_mono_null ?_ (h t).choose_spec
-  intro s
-  simp only [Finset.coe_biUnion, SetLike.mem_coe, Set.compl_iUnion, Set.mem_iInter,
-    Set.mem_compl_iff]
-  contrapose!; intro h
-  use t
+  grind
 
 
 
@@ -696,10 +650,7 @@ lemma FiniteKernelSupport.map [MeasurableSingletonClass U]
     use Finset.image f A
     rw [Kernel.map_apply' _ hf]
     · refine measure_mono_null ?_ hA
-      intro s
-      simp only [Finset.coe_image, Set.preimage_compl, Set.mem_compl_iff, Set.mem_preimage,
-        Set.mem_image, SetLike.mem_coe, not_exists, not_and]
-      contrapose!; intro hs; use s
+      grind
     · apply MeasurableSet.compl
       apply Set.Finite.measurableSet
       exact Finset.finite_toSet (Finset.image f A)
@@ -714,10 +665,7 @@ lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {
     use Finset.image f A
     rw [Kernel.map_apply' _ hf]
     · refine measure_mono_null ?_ hA
-      intro s
-      simp only [Finset.coe_image, Set.preimage_compl, Set.mem_compl_iff, Set.mem_preimage,
-        Set.mem_image, SetLike.mem_coe, not_exists, not_and]
-      contrapose!; intro hs; use s
+      grind
     · apply MeasurableSet.compl
       apply Set.Finite.measurableSet
       exact Finset.finite_toSet (Finset.image f A)
@@ -736,8 +684,7 @@ lemma AEFiniteKernelSupport.comap_equiv [Countable U] [MeasurableSingletonClass 
   rw [AEFiniteKernelSupport]
   simp_rw [Kernel.comap_apply]
   rw [ae_map_iff f.symm.measurable.aemeasurable]
-  · simp only [MeasurableEquiv.apply_symm_apply]
-    exact hκ
+  · simpa
   · rw [Set.ofPred_exists]
     measurability
 
@@ -782,16 +729,11 @@ lemma aefiniteKernelSupport_of_cond {κ : Kernel T (S × U)} [hU : Nonempty U]
   use Finset.image Prod.snd A
   rw [condKernel_apply']; swap
   · rw [Kernel.fst_apply' _ _ (.singleton _)] at hts
-    exact hts.1
+    tauto
   simp only [Finset.coe_image, Set.singleton_prod, mul_eq_zero, ENNReal.inv_eq_zero]
   right
   refine measure_mono_null ?_ hA
-  intro x
-  simp only [Set.mem_image, Set.mem_compl_iff, Finset.mem_coe, Prod.exists, exists_eq_right,
-    not_exists, forall_exists_index, and_imp]
-  intro y h hsyx
-  rw [← hsyx]
-  exact h s
+  grind
 
 
 lemma AEFiniteKernelSupport.swapRight {κ : Kernel T (S × U)} {μ : Measure T}
@@ -813,9 +755,7 @@ lemma FiniteKernelSupport.prod {κ : Kernel T S} {η : Kernel T U}
   use A ×ˢ B
   rw [Kernel.prod_apply' _ _ _ (by measurability)]
   apply lintegral_eq_zero_of_ae_zero hA _ (by measurability)
-  intro s hs
-  refine measure_mono_null ?_ hB
-  intro u; simp; tauto
+  simp_all
 
 lemma AEFiniteKernelSupport.prod {κ : Kernel T S} {η : Kernel T U}
     [IsMarkovKernel κ] [IsMarkovKernel η] {μ : Measure T}
@@ -832,21 +772,16 @@ lemma FiniteKernelSupport.compProd [MeasurableSingletonClass S] [MeasurableSingl
     (hκ : FiniteKernelSupport κ) (hη : FiniteKernelSupport η) :
     FiniteKernelSupport (κ ⊗ₖ η) := by
   by_cases hκ' : IsSFiniteKernel κ; swap
-  · simp [compProd_of_not_isSFiniteKernel_left _ _ hκ']
+  · simp_all
   by_cases hη' : IsSFiniteKernel η; swap
-  · simp [compProd_of_not_isSFiniteKernel_right _ _ hη']
+  · simp_all
   intro t
   rcases hκ t with ⟨A, hA⟩
   rcases (local_support_of_finiteKernelSupport hη ({t} ×ˢ A)) with ⟨B, hB⟩
   use A ×ˢ B
   rw [Kernel.compProd_apply (by measurability), lintegral_eq_setLIntegral hA,
     setLIntegral_eq_sum]
-  apply Finset.sum_eq_zero
-  intro s hs
-  simp only [Finset.coe_product, Set.preimage_compl, mul_eq_zero]
-  right
-  refine measure_mono_null ?_ (hB (t, s) (by simp [hs]))
-  intro u; simp; tauto
+  aesop
 
 lemma AEFiniteKernelSupport.compProd [Countable S] [MeasurableSingletonClass S]
     [Countable T] [MeasurableSingletonClass T] [MeasurableSingletonClass U]
@@ -854,9 +789,9 @@ lemma AEFiniteKernelSupport.compProd [Countable S] [MeasurableSingletonClass S]
     (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η (μ ⊗ₘ κ)) :
     AEFiniteKernelSupport (κ ⊗ₖ η) μ := by
   by_cases hκ' : IsSFiniteKernel κ; swap
-  · simp [compProd_of_not_isSFiniteKernel_left _ _ hκ']
+  · simp_all
   by_cases hη' : IsSFiniteKernel η; swap
-  · simp [compProd_of_not_isSFiniteKernel_right _ _ hη']
+  · simp_all
   rw [aefiniteKernelSupport_iff]
   refine ⟨hκ.mk ⊗ₖ hη.mk, ?_, ?_⟩
   · exact hκ.finiteKernelSupport_mk.compProd hη.finiteKernelSupport_mk
@@ -880,7 +815,7 @@ protected lemma AEFiniteKernelSupport.prodMkRight [MeasurableSingletonClass S]
   change ∀ᵐ (x : T × U) ∂(μ.prod ν), x ∈ {y | (prodMkRight U (mk hκ)) y = (prodMkRight U κ) y}
   rw [Measure.ae_prod_mem_iff_ae_ae_mem]
   · filter_upwards [hκ.ae_eq_mk] with x hx
-    simp [hx]
+    simp_all
   · simp only [prodMkRight_apply, measurableSet_setOfPred]
     exact .of_discrete
 
@@ -901,7 +836,7 @@ protected lemma AEFiniteKernelSupport.prodMkLeft [MeasurableSingletonClass S]
   rw [Measure.ae_prod_mem_iff_ae_ae_mem]
   · refine ae_of_all _ fun y ↦ ?_
     filter_upwards [hκ.ae_eq_mk] with x hx
-    simp [hx]
+    simp_all
   · simpa using .of_discrete
 
 end ProbabilityTheory.Kernel

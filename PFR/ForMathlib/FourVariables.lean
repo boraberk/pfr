@@ -213,7 +213,7 @@ private def κ_equiv : (Σ i, κ i) ≃ Fin 4 where
     | Sigma.mk 2 ⟨1, _⟩ => 3
   invFun := ![Sigma.mk 0 ⟨0, zero_lt_one⟩, Sigma.mk 1 ⟨0, zero_lt_one⟩,
     Sigma.mk 2 ⟨0, zero_lt_two⟩, Sigma.mk 2 ⟨1, one_lt_two⟩]
-  left_inv := by rintro ⟨i, j⟩; fin_cases i <;> fin_cases j <;> rfl
+  left_inv := by rintro ⟨i, j⟩; aesop
   right_inv i := by fin_cases i <;> rfl
 
 private instance fintype_kappa : ∀ (i : Fin 3), Fintype (κ i)
@@ -233,12 +233,7 @@ lemma apply_two_last
     | 0 | 1 => (fun f ↦ f ⟨0, zero_lt_one⟩)
     | 2   => (fun f ↦ phi (f ⟨0, zero_lt_two⟩) (f ⟨1, one_lt_two⟩))
   convert T.comp phi_third ?_ with i
-  · fin_cases i <;> rfl
-  · intro i
-    match i with
-    | 0 | 1 => exact measurable_pi_apply _
-    | 2 =>
-      have : Measurable (fun (p : Fin 2 → G) ↦ (p 0, p 1)) := by fun_prop
-      exact hphi.comp this
+  · aesop
+  measurability
 
 end ProbabilityTheory.iIndepFun

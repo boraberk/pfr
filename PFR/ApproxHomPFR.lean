@@ -57,7 +57,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     _ = {ab ∈ A ×ˢ A | ab.1 + ab.2 ∈ A}.dens ^ 2 / A.dens := by simp [dens, hA, this]; field_simp
     _ ≤ E[A] := by field_simp; norm_cast; exact card_sq_le_card_mul_addEnergy' ..
   obtain ⟨A', hA', hA'1, hA'2⟩ :=
-    BSG_self' (sq_nonneg K) hA_nonempty (by simpa only [inv_mul_eq_div] using this)
+    BSG_self' (sq_nonneg K) hA_nonempty (by grind)
   clear hf this
   replace hA'1 : (2 ^ 4)⁻¹ * (K ^ 2)⁻¹ * #A ≤ #A' := by
     simp [dens] at hA'1; field_simp at ⊢ hA'1; assumption
@@ -83,13 +83,13 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
         exact ⟨c.1, Set.mem_image_of_mem Prod.fst hc, h.1, ((hH₀H₁ h).mp hh).1,
           (Prod.ext_iff.mp hch).1⟩
       · obtain ⟨_, ⟨c, hc⟩, h, hh, hch⟩ := hx
-        refine ⟨c + (h, φ h), ⟨⟨c, hc.1, (h, φ h), ?_⟩, by rwa [← hc.2] at hch⟩⟩
-        exact ⟨(hH₀H₁ ⟨h, φ h⟩).mpr ⟨hh, by rw [sub_self]; apply zero_mem⟩, rfl⟩
+        refine ⟨c + (h, φ h), ⟨⟨c, hc.1, (h, φ h), ?_⟩, by simp_all⟩⟩
+        simp_all
     rewrite [h_proj_A'', h_proj_c] at h_le
     apply (h_le.trans Set.natCard_add_le).trans
     gcongr
     · exact Finite.card_image_le Prod.fst
-    · exact Nat.card_le_card_of_injective (fun ⦃a₁⦄ ↦ a₁) fun ⦃a₁ a₂⦄ a ↦ a
+    · rfl
   have hH₀_pos : (0 : ℝ) < Nat.card H₀ := Nat.cast_pos.mpr Nat.card_pos
   have h_le_H₁ : (Nat.card H₁ : ℝ) ≤ Nat.card c * Nat.card H / (A' : Set (G × G')).ncard := calc
     _ = (Nat.card H : ℝ) / Nat.card H₀ :=
@@ -101,9 +101,9 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
       refine le_of_mul_le_mul_right ?_ hH₀_pos
       refine le_of_mul_le_mul_right ?_ (by simpa : (0 : ℝ) < (A' : Set (G × G')).ncard)
       rewrite [div_mul_cancel₀ 1, mul_right_comm, one_mul, div_mul_cancel₀, ← Nat.cast_mul]
-      · exact Nat.cast_le.mpr h_le_H₀
+      · gcongr
       · simpa
-      · exact ne_of_gt hH₀_pos
+      simp
   clear h_le_H₀ hH₀_pos hH₀H₁_card
   let translate (c : G × G') (h : G') : Set (G × G') := A' ∩ ({c} + {(0, h)} + Set.univ.graphOn φ)
   have h_translate (c : G × G') (h : G') :
@@ -128,16 +128,8 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     ext x ; constructor <;> intro hx
     · obtain ⟨c', hc, h, hh, hch⟩ := hH_cover hx
       refine Finset.mem_biUnion.mpr ⟨(c', h.2 - φ h.1), ?_⟩
-      refine ⟨(Set.Finite.mem_toFinset _).mpr ⟨hc, ((hH₀H₁ h).mp hh).2⟩, ?_⟩
-      refine (Set.Finite.mem_toFinset _).mpr ⟨hx, c' + (0, h.2 - φ h.1), ?_⟩
-      refine ⟨⟨c', rfl, (0, h.2 - φ h.1), rfl, rfl⟩, (h.1, φ h.1), ⟨h.1, by simp⟩, ?_⟩
-      beta_reduce
-      rewrite [add_assoc]
-      change c' + (0 + h.1, h.2 - φ h.1 + φ h.1) = x
-      rewrite [zero_add, sub_add_cancel]
-      exact hch
-    · obtain ⟨ch, hch⟩ := Finset.mem_biUnion.mp hx
-      exact ((Set.Finite.mem_toFinset _).mp hch.2).1
+      aesop
+    · aesop
   replace : ∑ _ ∈ cH₁, ((2 ^ 4)⁻¹ * (K ^ 2)⁻¹ * #A / cH₁.card : ℝ) ≤
       ∑ ch ∈ cH₁, ((translate ch.1 ch.2).toFinite.toFinset.card : ℝ) := by
     rewrite [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_div_right_comm, div_self, one_mul]
@@ -146,7 +138,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
       exact (congrArg Finset.card this).trans_le Finset.card_biUnion_le
     · symm
       refine ne_of_lt <| Nat.cast_zero.symm.trans_lt <| Nat.cast_lt.mpr <| Finset.card_pos.mpr ?_
-      exact (Set.Finite.toFinset_nonempty _).mpr <| hc.prod H₁.nonempty
+      grind
   obtain ⟨c', h, hch⟩ : ∃ c' : G × G', ∃ h : G', (2 ^ 4 : ℝ)⁻¹ * (K ^ 2)⁻¹ * #A / cH₁.card ≤
       Nat.card { x : G | f x = φ x + (-φ c'.1 + c'.2 + h) } := by
     obtain ⟨ch, hch⟩ :=
@@ -160,7 +152,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     Nat.card G / (2 ^ 144 * K ^ 122)
     _ = Nat.card G / (2 ^ 4 * K ^ 2 * (2 ^ 140 * K ^ 120)) := by ring
     _ ≤ Nat.card G / (2 ^ 4 * K ^ 2 * #(c ×ˢ H₁).toFinite.toFinset) := ?_
-    _ = (2 ^ 4)⁻¹ * (K ^ 2)⁻¹ * ↑(#A) / ↑(#cH₁) := by rw [hA, ← mul_inv, inv_mul_eq_div, div_div]
+    _ = (2 ^ 4)⁻¹ * (K ^ 2)⁻¹ * ↑(#A) / ↑(#cH₁) := by grind
     _ ≤ _ := hch
   have := (c ×ˢ H₁).toFinite.toFinset_nonempty.2 (hc.prod H₁.nonempty)
   gcongr
@@ -174,7 +166,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     _ = Nat.card c ^ 2 * Nat.card H / (A' : Set (G × G')).ncard := by ring
     _ ≤ ((2 ^ 14 * K ^ 12) ^ 5 * (A' : Set (G × G')).ncard ^ (1 / 2 : ℝ) *
       Nat.card H ^ (-1 / 2 : ℝ)) ^ 2 * Nat.card H / (A' : Set (G × G')).ncard := by
-      gcongr; exact hc_card
+      bound
     _ = 2 ^ 140 * K ^ 120 := by rpow_simp; simp [-Nat.card_eq_fintype_card]; field_simp; norm_num
 
 /-- Non canonical isomorphism between a finite 2-torsion group and its dual into `ZMod 2`. -/
@@ -211,15 +203,15 @@ theorem card_of_dual_constrained [Finite G] (x : G) (hx : x ≠ 0) :
           set y := f x
           clear_value y
           fin_cases y
-          all_goals simp; tauto
+          all_goals tauto
         have := DFunLike.finite (G →+ ZMod 2)
         rw [← h_partition, Nat.card_congr <| Equiv.Set.union <| Set.disjoint_left.mpr <| by
-          simp +contextual]
+          simp_all]
         simp
       · simp
     -- Since there are $|G|$ homomorphisms in total, we have $|G| = |H_1| + |H_0|$.
     simp_all only [ne_eq, Set.coe_ofPred, card_of_dual]
-    rw [← h_eq_card]; ring
+    omega
   -- Let $y$ be an additive character of $G$ such that $y(x) = 1$.
   obtain ⟨y, hy⟩ : ∃ (y : G →+ ZMod 2), y x = 1 := by
     -- Since $G$ is finite, there exists $y : G →+ ZMod 2$ such that
@@ -235,7 +227,7 @@ theorem card_of_dual_constrained [Finite G] (x : G) (hx : x ≠ 0) :
       exact h_exists_i.imp fun _ hi ↦ (Fin.exists_fin_two.mp ⟨_, rfl⟩).resolve_left hi
     -- Define $f : G →+ ZMod 2$ by $f(z) = y(z)(i)$ for all $z \in G$.
     set f : G →+ ZMod 2 := (Pi.evalAddMonoidHom (fun _ => ZMod 2) i).comp y
-    exact ⟨f, hi⟩
+    tauto
   -- By definition of $y$, we know that $y$ is a bijection between the set of additive characters
   -- that map $x$ to 1 and the set of additive characters that map $x$ to 0.
   apply Nat.card_congr
@@ -252,18 +244,15 @@ theorem card_of_slice [Finite G] (A : Set G) :
   have : Fintype (G →+ ZMod 2) := Fintype.ofEquiv G dual_iso.toEquiv
   have h1 := calc
         2 * ∑ φ : G →+ ZMod 2, Nat.card {x | x ∈ A ∧ φ x = 1}
-    _ = 2 * ∑ φ : G →+ ZMod 2, ∑ x ∈ A, if φ x = 1 then 1 else 0 := by simp [Fintype.subtype_card]
+    _ = 2 * ∑ φ : G →+ ZMod 2, ∑ x ∈ A, if φ x = 1 then 1 else 0 := by simp
     _ = 2 * ∑ x ∈ A, Nat.card {φ : G →+ ZMod 2 | φ x = 1} := by
-      rw [Finset.sum_comm]; simp [Fintype.subtype_card]
+      rw [Finset.sum_comm]; simp
     _ ≥ 2 * ∑ x ∈ A.toFinset.erase 0, Nat.card {φ : G →+ ZMod 2 | φ x = 1} := by
       by_cases h : 0 ∈ A
       · rw [← Finset.sum_erase_add (s := A.toFinset) (a := 0)]
         · simp
-        simp [h]
-      apply le_of_eq
-      congr
-      apply Finset.erase_eq_of_notMem
-      simp [h]
+        simp_all
+      simp_all
     _ = ∑ x ∈ (A.toFinset.erase 0), Nat.card G := by
       rw [Finset.mul_sum]
       congr! with x hx
@@ -299,14 +288,10 @@ theorem approx_hom_pfr' [Finite G] (f : G → G') (K : ℝ) (hK : K > 0)
   rw [ge_iff_le, div_le_iff₀ (by norm_num)]
   calc
     _ ≤ Nat.card A - (1:ℝ) := by gcongr
-    _ ≤ (Nat.card ↑A - 1:ℕ) := by norm_cast; convert Int.le_natCast_sub _ _; norm_cast
+    _ ≤ (Nat.card ↑A - 1:ℕ) := by norm_cast; grind
     _ ≤ 2 * Nat.card ↑{x | x ∈ A ∧ φ' x = 1} := by norm_cast
     _ ≤ _ := by
       rw [mul_comm]; gcongr
       apply Nat.card_mono
       · apply Set.toFinite
-      intro x
-      simp only [Set.mem_ofPred_eq, AddMonoidHom.add_apply, AddMonoidHom.coe_mk,
-        ZeroHom.coe_mk, and_imp, A, φ'c]
-      intro h1 h2
-      simp [h1, h2]
+      aesop

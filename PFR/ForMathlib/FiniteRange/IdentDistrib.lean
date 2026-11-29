@@ -32,18 +32,15 @@ lemma identDistrib_of_finiteRange {Ω Ω₀ S : Type*}
   refine ⟨X', ?_, ?_, ?_⟩
   · exact .ite (.preimage (Finset.measurableSet A) hX) hX measurable_const
   · apply finiteRange_of_finset X' (A ∪ {hS.some})
-    intro ω
-    simp [X']
-    split <;> simp [*]
+    grind
   apply Filter.eventuallyEq_of_mem (s := X ⁻¹' A)
   · rw [mem_ae_iff, ← Set.preimage_compl, ← IdentDistrib.measure_preimage_eq hi]
     · convert measure_empty (μ := μ₀)
       ext ω
-      simp [A]
+      aesop
     measurability
   intro ω
-  simp only [mem_preimage, Finset.mem_coe, ite_eq_left_iff, X']
-  tauto
+  grind
 
 /-- A version of `independent_copies` that guarantees that the copies have `FiniteRange` if the
 original variables do. -/
@@ -97,7 +94,7 @@ lemma independent_copies3_nondep_finiteRange {α : Type u}
     refine ⟨hμA, ?_, hX₁'', hX₂'', hX₃'', ?_, ?_, ?_, hX₁''_finite, hX₂''_finite, hX₃''_finite⟩
     · apply iIndepFun.ae_eq hind
       intro i; fin_cases i
-      all_goals simp [hX₁''_eq.symm, hX₂''_eq.symm, hX₃''_eq.symm]
+      all_goals tauto
     · convert IdentDistrib.trans _ hId₁
       exact IdentDistrib.of_ae_eq (Measurable.aemeasurable hX₁'') hX₁''_eq
     · convert IdentDistrib.trans _ hId₂

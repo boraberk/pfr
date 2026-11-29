@@ -70,10 +70,7 @@ lemma rdist_add_rdist_add_condMutual_eq [Module (ZMod 2) G] :
   have heq : d[X₂' # X₁'] = k := by
     rw [rdist_symm]
     apply h₁.symm.rdist_congr h₂.symm
-  rw [heq] at h
-  convert h.symm using 1
-  · congr 2 <;> abel
-  · ring
+  grind
 
 include h_min hX₁ hX₂ hX₁' hX₂' in
 /-- The distance $d[X_1+\tilde X_2; X_2+\tilde X_1]$ is at least
@@ -150,7 +147,7 @@ lemma first_estimate
   have v5 := mul_le_mul_of_nonneg_left (diff_rdist_le_2 p X₁ X₂ X₁' X₂' ‹_› ‹_› ‹_› ‹_›) p.hη.le
   have v6 := mul_le_mul_of_nonneg_left (diff_rdist_le_3 p X₁ X₂ X₁' X₂' ‹_› ‹_› ‹_› ‹_›) p.hη.le
   have v7 := mul_le_mul_of_nonneg_left (diff_rdist_le_4 p X₁ X₂ X₁' X₂' ‹_› ‹_› ‹_› ‹_›) p.hη.le
-  linarith [v1, v2, v3, v4, v5, v6, v7]
+  linarith
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_min in
 /-- $$\mathbb{H}[X_1+X_2+\tilde X_1+\tilde X_2]
@@ -208,8 +205,4 @@ lemma ent_ofsum_le
       exact (h_indep.indepFun (show (3 : Fin 4) ≠ 1 by decide)).rdist_eq hX₁' hX₂
     rw [add_comm X₂ X₁', k_eq', ← ZModModule.sub_eq_add, ← HX₁_eq]
     ring
-  calc H[X₁ + X₂ + X₁' + X₂']
-      ≤ H[X₁ + X₂'] / 2 + H[X₂ + X₁'] / 2 + (1 + p.η) * k - I₁  := obs
-    _ = (k + H[X₁] / 2 + H[X₂] / 2) / 2
-        + (k + H[X₁] / 2 + H[X₂] / 2) / 2 + (1 + p.η) * k - I₁  := by rw [rw₂, rw₃]
-    _ = H[X₁] / 2 + H[X₂] / 2 + (2 + p.η) * k - I₁              := by ring
+  linarith

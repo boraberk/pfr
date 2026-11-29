@@ -53,7 +53,7 @@ lemma rdist_eq {κ : Kernel T G} {η : Kernel T' G} {μ : Measure T} {ν : Measu
   simp_rw [rdistm]
   rw [integral_sub, integral_sub]
   · simp_rw [div_eq_mul_inv, integral_mul_const, integral_prod _ (integrable_of_finiteSupport _)]
-    simp [entropy]
+    aesop
   all_goals { exact integrable_of_finiteSupport _ }
 
 variable [MeasurableSingletonClass G] [Countable G]
@@ -105,9 +105,7 @@ lemma abs_sub_entropy_le_rdist {κ : Kernel T G} {η : Kernel T' G}
     (hκ.prodMkRight ν) (hη.prodMkLeft μ)
   rw [entropy_prodMkRight', entropy_prodMkLeft] at h
   rw [rdist_eq', abs_le]
-  constructor
-  · linarith [le_max_right (Hk[κ, μ]) (Hk[η, ν])]
-  · linarith [le_max_left (Hk[κ, μ]) (Hk[η, ν])]
+  grind
 
 lemma rdist_nonneg {κ : Kernel T G} {η : Kernel T' G}
     [IsMarkovKernel κ] [IsMarkovKernel η]
@@ -147,7 +145,7 @@ lemma ent_of_diff_le (κ : Kernel T (G × G)) (η : Kernel T G) [IsMarkovKernel 
     refine (h ?_).trans_eq ?_
     · apply FiniteKernelSupport.aefiniteKernelSupport
       apply FiniteKernelSupport.map
-      exact hκ.prod hη
+      omega
     congr 2
     have : (fun x : (G × G) × G ↦ (x.1.2, x.1.1 - x.1.2))
       = (fun x ↦ (x.2, x.1 - x.2)) ∘ Prod.fst := by ext1 y; simp
@@ -186,9 +184,8 @@ lemma ent_of_diff_le (κ : Kernel T (G × G)) (η : Kernel T G) [IsMarkovKernel 
     · rw [map_map _ (by fun_prop) (by fun_prop)]
       suffices ((fun p : G × G × G ↦ ((p.2.2 + p.2.1, p.2.1), -p.1 + p.2.2 + p.2.1))
           ∘ fun p ↦ (p.1.1 - p.2, p.1.2, p.1.1 - p.1.2)) = id by
-        simp_rw [this, map_id]
-      ext1 p
-      simp
+        simp_all
+      bound
     · rfl
     apply FiniteKernelSupport.aefiniteKernelSupport
     apply hκη.map
@@ -212,10 +209,10 @@ lemma ent_of_diff_le (κ : Kernel T (G × G)) (η : Kernel T G) [IsMarkovKernel 
         · ext x s hs
           rw [map_apply' _ (by fun_prop) _ hs, map_apply' _ (by fun_prop) _ hs,
             prod_apply', prod_apply', lintegral_fst]
-          · congr with x
+          · rfl
           · exact .of_discrete
-          · exact measurable_sub hs
-          · exact .of_discrete
+          · measurability
+          measurability
         · exact ruzsa_triangle_aux κ η
 
 end
@@ -309,7 +306,7 @@ lemma rdist_triangle (κ : Kernel T G) (η : Kernel T' G) (ξ : Kernel T'' G)
   rotate_left
   · apply FiniteKernelSupport.prodMkRight
     apply hκ.prodMkRight.prod hξ.prodMkLeft
-  · apply Kernel.FiniteKernelSupport.prodMkLeft hη
+  · tauto
   have h1 : Hk[map (prodMkRight T' (prodMkRight T'' κ ×ₖ prodMkLeft T ξ)) (fun p ↦ p.1 - p.2),
       (μ.prod μ'').prod μ']
       = Hk[map (prodMkRight T'' κ ×ₖ prodMkLeft T ξ) (fun x ↦ x.1 - x.2), μ.prod μ''] := by
@@ -327,16 +324,6 @@ lemma rdist_triangle (κ : Kernel T G) (η : Kernel T' G) (ξ : Kernel T'' G)
     rw [snd_prodMkRight, snd_prod]
     exact rdist_triangle_aux2 _ _ _ _ _
   have h4 : Hk[prodMkLeft (T × T'') η, (μ.prod μ'').prod μ'] = Hk[η, μ'] := entropy_prodMkLeft
-  rw [h1, h2, h3, h4] at h
-  calc Hk[map (prodMkRight T'' κ ×ₖ prodMkLeft T ξ) (fun x ↦ x.1 - x.2), μ.prod μ'']
-      - Hk[κ , μ] / 2 - Hk[ξ , μ''] / 2
-    ≤ Hk[map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun x ↦ x.1 - x.2), μ.prod μ']
-      + Hk[map (prodMkRight T'' η ×ₖ prodMkLeft T' ξ) (fun x ↦ x.1 - x.2),
-        μ'.prod μ'']
-      - Hk[η, μ'] - Hk[κ , μ] / 2 - Hk[ξ , μ''] / 2 := by gcongr
-  _ = Hk[map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun x ↦ x.1 - x.2), μ.prod μ']
-      - Hk[κ , μ] / 2 - Hk[η , μ'] / 2
-      + (Hk[map (prodMkRight T'' η ×ₖ prodMkLeft T' ξ) (fun x ↦ x.1 - x.2), μ'.prod μ'']
-      - Hk[η , μ'] / 2 - Hk[ξ , μ''] / 2) := by ring
+  linarith
 
 end ProbabilityTheory.Kernel

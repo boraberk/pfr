@@ -45,21 +45,17 @@ lemma exists_isUniform [MeasurableSpace S] [MeasurableSingletonClass S]
     simp only [Finset.univ_eq_attach, smul_apply, FunLike.coe_sum, Finset.sum_apply, measure_univ,
       Finset.sum_const, Finset.card_attach, nsmul_eq_mul, mul_one, smul_eq_mul]
     rw [ENNReal.inv_mul_cancel]
-    · simpa using h.ne_empty
-    · simp
+    · simp_all
+    simp
   · intro x hx y hy
     simp only [Finset.univ_eq_attach, smul_apply, FunLike.coe_sum, Finset.sum_apply, dirac_apply,
       smul_eq_mul]
     rw [Finset.sum_eq_single ⟨x, hx⟩, Finset.sum_eq_single ⟨y, hy⟩]
     · simp
-    · rintro ⟨b, bH⟩ _hb h'b
-      simp only [ne_eq, Subtype.mk.injEq] at h'b
-      simp [h'b]
     · simp
-    · rintro ⟨b, bH⟩ _hb h'b
-      simp only [ne_eq, Subtype.mk.injEq] at h'b
-      simp [h'b]
     · simp
+    · simp
+    simp
   · simp
   · apply finiteRange_of_finset _ H _
     simp
@@ -95,8 +91,7 @@ lemma exists_isUniform_measureSpace' {S : Type uS} [MeasurableSpace S]
   set Hf := hH.toFinset
   have hHf : Hf.Nonempty := by simpa [Hf] using h'H
   obtain ⟨Ω, mΩ, U, hμ, hmes, hunif, hrange, hfin⟩ := exists_isUniform_measureSpace Hf hHf
-  simp only [Finite.coe_toFinset, Finite.mem_toFinset, Hf] at hunif hrange
-  exact ⟨Ω, mΩ, U, hμ, hmes, hunif, hrange, hfin⟩
+  aesop
 
 /-- A uniform random variable on H almost surely takes values in H. -/
 lemma IsUniform.ae_mem (h : IsUniform H X μ) : ∀ᵐ ω ∂μ, X ω ∈ H := h.measure_preimage_compl
@@ -106,8 +101,7 @@ lemma IsUniform.ae_mem (h : IsUniform H X μ) : ∀ᵐ ω ∂μ, X ω ∈ H := h
 lemma IsUniform.measure_preimage_of_nmem (h : IsUniform H X μ) {s : S} (hs : s ∉ H) :
     μ (X ⁻¹' {s}) = 0 := by
   apply le_antisymm ((measure_mono _).trans h.measure_preimage_compl.le) zero_le
-  apply preimage_mono
-  simpa using hs
+  grind
 
 /-- Another "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measureReal_preimage_of_nmem (h : IsUniform H X μ) {s : S} (hs : s ∉ H) :
@@ -130,21 +124,18 @@ lemma IsUniform.measure_preimage_of_mem
       have : X ⁻¹' H = ⋃ x ∈ H, X ⁻¹' ({x} : Set S) := by simp
       rw [this, measure_biUnion_finset]
       · intro y _hy z _hz hyz
-        apply Disjoint.preimage
-        simp [hyz]
-      · intro y _hy
-        exact hX .of_discrete
+        grind
+      bound
     _ = ∑ _x ∈ H, μ (X ⁻¹' {s}) :=
-      Finset.sum_congr rfl fun x hx ↦ h.eq_of_mem (by simpa using hx) hs
+      Finset.sum_congr rfl fun x hx ↦ h.eq_of_mem (by omega) hs
     _ = H.card * μ (X ⁻¹' {s}) := by simp
     _ = (Nat.card H) * μ (X ⁻¹' {s}) := by
-      congr; simp
+      simp
   rcases Nat.eq_zero_or_pos (Nat.card H) with hH|hH
-  · simp only [hH, CharP.cast_eq_zero, zero_mul, Measure.measure_univ_eq_zero] at B
-    simp [B]
+  · simp_all
   · rwa [eq_comm, ← ENNReal.eq_div_iff] at B
-    · simpa using Nat.pos_iff_ne_zero.mp hH
-    · simp
+    · positivity
+    simp
 
 /-- A "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measureReal_preimage_of_mem {A : Finset S} [IsProbabilityMeasure μ]
@@ -183,14 +174,14 @@ lemma IsUniform.nonempty_preimage_of_mem [NeZero μ] {H : Finset S} (h : IsUnifo
     (hX : Measurable X) {s : S} (hs : s ∈ H) : Set.Nonempty (X ⁻¹' {s}) := by
   apply MeasureTheory.nonempty_of_measure_ne_zero
   rewrite [h.measure_preimage_of_mem hX hs]
-  simp [NeZero.ne]
+  aesop
 
 lemma IsUniform.full_measure (h : IsUniform H X μ) (hX : Measurable X) :
     (μ.map X) H = μ Set.univ := by
     rw [Measure.map_apply hX (by measurability)]
     refine measure_eq_measure_of_null_sdiff (subset_univ _) ?h_nulldiff
     convert h.measure_preimage_compl
-    ext ω; simp
+    grind
 
 /-- A copy of a uniform random variable is also uniform. -/
 lemma IsUniform.of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] (h : IsUniform H X μ)
@@ -280,16 +271,12 @@ lemma isUniform_iff_map_eq_uniformOn [Finite H] {Ω : Type*} [mΩ : MeasurableSp
         · by_cases h' : x ∈ H <;>
             simp [h, h', Hf, h_unif'.measure_preimage_of_mem hU, h_unif'.measure_preimage_of_nmem,
               map_apply hU (MeasurableSet.singleton x)]
-        · simp [h]
+        simp_all
       _ = Finset.sum AHf (fun _ ↦ (1:ENNReal) / (Nat.card H)) := by
         rw [tsum_eq_sum (s := (A ∩ H).toFinite.toFinset)]
         · apply Finset.sum_congr (by rfl)
-          intro x hx
-          simp only [Set.Finite.mem_toFinset, Set.mem_inter_iff, AHf] at hx
-          simp [hx]
-        intro x hx
-        simp at hx
-        simpa
+          aesop
+        simp
       _ = Nat.card ↑(H ∩ A) / Nat.card H := by
         simp [Finset.sum_const, Set.inter_comm, AHf, ← Nat.card_eq_card_finite_toFinset]
         rfl

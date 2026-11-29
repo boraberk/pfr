@@ -28,7 +28,7 @@ private theorem pfr_conjecture_aux {G : Type*} [AddCommGroup G] [Module (ZMod 2)
     ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
       Nat.card c < 2 * K ^ 12 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
   obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := PFR_conjecture hA₀ hA hAK
-  exact ⟨H.toAddSubgroup, c, hc, hH, by exact_mod_cast hcard, hHA, hsub⟩
+  exact ⟨H.toAddSubgroup, c, hc, hH, by simp_all, hHA, hsub⟩
 
 theorem pfr_conjecture {G : Type*} [AddCommGroup G] (h2 : ∀ x : G, 2 • x = 0) {A : Set G}
     (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ} (hAK : Nat.card (A + A) ≤ K * Nat.card A) :
@@ -58,7 +58,7 @@ theorem torsion_pfr_conjecture {G : Type*} [AddCommGroup G] {m : ℕ} (hm : 2 �
     ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
       Nat.card c < m * K ^ (256 * m ^ 3 + 1) ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
   obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := torsion_PFR hm htorsion hA hA₀ hAK
-  exact ⟨H, c, hc, hH, hcard, hHA, hsub⟩
+  bound
 
 theorem weak_pfr_int {G : Type*} [AddCommGroup G] [Module.Free ℤ G] [Module.Finite ℤ G]
     {A : Set G} (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ}
@@ -66,7 +66,7 @@ theorem weak_pfr_int {G : Type*} [AddCommGroup G] [Module.Free ℤ G] [Module.Fi
     ∃ A' ⊆ A, K ^ (-34 : ℝ) * Nat.card A ≤ Nat.card A' ∧
       (Module.finrank ℤ (vectorSpan ℤ A') : ℝ) ≤ (80 / Real.log 2) * Real.log K := by
   obtain ⟨A', hA'sub, hcard, hdim⟩ := weak_PFR_int_sumset hA hA₀ hAK
-  exact ⟨A', hA'sub, hcard, by simpa [AffineSpace.finrank] using hdim⟩
+  tauto
 
 private theorem homomorphism_pfr_aux {G G' : Type*} [AddCommGroup G] [AddCommGroup G']
     [Module (ZMod 2) G] [Module (ZMod 2) G'] [Finite G] [Finite G'] (f : G → G') (S : Set G')
