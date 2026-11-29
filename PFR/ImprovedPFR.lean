@@ -94,8 +94,7 @@ lemma gen_ineq_aux2 :
       convert! (condRuzsaDist_comp_right (ℙ : Measure Ω₀) (ℙ : Measure Ω) Y (Z₁ + Z₂)
         (⟨Z₁ + Z₃, Sum⟩) e (hZ₁.add hZ₂) ((hZ₁.add hZ₃).prodMk hS)
         (.of_discrete (f := e)) e.injective).symm
-      simp only [e, Pi.add_apply, Equiv.coe_fn_mk, Function.comp_apply]
-      abel
+      grind [Pi.add_apply]
   _ = ∑ w, (Measure.real ℙ (⟨Z₁ + Z₃, Z₂ + Z₄⟩ ⁻¹' {w})) *
         d[Y ; ℙ # Z₁ + Z₂ ; ℙ[|⟨Z₁ + Z₃, Z₂ + Z₄⟩ ← w]] := by
     rw [condRuzsaDist'_eq_sum']
@@ -153,8 +152,7 @@ lemma gen_ineq_aux2 :
               (hZ₁.prodMk hZ₃)
           exact this.comp measurable_fst measurable_add
         · rw [cond_apply, J.measure_inter_preimage_eq_mul _ _ (.singleton x) (.singleton y)]
-          · simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-            simp_all
+          · simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
           measurability
       have B : IdentDistrib Z₂ Z₂ (ℙ[|(Z₁ + Z₃) ⁻¹' {x} ∩ (Z₂ + Z₄) ⁻¹' {y}])
           (ℙ[|(Z₂ + Z₄) ⁻¹' {y}]) := by
@@ -168,8 +166,7 @@ lemma gen_ineq_aux2 :
           exact this.comp measurable_fst measurable_add
         · rw [cond_apply (hZ₂.add hZ₄ (.singleton y)),
             J.symm.measure_inter_preimage_eq_mul _ _ (.singleton _) (.singleton _)]
-          simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h1 h2
-          simp_all
+          simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
       exact A.rdist_congr B
     · have I1 : H[Z₂ | Z₂ + Z₄] = H[Z₂ | ⟨Z₂ + Z₄, Z₁ + Z₃⟩] := by
         apply (condEntropy_prod_eq_of_indepFun hZ₂ (by fun_prop) (by fun_prop) _).symm
@@ -178,12 +175,12 @@ lemma gen_ineq_aux2 :
         condEntropy_of_injective' _ hZ₂ ((hZ₁.add hZ₃).prodMk (hZ₂.add hZ₄))
           _ (Equiv.prodComm G G).injective ((hZ₂.add hZ₄).prodMk (hZ₁.add hZ₃))
       rw [I1, I2, condEntropy_eq_sum_fintype _ _ _ (by fun_prop)]
-      simp_rw [← mul_div_assoc, Finset.sum_div]
+      simp [mul_div_assoc, Finset.sum_div]
     · have : H[Z₁ | Z₁ + Z₃] = H[Z₁ | ⟨Z₁ + Z₃, Z₂ + Z₄⟩] := by
         apply (condEntropy_prod_eq_of_indepFun hZ₁ (hZ₁.add hZ₃) (hZ₂.add hZ₄) _).symm
         exact I.comp (measurable_fst.prodMk measurable_add) measurable_add
       rw [this, condEntropy_eq_sum_fintype _ _ _ (by fun_prop)]
-      simp_rw [← mul_div_assoc, Finset.sum_div]
+      simp [mul_div_assoc, Finset.sum_div]
   _ ≤ (d[Y # Z₁] + d[Z₁ # Z₃]/2 + H[Z₁]/4 - H[Z₃]/4) + d[Z₁ | Z₁ + Z₃ # Z₂ | Z₂ + Z₄]/2
       + H[Z₂ | Z₂ + Z₄] / 4 - H[Z₁ | Z₁ + Z₃] / 4 := by
     gcongr
@@ -222,8 +219,7 @@ lemma gen_ineq_01 : d[Y # Z₁ + Z₂ | ⟨Z₂ + Z₄, Sum⟩] - d[Y # Z₁] �
     right_inv := by intro ⟨a, b⟩; simp }
   convert! (condRuzsaDist_comp_right (ℙ : Measure Ω₀) (ℙ : Measure Ω) Y (Z₁ + Z₂) (⟨Z₁ + Z₃, Sum⟩) e
     (by fun_prop) (by fun_prop) (by fun_prop) e.injective) with p
-  simp only [e, Pi.add_apply, Equiv.coe_fn_mk, Function.comp_apply]
-  abel
+  grind [Pi.add_apply]
 
 include hY hZ₁ hZ₂ hZ₃ hZ₄ h_indep in
 /-- Other version of `gen_ineq_00`, in which we switch to the complement in the first term. -/
@@ -736,7 +732,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
     exists_seq_strictMono_tendsto' p.hη
   -- For each `n`, consider a minimizer associated to `η = uₙ`.
   let q : ℕ → refPackage Ω₀₁ Ω₀₂ G := fun n ↦
-    ⟨p.X₀₁, p.X₀₂, p.hmeas1, p.hmeas2, u n, (u_mem n).1, by linarith [(u_mem n).2, p.hη']⟩
+    ⟨p.X₀₁, p.X₀₂, p.hmeas1, p.hmeas2, u n, (u_mem n).1, by grind [p.hη']⟩
   have : ∀ n, ∃ (μ : Measure G × Measure G),
     IsProbabilityMeasure μ.1 ∧ IsProbabilityMeasure μ.2 ∧
       ∀ (ν₁ : Measure G) [IsProbabilityMeasure ν₁] (ν₂ : Measure G) [IsProbabilityMeasure ν₂],
@@ -752,7 +748,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
       IdentDistrib.rdist_congr IdentDistrib.fst_id IdentDistrib.snd_id
     rw [← this]
     apply tau_strictly_decreases' (q n) measurable_fst measurable_snd ?_
-      (by linarith [(u_mem n).2, p.hη'])
+      (by grind [p.hη'])
     intro ν₁ h₁ ν₂ h₂
     have A : τ[@Prod.fst G G # @Prod.snd G G | q n] = τ[id ; (μ n).1 # id ; (μ n).2 | q n] :=
       ProbabilityTheory.IdentDistrib.tau_eq (q n) IdentDistrib.fst_id IdentDistrib.snd_id

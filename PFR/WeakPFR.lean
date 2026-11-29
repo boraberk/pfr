@@ -72,12 +72,7 @@ lemma wlog_notInCoset (hA : A.Nonempty) (hB : B.Nonempty) :
   convert! AddSubgroup.closure_preimage_eq_top ((A - A) ∪ (B - B))
   simp_rw [preimage_union, hA.sub_self_congr, hB.sub_self_congr]
   rw [preimage_sub, preimage_sub]
-  · simp only [A', B', Subtype.image_preimage_coe]
-    simp only [SetLike.coe_sort_coe, AddSubgroup.coe_subtype, preimage_inter]
-    rw [Subtype.coe_preimage_self, Subtype.coe_preimage_self, Subtype.coe_preimage_self,
-      Subtype.coe_preimage_self]
-    simp only [univ_inter]
-    rfl
+  · aesop
   all_goals apply_rules [Subtype.coe_injective, (image_preimage_subset ..).trans, hxA, hyB]
 
 end AddCommGroup
@@ -115,7 +110,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
       let f : G × G → G × G := fun ⟨x, y₁⟩ ↦ (x, x - 2 • y₁)
       change H[f ∘ ⟨X', Y'₁⟩; μA] = _
       apply entropy_comp_of_injective μA (by exact Measurable.prod hX'_meas hY'₁_meas) f
-      · simp +contextual [Function.Injective, f, smul_right_inj]
+      · grind [Function.Injective]
     _ = H[X; μ] + H[Y; μ'] := by
       rw [IndepFun.entropy_pair_eq_add hX'_meas hY'₁_meas (h_indep.indepFun (show 0 ≠ 1 by decide)),
         hX'_ident.entropy_congr, hY'₁_ident.entropy_congr]
@@ -124,11 +119,11 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
   have : H[⟨Y'₁ - Y'₂, X' - 2 • Y'₁⟩; μA] ≤ H[Y'₁ - Y'₂; μA] + H[X' - Y'₁ - Y'₂; μA] := calc
     H[⟨Y'₁ - Y'₂, X' - 2 • Y'₁⟩; μA] = H[f ∘ ⟨Y'₁ - Y'₂, X' - Y'₁ - Y'₂⟩; μA] := by
       change _ = H[⟨Y'₁ - Y'₂, X' - Y'₁ - Y'₂ - (Y'₁ - Y'₂)⟩; μA]
-      rw [sub_sub_sub_cancel_right, ← sub_add_eq_sub_sub, two_nsmul]
+      abel
     _ = H[⟨Y'₁ - Y'₂, X' - Y'₁ - Y'₂⟩; μA] := by
       refine entropy_comp_of_injective μA (Measurable.prod ?_ ?_) f hf
       · exact Measurable.sub hY'₁_meas hY'₂_meas
-      · fun_prop
+      fun_prop
     _ ≤ H[Y'₁ - Y'₂; μA] + H[X' - Y'₁ - Y'₂; μA] :=
       entropy_pair_le_add (hY'₁_meas.sub hY'₂_meas) (hX'_meas.sub hY'₁_meas |>.sub hY'₂_meas) μA
   have : H[⟨X', ⟨Y'₁ - Y'₂, X' - 2 • Y'₁⟩⟩; μA] + H[X' - 2 • Y'₁; μA] ≤
@@ -143,7 +138,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
       change H[f ∘ ⟨Y'₁, ⟨Y'₂, X'⟩⟩; μA] = H[⟨Y'₁, ⟨Y'₂, X'⟩⟩; μA]
       refine entropy_comp_of_injective μA ?_ f ?_
       · exact Measurable.prod hY'₁_meas <| Measurable.prod hY'₂_meas hX'_meas
-      · simp +contextual [Function.Injective, f]
+      grind [Function.Injective]
     _ = H[X; μ] + 2 * H[Y; μ'] := by
       have : IndepFun Y'₁ (prod Y'₂ X') μA := Indep.symm <|
         h_indep.indepFun_prodMk h_meas 2 0 1 (by decide) (by decide)
@@ -206,7 +201,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
     rw [two_mul]
     convert rdist_triangle hY'₁_meas hX'_meas hY'₂_meas (μ := μA) (μ' := μA) (μ'' := μA)
     · exact rdist_symm.trans (hY'₁_ident.rdist_congr hX'_ident).symm
-    · exact (hX'_ident.rdist_congr hY'₂_ident).symm
+    · grind [hX'_ident.rdist_congr]
   rw [← two_nsmul]
   linarith [abs_le.mp <| diff_ent_le_rdist hX hY (μ := μ) (μ' := μ')]
 
@@ -221,7 +216,7 @@ lemma torsion_dist_shrinking {H : Type*} [FiniteRange X] [FiniteRange Y] (hX : M
       rw [map_comp_add, ZModModule.add_self, Pi.zero_def, rdist_zero_eq_half_ent, mul_div_cancel₀]
       exact two_ne_zero
     _ ≤ 2 * d[X; μ # Y + Y; μ'] := by gcongr; exact rdist_of_hom_le φ hX (hY.add hY)
-    _ ≤ 2 * (5 * d[X; μ # Y; μ']) := by gcongr; exact torsion_free_doubling X Y μ μ' hX hY
+    _ ≤ 2 * (5 * d[X; μ # Y; μ']) := by grind [torsion_free_doubling]
     _ = 10 * d[X; μ # Y; μ'] := by ring
 
 end Torsion
@@ -395,8 +390,7 @@ lemma PFR_projection (hX : Measurable X) (hY : Measurable Y) :
       34 * d[H.mkQ ∘ X;μ # H.mkQ ∘ Y;μ'] := by
   rcases PFR_projection' X Y μ μ' ((3 : ℝ) / 5) hX hY (by norm_num) (by norm_num) with ⟨H, h, h'⟩
   refine ⟨H, ?_, ?_⟩
-  · convert h
-    norm_num
+  · linarith
   · have : 0 ≤ d[⇑H.mkQ ∘ X; μ # ⇑H.mkQ ∘ Y; μ'] :=
       rdist_nonneg (.comp .of_discrete hX) (.comp .of_discrete hY)
     linarith
@@ -407,7 +401,7 @@ open MeasureTheory ProbabilityTheory Real Set
 
 lemma four_logs {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     log ((a*b)/(c*d)) = log a + log b - log c - log d := by
-  rw [log_div, log_mul, log_mul, sub_sub] <;> positivity
+  grind [log_div, log_mul, sub_sub]
 
 lemma sum_prob_preimage {G H : Type*} {X : Finset H} {A : Set G} [Finite A] {φ : A → X}
     {A_ : H → Set G} (hA : A.Nonempty) (hφ : ∀ x : X, A_ x = Subtype.val '' (φ ⁻¹' {x})) :
@@ -424,7 +418,7 @@ lemma sum_prob_preimage {G H : Type*} {X : Finset H} {A : Set G} [Finite A] {φ 
   rewrite [← Set.Finite.toFinset_ofPred, (Set.toFinite _).card_toFinset, ← Nat.card_eq_fintype_card,
     hφ, Nat.card_image_of_injective Subtype.val_injective]
   · rfl
-  · exact toFinite {x_1 | φ x_1 = x}
+  · simp [toFinite]
 
 /-- Let $\phi : G\to H$ be a homomorphism and $A,B\subseteq G$ be finite subsets.
 If $x,y\in H$ then let $A_x=A\cap \phi^{-1}(x)$ and $B_y=B\cap \phi^{-1}(y)$.
@@ -514,12 +508,8 @@ lemma single_fibres {G H Ω Ω' : Type*}
       rewrite [Finset.mem_product, not_and_or] at h_notin
       suffices A_ x = ∅ ∨ B_ y = ∅ by obtain h | h := this <;> rw [h] <;> simp
       refine h_notin.imp ?_ ?_
-      · rw [← not_nonempty_iff_eq_empty]
-        rintro h ⟨a, ha, rfl⟩
-        exact h (h_AX ⟨a, ha⟩)
-      · rw [← not_nonempty_iff_eq_empty]
-        rintro h ⟨a, ha, rfl⟩
-        exact h (h_BY ⟨a, ha⟩)
+      · grind
+      · grind
     unfold M
     unfold entropy
     rewrite [← Finset.sum_product',
@@ -548,8 +538,7 @@ lemma single_fibres {G H Ω Ω' : Type*}
       rewrite [← left_distrib]
       apply mul_le_mul_of_nonneg_left
       · linarith
-      · unfold M
-        linarith only [entropy_nonneg (φ.toFun ∘ UA) ℙ, entropy_nonneg (φ.toFun ∘ UB) ℙ]
+      grind [entropy_nonneg]
   have : ∃ x : X, ∃ y : Y,
       M * dᵤ[A_ x.val # B_ y.val] + d[φ.toFun ∘ UA # φ.toFun ∘ UB] * -Real.log (p x.val y.val) ≤
       M * d[UA # UB] := by
@@ -576,8 +565,7 @@ lemma single_fibres {G H Ω Ω' : Type*}
   obtain ⟨x, y, hxy⟩ := this
   refine ⟨x, y, A_ x.val, B_ y.val, rfl, rfl, .of_subtype, .of_subtype, ?_⟩
   rewrite [← inv_div, Real.log_inv]
-  change _ * -log (p x.val y.val) ≤ M * _
-  linarith only [hxy]
+  linarith
 
 variable {G : Type*} [AddCommGroup G] [Module.Free ℤ G]
 
@@ -778,7 +766,7 @@ lemma weak_PFR_asymm_prelim (A B : Set G) [A_fin : Finite A] [B_fin : Finite B]
       · apply Nat.card_mono (Set.toFinite B) (hBy ▸ Set.inter_subset_left)
     _ = d[φ'.toFun ∘ UA # φ'.toFun ∘ UB] * (34 * (d[UA # UB] - dᵤ[Ax # By])) := by ring
     _ = d[φ'.toFun ∘ UA # φ'.toFun ∘ UB] * (34 * (dᵤ[A # B] - dᵤ[Ax # By])) := by
-      rw [←  setRuzsaDist_eq_rdist hUA_unif hUB_unif hUA_mes hUB_mes]
+      grind [setRuzsaDist_eq_rdist]
   exact (mul_le_mul_iff_right₀ h).mp this
 
 /-- Separating out the conclusion of `weak_PFR_asymm` for convenience of induction arguments. -/
@@ -829,12 +817,8 @@ lemma conclusion_transfers {A B : Set G} (G' : AddSubgroup G) (A' B' : Set (G' :
     rw [← setRuzsaDist_of_inj _ _ (φ := G'.subtype) Subtype.val_injective,
       ← setRuzsaDist_add_const (G'.subtype '' A') (G'.subtype '' B') x y]
     congr
-    · rw [hA]
-      ext y
-      simp [Set.mem_vadd_set_iff_neg_vadd_mem, add_comm]
-    · rw [hB]
-      ext x
-      simp [Set.mem_vadd_set_iff_neg_vadd_mem, add_comm]
+    · aesop
+    · aesop
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [hA', hf, hA'']
   · simp [hB', hg, hB'']
@@ -886,11 +870,11 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
     have hA'_nonfin : A'.Nonempty ∧ Finite A' := by
       convert Nat.card_pos_iff.mp ?_
       · exact Iff.symm nonempty_coe_sort
-      · simpa [hAA'_card] using Nat.card_pos (α := A)
+      · grind [Nat.card_pos]
     have hB'_nonfin : B'.Nonempty ∧ Finite B' := by
       convert Nat.card_pos_iff.mp ?_
       · exact Iff.symm nonempty_coe_sort
-      · simpa [hBB'_card] using Nat.card_pos (α := B)
+      · grind [Nat.card_pos]
     obtain ⟨hA'_non, hA'_fin⟩ := hA'_nonfin
     obtain ⟨hB'_non, hB'_fin⟩ := hB'_nonfin
     replace this := H G' _ hG'_free hG'_fin (by infer_instance) (by infer_instance)
@@ -923,9 +907,7 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
     have hAxA_le : (Nat.card Ax : ℝ) ≤ Nat.card A := by gcongr; exact Nat.card_mono A.toFinite hAxA
     have hByB_le : (Nat.card By : ℝ) ≤ Nat.card B := by gcongr; exact Nat.card_mono B.toFinite hByB
     refine ⟨hA'.trans hAxA, hB'.trans hByB, hA'_non, hB'_non, ?_, ?_⟩
-    · rw [four_logs hA_pos hB_pos hA'_pos hB'_pos]
-      rw [four_logs hAx_pos hBy_pos hA'_pos hB'_pos] at hcard_ineq
-      linarith only [hcard, hcard_ineq]
+    · grind [four_logs]
     apply hdim_ineq.trans
     gcongr
     linarith only [Real.log_le_log hAx_pos hAxA_le, Real.log_le_log hBy_pos hByB_le, hcard]
@@ -956,15 +938,13 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
   have : Nat.card (G ⧸ N) = 1 := by
     rw [Nat.card_eq_one_iff_unique]
     constructor
-    · rw [hN]
-      exact QuotientAddGroup.subsingleton_quotient_top
+    · simpa
     infer_instance
   simp only [this, Nat.cast_one, log_one, zero_add] at hdim
   rw [← le_div_iff₀' (by positivity)] at hdim
   convert! le_trans ?_ hdim using 1
   · field_simp
-  simp only [Nat.cast_max, max_le_iff, Nat.cast_le]
-  exact ⟨AffineSpace.finrank_le_moduleFinrank, AffineSpace.finrank_le_moduleFinrank⟩
+  simp [Nat.cast_max, max_le_iff, Nat.cast_le, AffineSpace.finrank_le_moduleFinrank]
 
 /-- If $A\subseteq \mathbb{Z}^d$ is a finite non-empty set with $d[U_A;U_A]\leq \log K$ then
 there exists a non-empty $A'\subseteq A$ such that $\lvert A'\rvert\geq K^{-17}\lvert A\rvert$
@@ -998,8 +978,6 @@ lemma weak_PFR {A : Set G} [Finite A] {K : ℝ} (hA : A.Nonempty) (hK : 0 < K)
         convert! (log_pow (Nat.card A / Nat.card B) 2).symm
         field_simp
       _ ≤ log ((Nat.card A * Nat.card A) / (Nat.card A' * Nat.card A'')) := by
-        apply log_le_log
-        · positivity
         gcongr
       _ ≤ 34 * dᵤ[A # A] := hcard
       _ ≤ 34 * log K := mul_le_mul_of_nonneg_left hdist (by linarith)
@@ -1007,9 +985,7 @@ lemma weak_PFR {A : Set G} [Finite A] {K : ℝ} (hA : A.Nonempty) (hK : 0 < K)
       _ = 2 * log (K^17) := by simp
     rw [mul_le_mul_iff_right₀ (by norm_num), log_le_log_iff (by positivity) (by positivity),
       div_le_iff₀ (by positivity), ← mul_inv_le_iff₀' (by positivity), mul_comm] at this
-    convert! this using 2
-    convert! zpow_neg K 17 using 1
-    norm_cast
+    simp_all
   calc (AffineSpace.finrank ℤ B : ℝ)
     _ ≤ (((max (AffineSpace.finrank ℤ A') (AffineSpace.finrank ℤ A'')) : ℕ) : ℝ) := by norm_cast
     _ ≤ (40 / log 2) * dᵤ[A # A] := hdim
@@ -1071,5 +1047,4 @@ theorem weak_PFR_int_sumset
   · grw [hcard]
     rw [← Real.rpow_natCast K 2, ← Real.rpow_mul hK]
     norm_num
-  · grw [hdim, Real.log_pow]
-    push_cast; ring_nf; rfl
+  grind [Real.log_pow]

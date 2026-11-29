@@ -57,7 +57,6 @@ lemma sum_of_z_eq_zero :Z1 + Z2 + Z3 = 0 := by
   apply Finset.sum_eq_zero
   intro j _
   rw [← add_zsmul, ← add_zsmul]
-  convert zero_zsmul ?_
   simp
 
 variable [hΩ' : MeasureSpace Ω'] [hΩ'_prob : IsProbabilityMeasure hΩ'.volume]
@@ -68,17 +67,16 @@ include h_mes h_indep in
 omit hΩ'_prob in
 lemma indep_yj (j : Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := by
   let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-  let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by simp [S]⟩
+  let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
   convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
-  rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-  simp [S] at hij; omega
+  grind [Finset.pairwiseDisjoint_iff]
 
 include h_mes h_indep hident h_min in
 /-- We have `I[Z_1 : Z_2 | W], I[Z_2 : Z_3 | W], I[Z_1 : Z_3 | W] ≤ 4m^2 η k`.
 -/
 lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := indep_yj h_mes h_indep j
   have := mutual_information_le (by fun_prop) (hindep_j zero) ?_ h_mes h_indep ?_
   · have k_eq : k = D[fun i ω ↦ Y (i, zero) ω ; fun x ↦ hΩ'] := by
@@ -93,7 +91,7 @@ lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k
       · ext ω
         simp only [natCast_zsmul, Finset.sum_apply, Pi.smul_apply, Function.comp_apply,
           Finset.smul_sum]
-        rw [Finset.sum_comm]
+        simpa using Finset.sum_comm
       simp
     all_goals fun_prop
   · apply multiTauMinimizes_of_ident p _ _ _ h_min
@@ -112,11 +110,11 @@ include h_mes h_indep hident h_min in
 lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
   have : NeZero p.m := by rw [neZero_iff]; linarith
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
   let X' : Fin p.m × Fin p.m → Ω' → G := fun (i, j) ω ↦ Y (i-j, j) ω
   have hX'_indep : iIndepFun X' := by
     let S : Fin p.m × Fin p.m → Finset (Fin p.m × Fin p.m) := fun (i,j) ↦ {(i-j,j)}
-    let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1-q.2,q.2), by simp [S]⟩
+    let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1-q.2,q.2), by tauto⟩
     convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro ⟨i,j⟩ _ ⟨i',j'⟩ _ ⟨⟨i₀, j₀⟩, hij⟩
     simp only [Finset.mem_inter, Finset.mem_singleton, Prod.mk.injEq, S] at hij
@@ -124,7 +122,7 @@ lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     simpa using h1
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ X' (i, j)) := by
     let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by simp [S]⟩
+    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
     convert iIndepFun.finsets_comp S _ hX'_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
     simp [S] at hij; omega
@@ -176,11 +174,11 @@ include h_mes h_indep hident h_min in
 lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
   have : NeZero p.m := by rw [neZero_iff]; linarith
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
   let X' : Fin p.m × Fin p.m → Ω' → G := fun (i, j) ω ↦ Y (i, j-i) ω
   have hX'_indep : iIndepFun X' := by
     let S : Fin p.m × Fin p.m → Finset (Fin p.m × Fin p.m) := fun (i,j) ↦ {(i,j-i)}
-    let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1,q.2-q.1), by simp [S]⟩
+    let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1,q.2-q.1), by tauto⟩
     convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro ⟨i,j⟩ _ ⟨i',j'⟩ _ ⟨⟨i₀, j₀⟩, hij⟩
     simp only [Finset.mem_inter, Finset.mem_singleton, Prod.mk.injEq, S] at hij
@@ -188,7 +186,7 @@ lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     simpa using h2
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ X' (i, j)) := by
     let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by simp [S]⟩
+    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
     convert iIndepFun.finsets_comp S _ hX'_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
     simp [S] at hij; omega
@@ -235,8 +233,8 @@ include h_mes h_indep hident in
 lemma Q_ident (j j' : Fin p.m) : IdentDistrib (Q j) (Q j') ℙ ℙ := by
   let f : (Fin p.m → G) → G := fun x ↦ ∑ i, x i
   convert_to IdentDistrib (f ∘ (fun ω i ↦ Y (i,j) ω)) (f ∘ (fun ω i ↦ Y (i,j') ω)) ℙ ℙ
-  · ext ω; simp [f]
-  · ext ω; simp [f]
+  · aesop
+  · aesop
   apply IdentDistrib.comp _ (by fun_prop)
   exact {
     aemeasurable_fst := by fun_prop
@@ -253,7 +251,7 @@ lemma Q_ident (j j' : Fin p.m) : IdentDistrib (Q j) (Q j') ℙ ℙ := by
 include h_mes in
 omit hΩ'_prob in
 lemma Q_mes (j : Fin p.m) : Measurable (-(Q j)) := by
-  apply Measurable.neg; fun_prop
+  fun_prop
 
 set_option linter.flexible false in
 include h_mes h_indep hident in
@@ -265,7 +263,7 @@ lemma Q_dist (j j' : Fin p.m) : d[Q j # -(Q j')] ≤ 2 * k := by
     _ ≤ _ := by
       convert multidist_ruzsa_IV p.hm (fun i ω ↦ Y (i, j') ω) _ (by fun_prop) (inferInstance)
         using 2
-      · apply multiDist_copy; intro i; convert (hident i j').symm
+      · grind [multiDist_copy]
       exact indep_yj h_mes h_indep j'
 
 include h_mes h_indep hident in
@@ -276,8 +274,7 @@ lemma Q_ent (j : Fin p.m) : H[Q j] = k + (↑p.m)⁻¹ * ∑ i, H[X i] := by
       apply multiDist_copy; intros; solve_by_elim
     have h3 (i:Fin p.m) : H[Y (i, j)] = H[X i] := by
       apply IdentDistrib.entropy_congr; solve_by_elim
-    simp [h2, h3] at h1
-    linarith
+    simp_all
   exact indep_yj h_mes h_indep j
 
 include h_mes h_indep in
@@ -285,10 +282,10 @@ omit hΩ'_prob in
 lemma Q_indep {j j' : Fin p.m} (h : j ≠ j') : IndepFun (Q j) (-Q j') ℙ := by
   let T : Finset (Fin p.m × Fin p.m) := {q|q.2=j}
   let T' : Finset (Fin p.m × Fin p.m) := {q|q.2=j'}
-  let φ : (T → G) → G := fun f ↦ ∑ i, f ⟨(i,j), by simp [T]⟩
-  let φ' : (T' → G) → G := fun f ↦ -∑ i, f ⟨(i,j'), by simp [T']⟩
+  let φ : (T → G) → G := fun f ↦ ∑ i, f ⟨(i,j), by grind⟩
+  let φ' : (T' → G) → G := fun f ↦ -∑ i, f ⟨(i,j'), by grind⟩
   convert iIndepFun.finsets_comp' _ h_indep (by fun_prop) (show Measurable φ by fun_prop)
-    (show Measurable φ' by fun_prop) with ω ω <;> try simp [φ,φ']
+    (show Measurable φ' by fun_prop) with ω ω <;> try aesop
   rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'
   simp [T,T'] at h h'; order
 
@@ -305,11 +302,10 @@ lemma entropy_of_W_le : H[W] ≤ (2*p.m - 1) * k + (p.m:ℝ)⁻¹ * ∑ i, H[X i
       · simp
       · fun_prop
       let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun j ↦ {p|p.2=j}
-      let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ ∑ i, x ⟨(i,j), by simp [S]⟩
+      let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ ∑ i, x ⟨(i,j), by grind⟩
       convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
-      · simp [φ]
-      rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-      simp [S] at hij; omega
+      · aesop
+      grind [Finset.pairwiseDisjoint_iff]
     _ ≤ k + (p.m:ℝ)⁻¹ * ∑ i, H[X i] + ∑ i ∈ .Ioi (0 : Fin p.m), 2 * k := by
       gcongr with j hj
       · exact le_of_eq (Q_ent _ h_mes h_indep hident _)
@@ -332,14 +328,14 @@ lemma Z2_eq : Z2 = ∑ j ∈ Finset.univ.erase ⟨0, by linarith [p.hm]⟩, j.va
   _ = ∑ j, j.val • Q j := by
     rw [Finset.sum_comm]; apply Finset.sum_congr rfl; intro i _; simp [← Finset.smul_sum]
   _ = ∑ j ∈ Finset.univ.erase ⟨0, by linarith [p.hm]⟩, j.val • Q j := by
-    symm; apply Finset.sum_erase; simp
+    simp
 
 include h_mes h_indep hident in
 /-- We have $\bbH[Z_2] \leq (8m^2-16m+1) k + \frac{1}{m} \sum_{i=1}^m \bbH[X_i]$. -/
 lemma entropy_of_Z_two_le : H[Z2] ≤ (8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)⁻¹ * ∑ i, H[X i] := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
-  let one : Fin p.m := ⟨1, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
+  let one : Fin p.m := ⟨1, by omega⟩
   let Y' : Fin p.m → Ω' → G := fun i ω ↦ i.val • Q i ω
   have : Y' one = Q one := by ext; simp [one, Y']
   calc
@@ -350,8 +346,8 @@ lemma entropy_of_Z_two_le : H[Z2] ≤ (8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)
         _ = _ := by
           symm; rw [add_comm, ←this]
           convert! Finset.sum_erase_add _ _ _ using 3 <;> try infer_instance
-          · ext ⟨_, _⟩; simp [zero, one]; omega
-          simp [one, zero]
+          · grind
+          grind
     _ ≤ H[Q one] + ∑ i ∈ .Ioi one, (H[Q one + i.val • (Q i)] - H[Q one]) := by
       rw [←sub_le_iff_le_add']
       simp_rw [←this]
@@ -359,11 +355,10 @@ lemma entropy_of_Z_two_le : H[Z2] ≤ (8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)
       · simp
       · fun_prop
       let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun j ↦ {p|p.2=j}
-      let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ j.val • ∑ i, x ⟨(i,j), by simp [S]⟩
+      let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ j.val • ∑ i, x ⟨(i,j), by grind⟩
       convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
-      · simp [φ, Y']
-      rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-      simp [S] at hij; omega
+      · aesop
+      grind [Finset.pairwiseDisjoint_iff]
     _ ≤ H[Q one] + ∑ i ∈ .Ioi one, 4 * p.m * (2 * k) := by
       gcongr with i hi
       have hQi_mes : Measurable (-(Q i)) := Q_mes h_mes _
@@ -390,7 +385,7 @@ include h_mes h_indep hident in
 lemma mutual_of_W_Z_two_le : I[W : Z2] ≤ 2 * (p.m-1) * k := by
   rw [mutualInfo_eq_entropy_sub_condEntropy (by fun_prop) (by fun_prop)]
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
   have h1 := entropy_of_W_le _ h_mes h_indep hident
   have h2 : H[W | Z2] ≥ H[Q zero] := calc
     _ ≥ H[W | fun ω (i : Finset.univ.erase zero) ↦ Q (i.val) ω] := by
@@ -398,8 +393,7 @@ lemma mutual_of_W_Z_two_le : I[W : Z2] ≤ 2 * (p.m-1) * k := by
       convert condEntropy_comp_ge _ _ _ f <;> try infer_instance
       · ext ω; simp only [Z2_eq, f]
         simp only [Finset.sum_apply, Pi.smul_apply, Function.comp_apply]
-        convert Finset.sum_subtype _ _ _
-        simp [zero]
+        grind [Finset.sum_subtype]
       all_goals fun_prop
     _ = H[Q zero | fun ω (i : Finset.univ.erase zero) ↦ Q (i.val) ω] := by
       let f : (Finset.univ.erase zero → G) → G → G := fun x y ↦ y + ∑ j, x j
@@ -410,16 +404,16 @@ lemma mutual_of_W_Z_two_le : I[W : Z2] ≤ 2 * (p.m-1) * k := by
         symm
         convert Finset.add_sum_erase (a := zero) _ _ _
         · rfl
-        · convert Finset.sum_attach _ _; rfl
+        · grind [Finset.sum_attach]
         simp
-      intro _ _ _ h; simpa [f] using h
+      intro _ _ _ h; grind
     _ = _ := by
       apply IndepFun.condEntropy_eq_entropy _ (by fun_prop) (by fun_prop)
       let T : Finset (Fin p.m × Fin p.m) := {q|q.2=zero}
       let T' : Finset (Fin p.m × Fin p.m) := Tᶜ
-      let φ : (T → G) → G := fun f ↦ ∑ i, f ⟨(i,zero), by simp [T]⟩
+      let φ : (T → G) → G := fun f ↦ ∑ i, f ⟨(i,zero), by grind⟩
       let φ' (f : T' → G) (j : Finset.univ.erase zero) : G :=
-        ∑ i, f ⟨(i, j), by obtain ⟨j, hj⟩ := j;  simpa [T, T'] using hj⟩
+        ∑ i, f ⟨(i, j), by aesop⟩
       convert iIndepFun.finsets_comp' _ h_indep (by fun_prop) (show Measurable φ by fun_prop)
         (show Measurable φ' by fun_prop) with ω ω <;> try simp [φ,φ']
       simp [T', disjoint_compl_right]
@@ -431,8 +425,8 @@ include h_mes h_indep hident hΩ_prob hX_mes in
 /-- We have $\sum_{i=1}^m d[X_i;Z_2|W] \leq 4(m^3-m^2) k$. -/
 lemma sum_of_conditional_distance_le : ∑ i, d[ X i # Z2 | W] ≤ 4 * (p.m^3 - p.m^2)*k := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by linarith [hm]⟩
-  let one : Fin p.m := ⟨1, by linarith [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
+  let one : Fin p.m := ⟨1, by omega⟩
   have hm_2 : (p.m:ℝ) ≥ 2 := by norm_cast
   have hm_pos' : 2*(p.m:ℝ)-1 > 0 := by linarith
   have hk : k ≥ 0 := multiDist_nonneg _ hΩ_prob _ hX_mes
@@ -459,14 +453,13 @@ lemma sum_of_conditional_distance_le : ∑ i, d[ X i # Z2 | W] ≤ 4 * (p.m^3 - 
               simp_rw [Z2_eq, Finset.smul_sum]; rw [Finset.sum_comm]
               calc
                 _ = ∑ q ∈ Finset.univ ×ˢ (Finset.univ.erase zero), q.2.val • Y q := by
-                  symm; convert Finset.sum_product _ _ _
+                  grind [Finset.sum_product]
                 _ = ∑ q ∈ Finset.univ ×ˢ (Finset.univ.erase zero), Y' q := by
-                  apply Finset.sum_congr rfl; intro ⟨i, j⟩ hq
-                  simp [Y',i₀] at hq ⊢; tauto
+                  grind [Finset.sum_congr]
                 _ = _ := by
                   symm; convert Finset.add_sum_erase _ _ _
-                  · ext ⟨i,j⟩; simp
-                  simp [i₁, zero, one]
+                  · grind
+                  grind
             rw [this]
             have hident₀ : IdentDistrib (Y' i₀) (X i) ℙ ℙ := by
               convert hident i zero using 1
@@ -479,20 +472,19 @@ lemma sum_of_conditional_distance_le : ∑ i, d[ X i # Z2 | W] ≤ 4 * (p.m^3 - 
             convert kvm_ineq_III hs₀ hs₁ h01 Y' h_mes_Y' _
             let S : Fin p.m × Fin p.m → Finset (Fin p.m × Fin p.m) := fun q ↦ {q}
             let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G :=
-              fun q x ↦ if q = i₀ then x ⟨q, by simp [S]⟩ else q.2.val • x ⟨q, by simp [S]⟩
+              fun q x ↦ if q = i₀ then x ⟨q, by tauto⟩ else q.2.val • x ⟨q, by tauto⟩
             convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with q ω
-            · by_cases h : q = i₀ <;> simp [φ,Y',h]
-            rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
-            simp [S] at hij; grind
-          exact mutual_of_W_Z_two_le _ h_mes h_indep hident
+            · aesop
+            grind [Finset.pairwiseDisjoint_iff]
+          grind [mutual_of_W_Z_two_le]
         _ = _ := by ring
     _ = ∑ i, d[ X i # X i] + p.m * H[Z2] / 2 - (∑ i, H[X i]) / 2 + p.m * (p.m -1) * k := by
       simp [Finset.sum_add_distrib, ←Finset.sum_div, Finset.sum_sub_distrib, sub_div]; ring
     _ ≤ ∑ i, d[ X i # X i] + p.m * ((8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)⁻¹ * ∑ i, H[X i])/2
           - (∑ i, H[X i]) / 2  + p.m * (p.m -1) * k := by
-      gcongr; exact entropy_of_Z_two_le _ h_mes h_indep hident
+      gcongr; grind [entropy_of_Z_two_le]
     _ = ∑ i, d[ X i # X i] + p.m * (8 * p.m^2 - 16 * p.m + 1) * k / 2 + p.m * (p.m -1) * k:= by
-      field_simp; ring
+      grind
     _ ≤ 2*p.m*k + p.m * (8 * p.m^2 - 16 * p.m + 1) * k / 2 + p.m * (p.m -1) * k := by
       gcongr
       exact multidist_ruzsa_II p.hm _ hΩ_prob _ hX_mes (inferInstance)
@@ -512,7 +504,7 @@ lemma pigeonhole {G : Type*} [MeasureSpace G] [IsProbabilityMeasure (ℙ : Measu
       · gcongr
       specialize this i (by order)
       rw [←measureReal_eq_zero_iff] at this
-      simp [this]
+      simp_all
     have : ∑ x, (ℙ:Measure G).real {x} = 1 := by simp
     replace : ∃ x, (ℙ:Measure G).real {x} ≠ 0 := by contrapose! this; simp [this]
     obtain ⟨x, hx⟩ := this
@@ -564,7 +556,7 @@ lemma dist_of_U_add_le {G : Type*} [MeasurableFinGroup G] {Ω : Type u} [hΩ : M
     rw [integral_const_mul_of_integrable .of_finite]; linarith
   replace h1 : ∫ (z : G), d[T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}] # T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}]] ≤ 2 * δ := by
     apply LE.le.trans _ h1
-    apply integral_mono <;> try apply MeasureTheory.Integrable.of_finite
+    apply integral_mono <;> try simp
     intro z
     by_cases h : ℙ ( (T₁+T₂) ⁻¹' {z} ) = 0
     · simp [cond_eq_zero_of_meas_eq_zero h, rdist_def]
@@ -593,24 +585,20 @@ lemma dist_of_U_add_le {G : Type*} [MeasurableFinGroup G] {Ω : Type u} [hΩ : M
       · fun_prop
       measurability
     _ ≤ d[Y i # T₂] + I[T₂ : T₃]/2 := by
-      convert condRuzsaDist_le' _ _ _ _ _ <;> try infer_instance
-      all_goals fun_prop
+      grind [condRuzsaDist_le']
     _ ≤ d[Y i # T₂] + δ / 2 := by
-      gcongr
-      have : I[T₁ : T₂] ≥ 0 := by apply mutualInfo_nonneg <;> fun_prop
-      have : I[T₁ : T₃] ≥ 0 := by apply mutualInfo_nonneg <;> fun_prop
-      linarith
+      grind [mutualInfo_nonneg]
   set F : G → ℝ := fun z ↦ d[T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}] # T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}]] +
       α * ∑ i, d[Y i ; ℙ # T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}]]
   have h3 : ∫ (z : G), F z ≤ 2 * δ + α * ∑ i, d[Y i # T₂] + α * n * δ / 2:= calc
     _ = ∫ (z : G), d[T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}] # T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}]] ∂ℙ +
         α * ∑ i, ∫ (z : G), d[Y i ; ℙ # T₂ ; ℙ[|(T₁ + T₂) ⁻¹' {z}]] := by
       rw [integral_add, integral_const_mul,integral_finsetSum] <;> try intros
-      all_goals apply MeasureTheory.Integrable.of_finite
+      all_goals simp
     _ ≤ _ := by
       rw [add_assoc]; gcongr; calc
         _ ≤ α * ∑ i, (d[Y i # T₂] + δ/2) := by
-          gcongr with i; exact h2 i
+          bound
         _ = _ := by
           simp [Finset.sum_add_distrib]; ring
   obtain ⟨z, hz, hpos⟩ := pigeonhole F
@@ -623,15 +611,14 @@ lemma dist_of_U_add_le {G : Type*} [MeasurableFinGroup G] {Ω : Type u} [hΩ : M
     dsimp
     rw [Measure.map_apply (by fun_prop) (by measurability)]
   · fun_prop
-  convert! h3 using 1
-  ring
+  grind
 
 include h_mes h_indep hident h_min hΩ hΩ_prob hX_mes in
 /-- We have $k = 0$. -/
 lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
   let hm := p.hm
   let hη := p.hη
-  let zero : Fin p.m := ⟨0, by linarith only [hm]⟩
+  let zero : Fin p.m := ⟨0, by omega⟩
   let δ (w : G) : ℝ :=
     I[Z1 : Z2 ; ℙ[|W ⁻¹' {w}]] + I[Z1 : Z3 ; ℙ[|W ⁻¹' {w}]] + I[Z2 : Z3 ; ℙ[|W ⁻¹' {w}]]
   have hδ_int : ∫ w, δ w ∂(Measure.map W ℙ) ≤ 3*p.m*(4*p.m+1)*p.η*k := by
@@ -641,9 +628,9 @@ lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
     calc
       _ ≤ p.m * (4*p.m+1) * p.η * k + p.m * (4*p.m+1) * p.η * k + p.m * (4*p.m+1) * p.η * k := by
         gcongr
-        · exact mutual_information_le_t_12 hΩ h_min h_mes h_indep hident
-        · exact mutual_information_le_t_13 hΩ h_min h_mes h_indep hident
-        exact mutual_information_le_t_23 hΩ h_min h_mes h_indep hident
+        · grind [mutual_information_le_t_12]
+        · grind [mutual_information_le_t_13]
+        grind [mutual_information_le_t_23]
       _ = _ := by ring
   let : MeasureSpace G := ⟨Measure.map W ℙ⟩
   have : IsProbabilityMeasure (ℙ: Measure G) :=
@@ -668,7 +655,7 @@ lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
       p.m * (2 + p.η / 2) * (δ w) + p.η * ∑ i, d[X i ; ℙ # Z2 ; ℙ[|W ⁻¹' {w}]] := calc
         _ = p.m * (d[U # U] + p.η / p.m * ∑ i, d[X i # U]) := by field_simp
         _ ≤ p.m * ((2 + p.η / ↑p.m * ↑p.m / 2) * (I[Z1 : Z2; μ] + I[Z1 : Z3; μ] + I[Z2 : Z3; μ]) +
-              p.η / ↑p.m * ∑ i, d[X i; ℙ # Z2; μ]) := by gcongr _ * ?_; exact h_ineq
+              p.η / ↑p.m * ∑ i, d[X i; ℙ # Z2; μ]) := by bound
         _ = p.m * ((2 + p.η / p.m * p.m / 2) *
               δ w + p.η / p.m * ∑ i, d[X i ; ℙ # Z2 ; ℙ[|W ⁻¹' {w}]]) := rfl
         _ = _ := by field_simp
@@ -684,7 +671,7 @@ lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
     rw [integral_add, integral_const_mul, integral_const_mul, MeasureTheory.integral_finsetSum] <;>
       try intros; apply Integrable.of_finite
     gcongr
-    · exact hδ_int
+    · omega
     convert! sum_of_conditional_distance_le hΩ hΩ_prob hX_mes h_mes h_indep hident with i _
     symm
     exact condRuzsaDist'_eq_integral _ (by fun_prop) (by fun_prop) _ _
@@ -695,21 +682,18 @@ lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
     rw [← mul_le_mul_iff_of_pos_right  this]
     calc
       _ ≤ p.m * (2 + p.η / 2) * (3 * p.m * (4 * p.m + 1) * p.η * k)
-          + p.η * (4 * (p.m^3 - p.m^2)*k) := by linarith only [main_est, integ_eq]
+          + p.η * (4 * (p.m^3 - p.m^2)*k) := by linarith
       _ = _ := by ring
   have h5 :
       p.m * (2 + p.η / 2) * (3 * p.m * (4 * p.m + 1) * p.η) + p.η * (4 * (p.m^3 - p.m^2)) < 1 := by
     calc
       _ ≤ p.m * (2 + (1/32) / 2) * (3 * p.m * (4 * p.m + p.m/2) * p.η) + p.η * (4 * p.m^3) := by
         rw [hη_eq]; gcongr
-        · norm_cast; simp; linarith only [Nat.pow_le_pow_left hm 3]
+        · bound
         · norm_cast; linarith only [show p.m ≥ (2:ℝ) by simpa]
         simp
       _ < _ := by
-        rw [hη_eq]
-        field_simp
-        ring_nf
-        norm_num
+        grind
   order
 
 end AnalyzeMinimizer
@@ -736,7 +720,7 @@ lemma dist_of_X_U_H_le {G : Type u} [AddCommGroup G] [Finite G] [MeasurableSpace
     η := 1 / (32 * m^3)
     hη := by positivity
     hη' := by
-      rw [one_div, inv_le_one₀ (by positivity)]; norm_cast; linarith [Nat.pow_le_pow_left hm 3]
+      bound
   }
   obtain ⟨Ω', mΩ', X', hX'_mes, hΩ'_prob, htau_min⟩ := multiTau_min_exists p
   have hdist : D[X'; mΩ'] = 0 := by
@@ -764,11 +748,10 @@ lemma dist_of_X_U_H_le {G : Type u} [AddCommGroup G] [Finite G] [MeasurableSpace
     multidist_eq_zero hm mΩ' hΩ'_prob _ hdist hX'_mes (inferInstance) i
   replace hclose : d[p.X₀ # U] ≤ (2/p.η) * d[p.X₀ # p.X₀] := calc
     _ ≤ d[p.X₀ # X' i] + d[X' i # U] := rdist_triangle hX (by fun_prop) (by fun_prop)
-    _ = d[X' i # p.X₀] := by simpa [hdist] using rdist_symm
+    _ = d[X' i # p.X₀] := by grind [rdist_symm]
     _ ≤ _ := hclose
   refine ⟨H, Ω' i, mΩ' i, hΩ'_prob i, U, hU_unif, hU_mes, ?_⟩
-  convert hclose using 2
-  simp [p]; field_simp; ring
+  grind
 
 open Real
 
@@ -807,7 +790,7 @@ theorem rdist_le_of_isUniform_of_card_add_le' {G : Type*} [AddCommGroup G] {A : 
     have : log (-A).ncard = log A.ncard := by congr 2; simp
     linarith
   replace idU' : IdentDistrib (-U') (-U₀) ℙ ℙ := idU'.comp (u := fun x ↦ -x) (by fun_prop)
-  rwa [idU.rdist_congr idU'] at IU
+  grind [idU.rdist_congr]
 
 /-- Suppose that $G$ is a finite abelian group of torsion $m$. If $A \subset G$ is non-empty and
 $|A+A| \leq K|A|$, then $A$ can be covered by at most $K^{128 m^3+1}
@@ -833,7 +816,7 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
   have : d[UA # -UA] ≤ log K := rdist_le_of_isUniform_of_card_add_le' h₀A hA UAunif UAmeas
   replace : d[UA # UA] ≤ 2 * log K := calc
     _ ≤ d[UA # -UA] + d[-UA # UA] := rdist_triangle UAmeas UAmeas.neg UAmeas
-    _ ≤ log K + log K := by gcongr; rwa [rdist_symm]
+    _ ≤ log K + log K := by grind [rdist_symm]
     _ = _ := by ring
   obtain ⟨H, Ω₁, mΩ₁, _, UH, UHunif, UHmeas, huH⟩ := dist_of_X_U_H_le hm htorsion UAmeas
   have H_fin : (H : Set G).Finite := (H : Set G).toFinite
@@ -861,14 +844,14 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
     have : log (A.ncard) ≤ log K * (256 * m^3) + log ((H : Set G).ncard) := by
       linarith [(le_abs_self _).trans Icard]
     convert! exp_monotone this using 1
-    · exact (exp_log A_pos).symm
+    · grind [exp_log]
     · rw [exp_add, exp_log H_pos, ← rpow_def_of_pos K_pos, ←Real.rpow_natCast]
       norm_cast
   have IHA : (H : Set G).ncard ≤ K ^ (256 * m^3) * A.ncard := by
     have : log ((H : Set G).ncard) ≤ log K * (256 * m^3) + log (A.ncard) := by
       linarith [(neg_le_abs _).trans Icard]
     convert! exp_monotone this using 1
-    · exact (exp_log H_pos).symm
+    · grind [exp_log]
     · rw [exp_add, exp_log A_pos, ← rpow_def_of_pos K_pos, ←Real.rpow_natCast]
       norm_cast
   -- entropic PFR shows that the entropy of `VA - VH` is small
@@ -917,13 +900,13 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
       _ ≤ (K ^ (128*m^3+1 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         (A ∩ (H + {x₀})).ncard := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
-    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by convert Z3)
+    Set.ruzsa_covering_add (toFinite A) (toFinite (A ∩ ((H + {x₀} : Set G)))) Hne (by omega)
   have A_subset_uH : A ⊆ u + H := by
     grw [hAu, inter_subset_right, add_sub_add_comm, singleton_sub_singleton, sub_self]
     simp
   refine ⟨H, u, ?_, IHA, IAH, A_subset_uH⟩
   rw [←Real.rpow_natCast]
-  exact mod_cast hucard
+  simp_all
 
 /-- Every subgroup `H` of a finite `m`-torsion abelian group `G` contains a subgroup `H'` of order
 between `k` and `mk`, if `0 < k < |H|`. -/
@@ -960,11 +943,9 @@ lemma torsion_exists_subgroup_subset_card_le {G : Type*} {m : ℕ} (hm : m ≥ 2
       have hcard' : (K : Set G).ncard ≤ (H' : Set G).ncard := by gcongr; exact Set.toFinite _
       have : (K:Set G) = (H':Set G) := by
           apply (Set.subset_iff_eq_of_ncard_le ?_ ?_).mp hsub
-          · rw [← Nat.card_coe_set_eq (H':Set G), ← Nat.card_coe_set_eq (K:Set G)]
-            exact hK' ⟨hH', hcard⟩ hcard'
+          · tauto
           exact Set.toFinite (H':Set G)
-      rw [this]
-      exact (le_sup_right : AddSubgroup.zmultiples a ≤ H') (AddSubgroup.mem_zmultiples a)
+      aesop
     rw [heq]
     exact lt_of_le_of_lt hk ((Nat.lt_mul_iff_one_lt_left Nat.card_pos).mpr hm)
 
@@ -992,20 +973,17 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
       rwa [cardA', ← preimage_add _ ι_inj A_rg A_rg,
         Nat.card_preimage_of_injective ι_inj (add_subset_range _ A_rg A_rg)]
     have htorsion' : ∀ x : G', m • x = 0 := fun x ↦ by
-      ext
-      push_cast
-      exact htorsion x.val
+      tauto
     obtain ⟨H', c', hc', hH'fin, hcard, hH'A, hsub⟩ :=
       H htorsion' (Set.toFinite A') (h₀A.preimage' A_rg) hA' inferInstance
     have hHmap : ((H'.map f : AddSubgroup G) : Set G) = ι '' (H' : Set G') := by
       rw [AddSubgroup.coe_map]; rfl
     refine ⟨H'.map f, ι '' c', toFinite _, ?_, ?_, ?_, fun x hx ↦ ?_⟩
-    · rw [hHmap]; exact (toFinite _).image _
+    · simp [toFinite]
     · rwa [Nat.card_image_of_injective ι_inj]
-    · rw [hHmap, Set.ncard_image_of_injective _ ι_inj]
-      simpa [← cardA', ← Nat.card_coe_set_eq] using hH'A
+    · simp_all [hHmap, Set.ncard_image_of_injective, ι_inj, cardA', Nat.card_coe_set_eq, hH'A]
     · rw [hHmap, ← image_add]
-      exact ⟨⟨x, Submodule.subset_span hx⟩, hsub hx, rfl⟩
+      grind
   have : Finite A := Afin.to_subtype
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
     PFR_conjecture_pos_aux' Afin h₀A hA
@@ -1027,11 +1005,9 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
         rpow_ring; norm_num
         simp_rw [← Real.rpow_natCast]
         rw [← Real.rpow_mul (by positivity), ← Real.rpow_add (by positivity)]
-        congr; push_cast; ring
+        grind
       _ < m * K ^ (256 * m ^ 3 + 1) := by
-        apply (lt_mul_iff_one_lt_left _).mpr
-        · norm_num; linarith [hm]
-        positivity
+        aesop
   · obtain ⟨H', IH'A, IAH', H'H⟩ : ∃ H' : AddSubgroup G, (H' : Set G).ncard ≤ A.ncard
         ∧ A.ncard < m * (H' : Set G).ncard ∧ H' ≤ H := by
       have A_pos' : 0 < A.ncard := mod_cast A_pos
@@ -1043,7 +1019,7 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
     have H'_pos : (0 : ℝ) < (H' : Set G).ncard := by
       have : 0 < (H' : Set G).ncard := Nat.card_pos; positivity
     obtain ⟨u, HH'u, hu⟩ := AddSubgroup.exists_left_transversal_of_le H'H
-    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by rwa [add_assoc, HH'u]⟩
+    refine ⟨H', c + u, toFinite _, toFinite _, ?_, IH'A, by grind⟩
     calc
       (Nat.card (c + u) : ℝ)
         ≤ Nat.card c * Nat.card u := mod_cast Set.natCard_add_le
@@ -1063,8 +1039,7 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
       _ = m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (H : Set G).ncard ^ (1 / 2 : ℝ) := by
             rpow_ring
-            field_simp
-            norm_num
+            linarith
       _ ≤ m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (K ^ (256 * m ^ 3) * A.ncard) ^ (1 / 2 : ℝ) := by gcongr
       _ = m * K ^ (256 * m ^ 3 + 1) := by
@@ -1073,4 +1048,4 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
         left
         simp_rw [← Real.rpow_natCast]
         rw [← Real.rpow_mul (by positivity), ← Real.rpow_add (by positivity)]
-        congr; push_cast; ring
+        grind

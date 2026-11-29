@@ -138,8 +138,7 @@ variable [FiniteRange X] [FiniteRange Y]
 lemma mutualInfo_mul_right (hX : Measurable X) (hY : Measurable Y) {μ : Measure Ω}
     [IsProbabilityMeasure μ] (h : IndepFun X Y μ) :
     I[X : X * Y ; μ] = H[X * Y ; μ] - H[Y ; μ] := by
-  rw [mutualInfo_def, entropy_mul_right hX hY, h.entropy_pair_eq_add hX hY]
-  abel
+  simp [mutualInfo_def, entropy_mul_right, hX, hY, h.entropy_pair_eq_add]
 
 end mutualInfo
 

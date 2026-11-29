@@ -120,7 +120,7 @@ lemma continuous_rdist_restrict_probabilityMeasure₁ [Finite G]
 
 /-- Ruzsa distance between random variables equals Ruzsa distance between their distributions. -/
 lemma rdist_eq_rdist_id_map : d[X ; μ # Y ; μ'] = d[id ; μ.map X # id ; μ'.map Y] := by
-  simp only [rdist_def, entropy_def, Measure.map_id]
+  simp [rdist_def, entropy_def, Measure.map_id]
 
 /-- Ruzsa distance depends continuously on the second measure. -/
 lemma continuous_rdist_restrict_probabilityMeasure₁' [Finite G]
@@ -129,7 +129,7 @@ lemma continuous_rdist_restrict_probabilityMeasure₁' [Finite G]
     Continuous
       (fun (μ : ProbabilityMeasure G) ↦ d[X ; P # id ; μ.toMeasure]) := by
   simp only [@rdist_eq_rdist_id_map Ω G G mΩ P hG, Measure.map_id]
-  exact continuous_rdist_restrict_probabilityMeasure₁ _ _ X_mble
+  grind [continuous_rdist_restrict_probabilityMeasure₁]
 
 /-- If `X', Y'` are copies of `X, Y` respectively then `d[X' ; Y'] = d[X ; Y]`. -/
 lemma ProbabilityTheory.IdentDistrib.rdist_congr {X' : Ω'' → G} {Y' : Ω''' → G}
@@ -218,9 +218,8 @@ lemma rdist_of_inj {H : Type*} [hH : MeasurableSpace H] [MeasurableSingletonClas
         ← Measure.map_map .of_discrete hY]
       congr
       exact Measure.map_prod_map _ _ .of_discrete .of_discrete
-    · congr 1
-      exact entropy_comp_of_injective _ hX _ hφ
-    exact entropy_comp_of_injective _ hY _ hφ
+    · grind [entropy_comp_of_injective]
+    grind [entropy_comp_of_injective]
 
 /-- `d[X ; 0] = H[X] / 2`. -/
 lemma rdist_zero_eq_half_ent [IsFiniteMeasure μ] [IsProbabilityMeasure μ'] :
@@ -323,8 +322,7 @@ lemma ent_of_proj_le {UH : Ω' → G} [FiniteRange UH]
         _ = 0 := by
           have : restrict ν (π ∘ X' ⁻¹' {x}) T = 0 := by
             simp [restrict_apply .of_discrete, T, π', π]
-          simp only [ν', ProbabilityTheory.cond, smul_apply, smul_eq_mul]
-          simp_all
+          simp_all [ν', ProbabilityTheory.cond, smul_apply, smul_eq_mul]
     have h_one : ∑ x ∈ FiniteRange.toFinset (π ∘ X'), νq.real {x} = 1 := by
       rewrite [sum_measureReal_singleton]
       apply (ENNReal.toReal_eq_one_iff _).mpr
@@ -420,10 +418,7 @@ lemma ent_of_diff_le (X : Ω → G) (Y : Ω → G) (Z : Ω → G)
     rw [entropy_assoc hX hY hZ, entropy_pair_eq_add (hX.prodMk hY) hZ]
     exact h
   rw [h4, h5] at h1
-  calc H[X - Y; μ] ≤ H[X - Z; μ] + H[Y - Z; μ] - H[Z; μ] := by linarith
-  _ = H[X - Z; μ] + H[Z - Y; μ] - H[Z; μ] := by
-    congr 2
-    rw [entropy_sub_comm hY hZ]
+  grind [entropy_sub_comm]
 
 /-- The **entropic Ruzsa triangle inequality** -/
 lemma rdist_triangle {X : Ω → G} {Y : Ω' → G} {Z : Ω'' → G}
@@ -496,8 +491,7 @@ lemma condRuzsaDist_eq_sum' {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : �
   congr 1
   simp only [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top μ, or_false,
     measure_ne_top] at hz hw
-  rw [rdist_eq_rdistm]
-  rw [condDistrib_apply hX hZ _ _ hz, condDistrib_apply hY hW _ _ hw]
+  simp_all [rdist_eq_rdistm, condDistrib_apply, hX, hZ, hz, hY]
 
 /-- Explicit formula for conditional Ruzsa distance $d[X|Z; Y|W]$. -/
 lemma condRuzsaDist_eq_sum {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω' → T}
@@ -529,7 +523,7 @@ lemma condRuzsaDist_eq_sum {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω
   congr 1
   simp only [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top μ, or_false,
     measure_ne_top] at hz hw
-  rw [rdist_eq_rdistm, condDistrib_apply hX hZ _ _ hz, condDistrib_apply hY hW _ _ hw]
+  simp_all [rdist_eq_rdistm, condDistrib_apply, hX, hZ, hz, hY]
 
 variable [Countable S]
 
@@ -538,7 +532,7 @@ lemma condRuzsaDist_symm [Countable T]
     {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω' → T} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure μ'] [FiniteRange Z] [FiniteRange W] :
     d[X | Z ; μ # Y | W ; μ'] = d[Y | W ; μ' # X | Z ; μ] := by
-  rw [condRuzsaDist_def, condRuzsaDist_def, Kernel.rdist_symm]
+  grind [condRuzsaDist_def, Kernel.rdist_symm]
 
 lemma condRuzsaDist_nonneg [Countable T] {X : Ω → G} (hX : Measurable X) [FiniteRange X]
     {Z : Ω → S} (hZ : Measurable Z) [FiniteRange Z]
@@ -546,10 +540,7 @@ lemma condRuzsaDist_nonneg [Countable T] {X : Ω → G} (hX : Measurable X) [Fin
     {W : Ω' → T} (hW : Measurable W) [FiniteRange W]
     [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] :
     0 ≤ d[X | Z ; μ # Y | W ; μ'] := by
-  rw [condRuzsaDist_def]
-  refine Kernel.rdist_nonneg ?_ ?_
-  · exact Kernel.aefiniteKernelSupport_condDistrib _ _ _ hX hZ
-  · exact Kernel.aefiniteKernelSupport_condDistrib _ _ _ hY hW
+  simp_all [condRuzsaDist_def, Kernel.rdist_nonneg, Kernel.aefiniteKernelSupport_condDistrib, hX, hZ, hY]
 
 /-- The conditional Ruzsa distance `d[X ; Y|W]`. -/
 noncomputable
@@ -676,7 +667,7 @@ lemma condRuzsaDist'_eq_integral (X : Ω → G) {Y : Ω' → G} {W : Ω' → T}
     rw [ae_map_iff (by measurability) (by exact Finset.measurableSet _)]
     simp [← FiniteRange.range]
   rw [integral_eq_setIntegral this,  setIntegral_finset _ .finset]
-  simp [map_measureReal_apply hW (MeasurableSet.singleton _),]
+  simp [map_measureReal_apply, hW, MeasurableSet.singleton]
 
 /-- Conditioning by a constant does not affect Ruzsa distance. -/
 lemma condRuzsaDist_of_const {X : Ω → G} (hX : Measurable X)
@@ -686,8 +677,7 @@ lemma condRuzsaDist_of_const {X : Ω → G} (hX : Measurable X)
   rw [condRuzsaDist_def, condRuzsaDist'_def, Measure.map_const, measure_univ, one_smul,
     Kernel.rdist, Kernel.rdist, integral_prod _ (integrable_of_finiteSupport _), integral_dirac,
     integral_prod _ (integrable_of_finiteSupport _), integral_dirac]
-  congr!
-  rw [condDistrib_apply hX measurable_const] <;> simp
+  simp [condDistrib_apply, hX, measurable_const]
 
 variable [Countable T] in
 /-- If `$(X,Z)$` and `$(Y,W)$` are independent, then
@@ -833,7 +823,7 @@ lemma condRuzsaDist'_of_copy (X : Ω → G) {Y : Ω' → G} (hY : Measurable Y)
     refine .inr <| .inr ?_
     simp [Measure.real, hw]
   congr 2
-  · rw [Kernel.const_apply, Kernel.const_apply, h1.map_eq]
+  · simp [Kernel.const_apply, h1.map_eq]
   · have hWW'x : μ' (W ⁻¹' {x.2}) = μ''' (W' ⁻¹' {x.2}) := by
       have : μ'.map W {x.2} = μ'''.map W' {x.2} := by rw [hWW']
       rwa [Measure.map_apply hW (.singleton _),
@@ -880,7 +870,7 @@ lemma condRuzsaDist_comp_right {T' : Type*} [Finite T] [Finite T'] [MeasurableSp
   rw [condRuzsaDist'_eq_sum' hY (he.comp hW), condRuzsaDist'_eq_sum' hY hW]
   have A i : e ⁻¹' {e i} = {i} := by ext x; simp [h'e.eq_iff]
   symm
-  refine Fintype.sum_of_injective e h'e _ _ (fun i hi ↦ ?_) (by simp [Set.preimage_comp, A])
+  refine Fintype.sum_of_injective e h'e _ _ (fun i hi ↦ ?_) (by grind [Set.preimage_comp])
   suffices e ⁻¹' {i} = ∅ by simp [Set.preimage_comp, this]
   grind
 
@@ -915,7 +905,7 @@ lemma condRuzsaDist'_of_inj_map [IsProbabilityMeasure μ] [Module (ZMod 2) G]
   let π : G × G →+ G :=
   { toFun := fun x ↦ x.2 - x.1
     map_zero' := by simp
-    map_add' := fun a b ↦ by simp only [Prod.snd_add, Prod.fst_add, ZModModule.sub_eq_add]; abel }
+    map_add' := fun a b ↦ by grind [Prod.snd_add, Prod.fst_add, ZModModule.sub_eq_add] }
   let Y : Fin 4 → Ω → G := ![-X, C, fun _ ↦ 0, B + C]
   have : FiniteRange (Y 0) := by simp [Y]; infer_instance
   have : FiniteRange (Y 1) := by simp [Y]; infer_instance
@@ -1088,10 +1078,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
       _ = H[⟨⟨A₁, B₁⟩, Z'⟩ ; ν] + H[⟨⟨A₂, B₂⟩, Z'⟩ ; ν] - H[Z' ; ν] :=
         ent_of_cond_indep _ hAB₁ hAB₂ hZ' hABZ
       _ = 2 * H[⟨⟨A, B⟩, Z⟩ ; μ] - H[Z ; μ] := by
-        rw [two_mul]
-        congr 1
-        · congr 1 <;> exact IdentDistrib.entropy_congr ‹_›
-        · exact hZZ'.entropy_congr
+        grind [two_mul, IdentDistrib.entropy_congr, hZZ'.entropy_congr]
       _ = 2 * H[⟨A, B⟩ ; μ] - H[Z ; μ] := by
         congr 2
         exact entropy_prod_comp (hA.prodMk hB) _ fun x ↦ x.1 + x.2
@@ -1125,7 +1112,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
         ≤ H[A₁ - B₂ ; ν] := condEntropy_le_entropy _ (hA₁.sub hB₂) hZ'
       _ ≤ _ := le_sub_iff_add_le'.2 ‹_›
       _ = 2 * I[A : B ; μ] + H[Z ; μ] := by
-        rw [‹H[⟨A₁, ⟨B₁, A₁ - B₂⟩⟩ ; ν] = _›, mutualInfo_def]; ring
+        grind [mutualInfo_def]
   have hA₁Z :=
     calc
       H[A₁ | Z' ; ν]
@@ -1134,9 +1121,9 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
       _ = H[⟨A, B⟩ ; μ] - H[Z ; μ] := by
         congr 1
         · exact (hABZ₁.comp measurable_fst).entropy_congr
-        · exact hZZ'.entropy_congr
+        exact hZZ'.entropy_congr
       _ = H[A ; μ] + H[B ; μ] - I[A : B ; μ] - H[Z ; μ] := by
-        rw [← entropy_add_entropy_sub_mutualInfo]
+        simp [entropy_add_entropy_sub_mutualInfo]
   have hB₂Z :=
     calc
       H[B₂ | Z' ; ν]
@@ -1145,9 +1132,9 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
       _ = H[⟨A, B⟩ ; μ] - H[Z ; μ] := by
         congr 1
         · exact (hABZ₂.comp measurable_fst).entropy_congr
-        · exact hZZ'.entropy_congr
+        exact hZZ'.entropy_congr
       _ = H[A ; μ] + H[B ; μ] - I[A : B ; μ] - H[Z ; μ] := by
-        rw [← entropy_add_entropy_sub_mutualInfo]
+        simp [entropy_add_entropy_sub_mutualInfo]
   calc
     (μ.map Z)[fun z ↦ d[A ; μ[|Z ← z] # B ; μ[|Z ← z]]]
       = (ν.map Z')[fun z ↦ d[A₁ ; ν[|Z' ← z] # B₂ ; ν[|Z' ← z]]] := by
@@ -1160,7 +1147,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
           (hABZ₂.comp <| measurable_fst.snd.prodMk measurable_snd).cond
             .of_discrete hZ' hZ
         dsimp (config := {zeta := false}) [rdist]
-        rw [← hAA₁.entropy_congr, ← hBB₂.entropy_congr, hAA₁.map_eq, hBB₂.map_eq]
+        simp [hAA₁.entropy_congr, hBB₂.entropy_congr, hAA₁.map_eq, hBB₂.map_eq]
     _ = (ν.map Z')[fun z ↦
           H[A₁ - B₂ ; ν[|Z' ← z]] - H[A₁ ; ν[|Z' ← z]]/2 - H[B₂ ; ν[|Z' ← z]]/2] := by
         apply integral_congr_ae
@@ -1222,7 +1209,7 @@ lemma condRuzsaDist_le' [Countable T] {X : Ω → G} {Y : Ω' → G} {W : Ω' �
     d[X ; μ # Y|W ; μ'] ≤ d[X ; μ # Y ; μ'] + I[Y : W ; μ']/2 := by
   rw [← condRuzsaDist_of_const hX _ _ (0 : Fin 1)]
   refine (condRuzsaDist_le μ μ' hX measurable_const hY hW).trans ?_
-  simp [mutualInfo_const hX (0 : Fin 1)]
+  simp [mutualInfo_const, hX, Fin]
 
 variable (μ μ') in
 lemma condRuzsaDist_le'_prod [Countable T] {X : Ω → G} {Y : Ω' → G} {W Z : Ω' → T}
@@ -1238,7 +1225,7 @@ lemma condRuzsaDist_le'_prod [Countable T] {X : Ω → G} {Y : Ω' → G} {W Z :
   · simp [measureReal_def, hz]
   · have : IsProbabilityMeasure (μ'[|Z ⁻¹' {z}]) := cond_isProbabilityMeasure hz
     gcongr
-    exact condRuzsaDist_le' _ _ hX hY hW
+    grind [condRuzsaDist_le']
 
 variable (μ) in
 lemma comparison_of_ruzsa_distances [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
@@ -1264,9 +1251,7 @@ lemma comparison_of_ruzsa_distances [IsProbabilityMeasure μ] [IsProbabilityMeas
   rw [hXY'.rdist_eq hX' hY', hYZ'.rdist_eq hY' hZ', hXYZ'.rdist_eq hX' (hY'.add hZ')]
   constructor
   · linarith [kaimanovich_vershik' hi hX' hY' hZ']
-  · intro hG
-    rw [ZModModule.sub_eq_add Y' Z']
-    ring
+  grind [ZModModule.sub_eq_add]
 
 variable (μ) in
 /-- Let `X, Y, Z` be random variables taking values in some abelian group, and with `Y, Z`

@@ -67,8 +67,7 @@ lemma KLDiv_eq_sum_negMulLog [Fintype G] :
   · simp_all
   rcases eq_or_ne ((μ'.map Y).real {g}) 0 with h' | h'
   · simp_all
-  simp only [negMulLog, ← mul_assoc]
-  field_simp
+  grind [negMulLog, mul_assoc]
 
 /-- `KL(X ‖ Y) ≥ 0`. -/
 lemma KLDiv_nonneg [Finite G] [MeasurableSingletonClass G] [IsZeroOrProbabilityMeasure μ]
@@ -119,7 +118,7 @@ lemma KLDiv_of_convex [Finite G]
     · grind
   apply (Finset.sum_le_sum (fun x _ ↦ B x)).trans_eq
   rw [Finset.sum_comm]
-  simp_rw [mul_assoc, ← Finset.mul_sum, KLDiv_eq_sum]
+  simp [mul_assoc, Finset.mul_sum, KLDiv_eq_sum]
 
 /-- If $f:G \to H$ is an injection, then $D_{KL}(f(X)\Vert f(Y)) = D_{KL}(X\Vert Y)$. -/
 lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace G]
@@ -145,7 +144,7 @@ lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace
       · simp
       · omega
       · simp
-    simp [A, B, measureReal_def]
+    grind [measureReal_def]
   · intro y hy
     have : (μ.map (f ∘ X)).real {y} ≠ 0 := by
       intro h
@@ -179,7 +178,7 @@ lemma ProbabilityTheory.IndepFun.map_add_eq_sum
       intro i y hy
       simp only [singleton_add, image_add_left, neg_neg, mem_inter_iff, mem_preimage,
         mem_singleton_iff] at hy
-      simp [hy.1, hy.2, add_comm]
+      simp [hy, add_comm]
   rw [this, measure_iUnion, tsum_fintype]; rotate_left
   · intro i j hij
     grind
@@ -211,8 +210,7 @@ lemma ProbabilityTheory.IndepFun.real_map_add_eq_sum [IsFiniteMeasure μ]
     (μ.map (X + Z)).real S = ∑ s, (μ.map Z).real {s} * (μ.map X).real ({-s} + S) := by
   rw [measureReal_def, h_indep.map_add_eq_sum hX hZ, ENNReal.toReal_sum (by finiteness)]
   congr with s
-  simp only [singleton_add, image_add_left, neg_neg, ENNReal.toReal_mul]
-  rfl
+  exact ENNReal.toReal_mul
 
 lemma ProbabilityTheory.IndepFun.real_map_add_singleton_eq_sum
     [Fintype G] [AddCommGroup G] [DiscreteMeasurableSpace G] [IsFiniteMeasure μ]
@@ -221,8 +219,7 @@ lemma ProbabilityTheory.IndepFun.real_map_add_singleton_eq_sum
     (μ.map (X + Z)).real {x} = ∑ s, (μ.map Z).real {s} * (μ.map X).real {x - s} := by
   rw [measureReal_def, h_indep.map_add_singleton_eq_sum hX hZ, ENNReal.toReal_sum]
   · congr with a
-    rw [ENNReal.toReal_mul]
-    rfl
+    exact ENNReal.toReal_mul
   · intro a ha
     finiteness
 
@@ -237,10 +234,7 @@ lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [DiscreteMea
   have IY : IndepFun Y Z μ := h_indep.comp (φ := Prod.snd) (ψ := id) measurable_snd measurable_id
   rw [IY.map_add_singleton_eq_sum hY hZ, Finset.sum_eq_zero_iff] at hx
   rw [IX.map_add_singleton_eq_sum hX hZ, Finset.sum_eq_zero_iff]
-  intro i hi
-  rcases mul_eq_zero.1 (hx i hi) with h'i | h'i
-  · simp_all
-  simp_all
+  grind [mul_eq_zero]
 
 /-- If $X, Y, Z$ are independent $G$-valued random variables, then
   $$D_{KL}(X+Z\Vert Y+Z) \leq D_{KL}(X\Vert Y).$$ -/
@@ -354,8 +348,7 @@ lemma condKLDiv_eq {S : Type*} [MeasurableSpace S] [Finite S] [MeasurableSinglet
     tauto
   have hYg : μ'.map Y {g} ≠ 0 := fun h ↦ by simp [measureReal_def, habs _ h] at hXg
   have hYg' : (μ'.map Y).real {g} ≠ 0 := by simp [measureReal_eq_zero_iff, hYg]
-  rw [Real.log_div hg hYg', Real.log_div hXg hYg']
-  abel
+  grind [Real.log_div]
 
 
 lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G]
@@ -367,7 +360,7 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
   simp_rw [KLDiv_eq_sum]
   apply tendsto_finsetSum _ (fun g hg ↦ ?_)
   rcases eq_or_ne ((Measure.map X μ).real {g}) 0 with h'g | h'g
-  · simpa [h'g] using tendsto_const_nhds
+  · grind [tendsto_const_nhds]
   apply Tendsto.mul tendsto_const_nhds
   have νg : (ν' : Measure G).real {g} ≠ 0 := by
     intro h
@@ -394,7 +387,4 @@ lemma tendsto_KLDiv_id_left [TopologicalSpace G] [DiscreteTopology G] [Finite G]
   apply tendsto_finsetSum _ (fun g hg ↦ ?_)
   apply Tendsto.const_mul
   apply continuous_negMulLog.continuousAt.tendsto.comp
-  apply Tendsto.div_const
-  simp only [Measure.map_id, measureReal_def]
-  rw [ENNReal.tendsto_toReal_iff (by simp) (by simp)]
-  exact (ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal _ _).1 h g
+  simp_all [Tendsto.div_const, Measure.map_id, measureReal_def, ENNReal.tendsto_toReal_iff, ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal, h]

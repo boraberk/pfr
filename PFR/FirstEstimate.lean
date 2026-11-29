@@ -102,7 +102,7 @@ lemma diff_rdist_le_1 [IsProbabilityMeasure (ℙ : Measure Ω₀₁)] :
   have h : IndepFun X₁ X₂' := by simpa using h_indep.indepFun (show (0 : Fin 4) ≠ 2 by decide)
   convert condRuzsaDist_diff_le' ℙ p.hmeas1 hX₁ hX₂' h using 4
   · exact h₂.rdist_congr_right hX₁.aemeasurable
-  · exact h₂.entropy_congr
+  exact h₂.entropy_congr
 
 include hX₁' hX₂ h_indep h₁ in
 /-- $$ d[X^0_2;X_2+\tilde X_1] - d[X^0_2; X_2] \leq \tfrac{1}{2} k +
@@ -113,7 +113,7 @@ lemma diff_rdist_le_2 [IsProbabilityMeasure (ℙ : Measure Ω₀₂)] :
   convert condRuzsaDist_diff_le' ℙ p.hmeas2 hX₂ hX₁' h using 4
   · rw [rdist_symm]
     exact h₁.rdist_congr_right hX₂.aemeasurable
-  · exact h₁.entropy_congr
+  exact h₁.entropy_congr
 
 include h_indep hX₁ hX₂' h₂ in
 /-- $$ d[X_1^0;X_1|X_1+\tilde X_2] - d[X_1^0;X_1] \leq
@@ -123,7 +123,7 @@ lemma diff_rdist_le_3 [IsProbabilityMeasure (ℙ : Measure Ω₀₁)] :
   have h : IndepFun X₁ X₂' := by simpa using h_indep.indepFun (show (0 : Fin 4) ≠ 2 by decide)
   convert condRuzsaDist_diff_le''' ℙ p.hmeas1 hX₁ hX₂' h using 3
   · rw [h₂.rdist_congr_right hX₁.aemeasurable]
-  · apply h₂.entropy_congr
+  exact h₂.entropy_congr
 
 include h_indep hX₂ hX₁' h₁
 /-- $$ d[X_2^0; X_2|X_2+\tilde X_1] - d[X_2^0; X_2] \leq
@@ -133,7 +133,7 @@ lemma diff_rdist_le_4 [IsProbabilityMeasure (ℙ : Measure Ω₀₂)] :
   have h : IndepFun X₂ X₁' := by simpa using h_indep.indepFun (show (1 : Fin 4) ≠ 3 by decide)
   convert condRuzsaDist_diff_le''' ℙ p.hmeas2 hX₂ hX₁' h using 3
   · rw [rdist_symm, h₁.rdist_congr_right hX₂.aemeasurable]
-  · apply h₁.entropy_congr
+  exact h₁.entropy_congr
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_min in
 /-- We have $I_1 \leq 2 \eta k$ -/

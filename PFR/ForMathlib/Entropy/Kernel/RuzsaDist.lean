@@ -104,8 +104,7 @@ lemma abs_sub_entropy_le_rdist {κ : Kernel T G} {η : Kernel T' G}
   have h := max_entropy_le_entropy_sub_prod (prodMkRight T' κ) (prodMkLeft T η) (μ.prod ν)
     (hκ.prodMkRight ν) (hη.prodMkLeft μ)
   rw [entropy_prodMkRight', entropy_prodMkLeft] at h
-  rw [rdist_eq', abs_le]
-  grind
+  grind [rdist_eq', abs_le]
 
 lemma rdist_nonneg {κ : Kernel T G} {η : Kernel T' G}
     [IsMarkovKernel κ] [IsMarkovKernel η]
@@ -213,7 +212,7 @@ lemma ent_of_diff_le (κ : Kernel T (G × G)) (η : Kernel T G) [IsMarkovKernel 
           · exact .of_discrete
           · measurability
           measurability
-        · exact ruzsa_triangle_aux κ η
+        simp [ruzsa_triangle_aux]
 
 end
 

@@ -28,8 +28,7 @@ lemma continuous_probabilityMeasure_apply_of_isClopen [OpensMeasurableSpace X]
     Continuous fun μ : ProbabilityMeasure X ↦ (μ : Measure X).real s := by
   convert ProbabilityMeasure.continuous_integral_boundedContinuousFunction
     (BoundedContinuousFunction.indicator s s_clopen)
-  have s_mble : MeasurableSet s := s_clopen.isOpen.measurableSet
-  simp_all
+  simp [s_clopen.isOpen.measurableSet]
 
 variable [DiscreteTopology X] [BorelSpace X]
 
@@ -73,5 +72,4 @@ lemma ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal {L : Filter ι
     (μs : ι → ProbabilityMeasure X) (μ : ProbabilityMeasure X) :
     Tendsto μs L (𝓝 μ) ↔ ∀ a, Tendsto (fun n ↦ (μs n : Measure X) {a}) L
       (𝓝 ((μ : Measure X) {a})) := by
-  rw [ProbabilityMeasure.tendsto_iff_forall_apply_tendsto]
-  simp [← ennreal_coeFn_eq_coeFn_toMeasure, ENNReal.tendsto_coe]
+  grind [ProbabilityMeasure.tendsto_iff_forall_apply_tendsto, ennreal_coeFn_eq_coeFn_toMeasure, ENNReal.tendsto_coe]

@@ -87,7 +87,7 @@ lemma IndepFun.cond (hi : IndepFun A B μ) {s : Set α} {t : Set β}
     have : μ (B ⁻¹' t) * ((μ (A ⁻¹' s))⁻¹ * (μ (B ⁻¹' t))⁻¹ * (μ (A ⁻¹' s) * μ (B ⁻¹' (t ∩ v))))
       = (μ (B ⁻¹' t) * (μ (B ⁻¹' t))⁻¹) * ((μ (A ⁻¹' s))⁻¹ * μ (A ⁻¹' s)) * μ (B ⁻¹' (t ∩ v)) := by
         ring
-    rw [this, ENNReal.inv_mul_cancel h'.1 h.2, ENNReal.mul_inv_cancel h'.2 h.1, one_mul, one_mul]
+    simp_all [this, ENNReal.inv_mul_cancel, h', h, ENNReal.mul_inv_cancel, one_mul]
 
 end
 
@@ -193,7 +193,7 @@ lemma condIndep_copies (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY :
         (μ.map Y) {y} = 0 → z ≠ y := by
       intro y _
       by_cases hy : (μ.map Y) {y} = 0
-      · simpa [hy] using (measure_eq_zero_iff_ae_notMem.mp hy)
+      · grind [measure_eq_zero_iff_ae_notMem.mp]
       · simp_all
     have hpos : ∀ᵐ y ∂μ.map Y, (μ.map Y) {y} ≠ 0 := by
       filter_upwards [hmem, (ae_ball_iff finY.toFinset.countable_toSet).2 hnull] with y hy hz
@@ -287,7 +287,7 @@ lemma condIndep_copies' (X : Ω → α) (Y : Ω → β) (hX : Measurable X) (hY 
     ν.comap (↑), ?_, hX₁.comp measurable_subtypeVal, hX₂.comp measurable_subtypeVal,
     hY'.comp measurable_subtypeVal, ?_, ?_, ?_, fun ω ↦ ω.property.1, fun ω ↦ ω.property.2⟩
   · exact hi.isProbabilityMeasure_comap hi'
-  · exact hXY.comp_right hi hi' hX₁ hX₂ hY'
+  · grind [hXY.comp_right]
   · exact hXY₁.comp_left hi hi' <| hX₁.prodMk hY'
   · exact hXY₂.comp_left hi hi' <| hX₂.prodMk hY'
 

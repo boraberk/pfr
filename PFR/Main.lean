@@ -53,13 +53,12 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
         apply (Finset.sum_subset W.subset_univ _).symm
         intro i _ hi
         obtain hi | hi : i ∉ A ∨ i ∉ B := by grind
-        · simp [Uunif.measureReal_preimage_of_nmem hi]
-        · simp [Vunif.measureReal_preimage_of_nmem hi]
+        · grind [Uunif.measureReal_preimage_of_nmem]
+        grind [Vunif.measureReal_preimage_of_nmem]
     _ = ∑ p ∈ W, (1 / A.card : ℝ) * (1 / B.card) := by
         congr! 1 with i hi
         replace hi : i ∈ A ∧ i ∈ B := by simpa [W] using hi
-        rw [Uunif.measureReal_preimage_of_mem (by trivial) hi.1,
-            Vunif.measureReal_preimage_of_mem (by trivial) hi.2]
+        simp_all [Uunif.measureReal_preimage_of_mem, hi, Vunif.measureReal_preimage_of_mem]
     _ = (W.card : ℝ) / (A.card * B.card) := by simp [div_eq_inv_mul]; ring
 
 /-- Given two independent random variables `U` and `V` uniformly distributed respectively on `A`
@@ -129,7 +128,7 @@ theorem rdist_le_of_isUniform_of_card_sub_le [A_fin : Finite A] [MeasurableSpace
       rw [← log_mul K_pos.ne' A_pos.ne']; gcongr
     rw [UU'_indep.rdist_eq hU hU', Uunif.entropy_eq' A_fin hU, U'unif.entropy_eq' A_fin hU']
     linarith
-  rwa [idU.rdist_congr idU'] at IU
+  grind [idU.rdist_congr]
 
 variable [Module (ZMod 2) G]
 

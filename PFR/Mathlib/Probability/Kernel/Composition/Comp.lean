@@ -21,7 +21,7 @@ variable {Ω S T : Type*} [mΩ : MeasurableSpace Ω]
 lemma map_map (κ : Kernel α β) {f : β → γ} (hf : Measurable f) {g : γ → δ} (hg : Measurable g) :
     map (map κ f) g = map κ (g ∘ f) := by
   ext x s _
-  rw [map_apply _ hg, map_apply _ hf, map_apply _ (hg.comp hf), Measure.map_map hg hf]
+  simp [map_apply, hg, hf, hg.comp, Measure.map_map]
 
 lemma map_swapRight (κ : Kernel α (β × γ)) {f : (γ × β) → δ} :
     map (swapRight κ) f = map κ (f ∘ Prod.swap) := by
@@ -30,7 +30,7 @@ lemma map_swapRight (κ : Kernel α (β × γ)) {f : (γ × β) → δ} :
   · have : ¬ Measurable (f ∘ Prod.swap) := by
       contrapose hf
       exact hf.comp measurable_swap
-    simp [map_of_not_measurable _ hf, map_of_not_measurable _ this]
+    simp [map_of_not_measurable, hf, this]
 
 /-- Given a kernel taking values in a product of three spaces, forget the middle one. -/
 noncomputable

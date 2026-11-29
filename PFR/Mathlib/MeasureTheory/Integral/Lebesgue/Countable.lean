@@ -14,12 +14,12 @@ variable [MeasurableSingletonClass α]
 
 lemma lintegral_eq_tsum (μ : Measure α) (f : α → ℝ≥0∞) [Countable α] :
     ∫⁻ x, f x ∂μ = ∑' x, μ {x} * f x := by
-  simp_rw [lintegral_countable', mul_comm]
+  grind [lintegral_countable']
 
 -- TODO: Change RHS of `lintegral_finset`
 lemma setLIntegral_eq_sum (μ : Measure α) (s : Finset α) (f : α → ℝ≥0∞) :
     ∫⁻ x in s, f x ∂μ = ∑ x ∈ s, μ {x} * f x := by
-  simp_rw [mul_comm, lintegral_finset]
+  grind [lintegral_finset]
 
 lemma lintegral_eq_single (μ : Measure α) (a : α) (f : α → ℝ≥0∞) (ha : ∀ b ≠ a, f b = 0) :
     ∫⁻ x, f x ∂μ = f a * μ {a} := by

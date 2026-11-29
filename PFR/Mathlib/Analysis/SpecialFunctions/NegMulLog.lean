@@ -49,9 +49,7 @@ lemma sum_mul_log_div_leq {a b : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a i) (hb :
   convert! ConcaveOn.le_map_sum Real.concaveOn_negMulLog A' A (p := fun i ↦ a i / b i) A'' using 1
   · simp only [negMulLog, neg_mul, smul_eq_mul, mul_neg, Finset.sum_neg_distrib]
     rw [neg_div, Finset.sum_div]
-    congr 1
-    apply Finset.sum_congr rfl (fun i hi ↦ ?_)
-    grind
+    grind [Finset.sum_congr]
   · have : ∑ x ∈ s, b x / B * (a x / b x) = (∑ x ∈ s, a x) / B := by
       rw [Finset.sum_div]
       apply Finset.sum_congr rfl (fun i hi ↦ ?_)

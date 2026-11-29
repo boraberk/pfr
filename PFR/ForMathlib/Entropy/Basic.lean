@@ -128,7 +128,7 @@ lemma entropy_cond_eq_sum (μ : Measure Ω) (y : T) :
   by_cases hy : μ (Y ⁻¹' {y}) = 0
   · rw [entropy_def, cond_eq_zero_of_meas_eq_zero hy]
     simp
-  · rw [entropy_eq_sum]
+  simp [entropy_eq_sum]
 
 
 /-- If `X`, `Y` are `S`-valued and `T`-valued random variables, and `Y = f(X)` for
@@ -496,7 +496,7 @@ lemma chain_rule' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
         ext s _
         rw [Measure.map_map measurable_prodMk_left hX]
         rfl
-      rw [this, Kernel.entropy_prodMkLeft_unit]
+      grind [Kernel.entropy_prodMkLeft_unit]
   · apply Kernel.FiniteKernelSupport.aefiniteKernelSupport
     exact Kernel.finiteKernelSupport_of_const _
 
@@ -510,7 +510,7 @@ lemma chain_rule (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
 lemma chain_rule'' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
     (hX : Measurable X) (hY : Measurable Y) [FiniteRange X] [FiniteRange Y] :
     H[X | Y ; μ] = H[⟨X, Y⟩ ; μ] - H[Y ; μ] := by
-  rw [chain_rule μ hX hY, add_sub_cancel_left]
+  grind [chain_rule]
 
 /-- Two pairs of variables that have the same joint distribution, have the same
 conditional entropy. -/
@@ -534,8 +534,7 @@ lemma condEntropy_of_injective' (μ : Measure Ω)
     H[X | f ∘ Y ; μ] = H[X | Y ; μ] := by
   rw [chain_rule'' μ hX hY, chain_rule'' μ hX hfY, chain_rule' μ hX hY, chain_rule' μ hX hfY]
   congr 1
-  · congr 1
-    exact condEntropy_comp_of_injective μ hY f hf
+  · grind [condEntropy_comp_of_injective]
   exact entropy_comp_of_injective μ hY f hf
 
 /-- `H[X | f(X)] = H[X] - H[f(X)]`. -/
@@ -557,8 +556,8 @@ lemma cond_chain_rule' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
   · congr 1
     · rw [condEntropy_eq_kernel_entropy hX hZ]
       refine Kernel.entropy_congr ?_
-      exact condDistrib_fst_ae_eq hX hY hZ μ
-    · rw [condEntropy_two_eq_kernel_entropy hY hX hZ]
+      grind [condDistrib_fst_ae_eq]
+    grind [condEntropy_two_eq_kernel_entropy]
   exact Kernel.aefiniteKernelSupport_condDistrib _ _ μ (by measurability) (by measurability)
 
 /-- `H[X, Y | Z] = H[Y | Z] + H[X | Y, Z]`. -/
@@ -738,7 +737,7 @@ lemma iIndepFun.entropy_eq_add {Ω S : Type*} [hΩ : MeasureSpace Ω] [IsProbabi
       let T : Fin m → Finset (Fin (m + 1)) := fun i ↦ {i.castSucc}
       let φ : (i:Fin m) → ((_: T i) → S) → S := fun i x ↦ x ⟨ i.castSucc, by tauto ⟩
       convert iIndepFun.finsets_comp T _ h_indep hX φ (by fun_prop)
-      rw [Finset.pairwiseDisjoint_iff]; grind
+      grind [Finset.pairwiseDisjoint_iff]
     _ = _ := by rw [Fin.sum_univ_castSucc]
 
 
@@ -766,21 +765,20 @@ lemma mutualInfo_eq_entropy_sub_condEntropy' (hX : Measurable X) (hY : Measurabl
 lemma entropy_sub_mutualInfo_eq_condEntropy (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω)
     [IsZeroOrProbabilityMeasure μ] [FiniteRange X] [FiniteRange Y] :
     H[X ; μ] - I[X : Y ; μ] = H[X | Y ; μ] := by
-  rw [mutualInfo_eq_entropy_sub_condEntropy hX hY, sub_sub_self]
+  grind [mutualInfo_eq_entropy_sub_condEntropy]
 
 /-- `H[Y] - I[X : Y] = H[Y | X]`. -/
 lemma entropy_sub_mutualInfo_eq_condEntropy' (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω)
     [IsZeroOrProbabilityMeasure μ] [FiniteRange X] [FiniteRange Y] :
     H[Y ; μ] - I[X : Y ; μ] = H[Y | X ; μ] := by
-  rw [mutualInfo_eq_entropy_sub_condEntropy' hX hY, sub_sub_self]
+  grind [mutualInfo_eq_entropy_sub_condEntropy']
 
 lemma IndepFun.condEntropy_eq_entropy {μ : Measure Ω} (h : IndepFun X Y μ)
     (hX : Measurable X) (hY : Measurable Y) [IsZeroOrProbabilityMeasure μ]
     [FiniteRange X] [FiniteRange Y] :
     H[X | Y ; μ] = H[X ; μ] := by
   have := h.mutualInfo_eq_zero hX hY
-  rw [mutualInfo_eq_entropy_sub_condEntropy hX hY] at this
-  linarith
+  grind [mutualInfo_eq_entropy_sub_condEntropy]
 
 variable [Countable U] [MeasurableSingletonClass U] [Nonempty S] [Nonempty T]
 
@@ -1002,7 +1000,7 @@ lemma entropy_sub_condEntropy (hX : Measurable X) (hY : Measurable Y) [FiniteRan
 /-- `H[X | Y] ≤ H[X]`. -/
 lemma condEntropy_le_entropy (hX : Measurable X) (hY : Measurable Y) [FiniteRange X]
     [FiniteRange Y] : H[X | Y ; μ] ≤ H[X ; μ] :=
-  sub_nonneg.1 <| by rw [entropy_sub_condEntropy _ hX hY]; exact mutualInfo_nonneg hX hY _
+  sub_nonneg.1 <| by simp [entropy_sub_condEntropy, hX, hY, mutualInfo_nonneg]
 
 /-- `H[X | Y, Z] ≤ H[X | Z]`. -/
 lemma entropy_submodular (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
@@ -1032,7 +1030,7 @@ lemma condEntropy_comp_ge
   have hZ : Measurable (f ∘ X) := by fun_prop
   rewrite [chain_rule'' μ hY hX, ← entropy_prod_comp hX μ f, ← h_joint,
     ← chain_rule'' μ hY (Measurable.prod (by omega) (by omega))]
-  exact entropy_submodular μ hY hX hZ
+  grind [entropy_submodular]
 
 /-- The submodularity inequality: `H[X, Y, Z] + H[Z] ≤ H[X, Z] + H[Y, Z]`. -/
 lemma entropy_triple_add_entropy_le (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
@@ -1076,7 +1074,7 @@ lemma mutual_comp_le [Countable U] (μ : Measure Ω) [IsProbabilityMeasure μ] (
   rw [mutualInfo_comm h_meas hY, mutualInfo_comm hX hY,
     mutualInfo_eq_entropy_sub_condEntropy hY h_meas, mutualInfo_eq_entropy_sub_condEntropy hY hX]
   gcongr
-  exact condEntropy_comp_ge μ hX hY f
+  grind [condEntropy_comp_ge]
 
 /-- Let `X, Y` be random variables. For any functions `f, g` on the ranges of `X, Y` respectively,
 we have `I[f ∘ X : g ∘ Y ; μ] ≤ I[X : Y ; μ]`. -/
@@ -1106,7 +1104,7 @@ lemma condMutual_comp_comp_le (μ : Measure Ω) [IsProbabilityMeasure μ] (hX : 
       apply cond_isProbabilityMeasure_of_finite
       · exact (ENNReal.toReal_ne_zero.mp (ne_of_gt h)).left
       · simp
-    apply mutual_comp_comp_le _ hX hY f g hg
+    grind [mutual_comp_comp_le]
 
 end ProbabilityTheory
 end dataProcessing

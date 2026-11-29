@@ -25,7 +25,7 @@ lemma uniformOn_apply_singleton_of_not_mem (hx : x ∉ s) : uniformOn s {x} = 0 
 
 theorem uniformOn_apply_eq_zero (hst : s ∩ t = ∅) : uniformOn s t = 0 := by
   rcases Set.finite_or_infinite s with hs | hs
-  · exact (uniformOn_eq_zero_iff hs).mpr hst
+  · grind [uniformOn_eq_zero_iff]
   · simp [uniformOn, cond, Measure.count_apply_infinite hs]
 
 

@@ -32,7 +32,7 @@ lemma isUniform_uniformOn [MeasurableSingletonClass Ω] {A : Set Ω} :
     have h'x : {x} ∩ A = {x} := by ext y; simp (config := {contextual := true}) [hx]
     have h'y : {y} ∩ A = {y} := by ext y; simp (config := {contextual := true}) [hy]
     simp [uniformOn, cond, h'x, h'y]
-  · exact uniformOn_apply_eq_zero (by simp)
+  simp [uniformOn_apply_eq_zero]
 
 /-- Uniform distributions exist. -/
 lemma exists_isUniform [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -44,9 +44,7 @@ lemma exists_isUniform [MeasurableSpace S] [MeasurableSingletonClass S]
   · constructor
     simp only [Finset.univ_eq_attach, smul_apply, FunLike.coe_sum, Finset.sum_apply, measure_univ,
       Finset.sum_const, Finset.card_attach, nsmul_eq_mul, mul_one, smul_eq_mul]
-    rw [ENNReal.inv_mul_cancel]
-    · simp_all
-    simp
+    simp_all [ENNReal.inv_mul_cancel]
   · intro x hx y hy
     simp only [Finset.univ_eq_attach, smul_apply, FunLike.coe_sum, Finset.sum_apply, dirac_apply,
       smul_eq_mul]
@@ -133,9 +131,7 @@ lemma IsUniform.measure_preimage_of_mem
       simp
   rcases Nat.eq_zero_or_pos (Nat.card H) with hH|hH
   · simp_all
-  · rwa [eq_comm, ← ENNReal.eq_div_iff] at B
-    · positivity
-    simp
+  simp_all [eq_comm, ENNReal.eq_div_iff, B]
 
 /-- A "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measureReal_preimage_of_mem {A : Finset S} [IsProbabilityMeasure μ]
@@ -192,8 +188,7 @@ lemma IsUniform.of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] (h : IsUnifo
     rw [← h'.measure_mem_eq (MeasurableSet.singleton x),
       ← h'.measure_mem_eq (MeasurableSet.singleton y)]
     apply h.eq_of_mem hx hy
-  · rw [← h'.measure_mem_eq hH.compl]
-    exact h.measure_preimage_compl
+  grind [h'.measure_mem_eq, hH.compl, h.measure_preimage_compl]
 
 /-- $\mathbb{P}(U_H \in H') \neq 0$ if $H'$ intersects $H$ and the measure is non-zero. -/
 lemma IsUniform.measure_preimage_ne_zero {H : Finset S} [NeZero μ] (h : IsUniform H X μ)
@@ -240,8 +235,7 @@ lemma IdentDistrib.of_isUniform {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measu
   · rw [IsUniform.measure_preimage_of_mem hX_unif' hX h,
       IsUniform.measure_preimage_of_mem hX'_unif' hX' h]
     simp
-  · rw [IsUniform.measure_preimage_of_nmem hX_unif' h,
-      IsUniform.measure_preimage_of_nmem hX'_unif' h]
+  grind [IsUniform.measure_preimage_of_nmem]
 
 lemma IsUniform.map_eq_uniformOn [Countable S] [IsProbabilityMeasure μ]
     {H : Set S} (h : IsUniform H X μ) (hX : Measurable X) (hH : H.Finite) (h'H : H.Nonempty) :

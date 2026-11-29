@@ -63,7 +63,7 @@ lemma mutualInfo_congr {κ η : Kernel T (S × U)} {μ : Measure T} (h : κ =ᵐ
   have h2 : snd κ =ᵐ[μ] snd η := by
     filter_upwards [h] with t ht
     rw [snd_apply, ht, snd_apply]
-  rw [entropy_congr h1, entropy_congr h2, entropy_congr h]
+  grind [entropy_congr]
 
 lemma compProd_assoc' (ξ : Kernel T S) [IsSFiniteKernel ξ]
     (κ : Kernel (T × S) U) [IsSFiniteKernel κ] (η : Kernel (T × S × U) V) [IsSFiniteKernel η] :
@@ -189,7 +189,7 @@ lemma entropy_snd_sub_mutualInfo_le_entropy_map_of_injective {V : Type*} [Counta
         rw [fst_map_prod _ hf, fst_apply, map_apply _ measurable_fst]
     _ ≤ Hk[snd (map κ (fun p ↦ (p.1, f p))), μ] :=
       entropy_condKernel_le_entropy_snd hκ.map
-    _ = Hk[map κ f, μ] := by rw [snd_map_prod _ measurable_fst]
+    _ = Hk[map κ f, μ] := by simp [snd_map_prod]
 
 end
 
@@ -255,7 +255,7 @@ lemma entropy_submodular_compProd {ξ : Kernel T S} [IsZeroOrMarkovKernel ξ]
     rwa [entropy_congr this, Measure.compProd_compProd'', entropy_comap_equiv] at h
   · refine (hκ.compProd ?_)
     convert hη.comap_equiv MeasurableEquiv.prodAssoc
-    exact Measure.compProd_compProd'' _ _ _
+    simp [Measure.compProd_compProd'']
 
 /- $$ H[X,Y,Z] + H[X] \leq H[Z,X] + H[Y,X].$$ -/
 lemma entropy_compProd_triple_add_entropy_le {ξ : Kernel T S} [IsZeroOrMarkovKernel ξ]
@@ -292,7 +292,7 @@ lemma entropy_compProd_triple_add_entropy_le {ξ : Kernel T S} [IsZeroOrMarkovKe
     refine AEFiniteKernelSupport.snd ?_
     refine hκ.compProd ?_
     convert hη.comap_equiv MeasurableEquiv.prodAssoc
-    exact Measure.compProd_compProd'' _ _ _
+    simp [Measure.compProd_compProd'']
   · exact (hξ.compProd hκ).compProd hη
 
 /-- The submodularity inequality:

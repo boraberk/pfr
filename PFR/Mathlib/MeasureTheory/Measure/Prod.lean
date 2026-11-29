@@ -20,7 +20,7 @@ lemma map_prod_comap_swap (hX : Measurable X) (hZ : Measurable Z) (μ : Measure 
     · congr!
       grind
     · exact MeasurableEquiv.prodComm.measurableEmbedding.measurableSet_image' hs
-  · exact fun t ht ↦ MeasurableEquiv.prodComm.measurableEmbedding.measurableSet_image' ht
+  exact MeasurableEquiv.prodComm.measurableEmbedding.measurableSet_image'
 
 lemma prod_apply_singleton {α β : Type*} {_ : MeasurableSpace α} {_ : MeasurableSpace β}
     (μ : Measure α) (ν : Measure β) [SigmaFinite ν] (x : α × β) :

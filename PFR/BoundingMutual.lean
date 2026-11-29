@@ -210,7 +210,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
       convert iIndepFun.finsets_comp' _ h_indep' (by fun_prop) (φ := φ)
         (show Measurable φ by fun_prop) (show Measurable φ' by fun_prop) with ω ω <;> try simp [φ]
       · simp [S, ← Finset.sum_attach (.Ici _)]
-      rw [Finset.disjoint_left]; grind
+      grind [Finset.disjoint_left]
   have h4a (i : Fin p.m) :
       ∑ j ∈ .Iio last, (H[S i j] - H[S i (j + one)]) = H[V i] - H[X' (i, last)] := by
     convert Finset.sum_range_sub' (fun k ↦ H[∑ j ∈ {j|j.val ≥ k}, X' (i, j)]) (p.m-1)
@@ -264,7 +264,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
       convert iIndepFun.finsets_comp' _ h_indep' (by fun_prop) (φ := φ)
         (show Measurable φ by fun_prop) (show Measurable φ' by fun_prop) with ω ω
       · simp only [Finset.sum_apply, Finset.univ_eq_attach, φ']
-        symm; convert Finset.sum_attach _ _; rfl
+        grind [Finset.sum_attach]
       rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'
       simp [T,T'] at h h'; order
   have h7 : I₀/p.η ≤ p.m * ∑ i, d[X i # X i] + ∑ i, H[V i] - ∑ i, H[X i] := by
@@ -280,7 +280,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
         rw [Finset.sum_comm]
         gcongr
         · rw [←Finset.sum_add_distrib]; bound
-        rw [←Finset.sum_add_distrib]; apply Finset.sum_le_sum; simp_all
+        grind [Finset.sum_add_distrib, Finset.sum_le_sum]
       _ = p.η * (∑ i, (∑ j ∈ .Iio last, d[X' (i, j) # X' (i, j) ] + d[X' (i, last) # X' (i, last)])
         + ∑ i, H[V i] - ∑ i, H[X' (i, last)]) := by
         simp_rw [Finset.sum_add_distrib, ←Finset.sum_div, Finset.sum_sub_distrib]; ring
@@ -344,7 +344,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
     · apply IdentDistrib.entropy_congr
       convert! hident_X.symm.comp (u := fun x ↦ ∑ j, x j) _ <;> try fun_prop
       all_goals ext ω; simp [Z, Z', s]
-      simp [Finset.sum_image Sum.inl_injective.injOn]
+      simp [Sum.inl_injective.injOn]
     · let g : Fin p.m ⊕ (Fin p.m × Fin p.m) → Fin p.m := fun x ↦ match x with
       | Sum.inl i => i
       | Sum.inr (i, j) => j
@@ -369,7 +369,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
           symm
           apply h_indep_XX_XX'.comp (φ := fun x ↦ x (e j i)) (ψ := fun x ↦ x (i, j)) <;> fun_prop
         _ = H[Z' (i, j) - Z ((e j) i)] - H[Z ((e j) i)]/2 - H[Z ((e j) i)]/2 := by
-          rw [IdentDistrib.entropy_congr hident_2]
+          grind [IdentDistrib.entropy_congr]
         _ = _ := by ring
     · fun_prop
     intro x; simp [f,t,s]; aesop
@@ -393,6 +393,6 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
   have h11 : ∑ i, d[X i # X i] ≤ 2 * p.m * k := by
     convert multidist_ruzsa_II hm _ _ _ hX _ <;> infer_instance
   calc
-    _ ≤ p.η * (2 * p.m * ∑ i, d[X i # X i] + p.m * k) := by rwa [←div_le_iff₀' (by positivity)]
+    _ ≤ p.η * (2 * p.m * ∑ i, d[X i # X i] + p.m * k) := by simp_all [div_le_iff₀']
     _ ≤ p.η * (2 * p.m * (2 * p.m * k) + p.m * k) := by gcongr
     _ = _ := by ring

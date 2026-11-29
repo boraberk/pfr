@@ -83,7 +83,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         exact ⟨hS a.1 a'.1,
           by rw [← Prod.fst_add, ha.2, ha'.2, sub_sub, ← Prod.snd_add, haa', sub_sub_self]⟩
     have hB_card : Nat.card B ≤ Nat.card S * Nat.card A :=
-      natCard_sub_le.trans_eq <| by simp only [mul_comm, Set.card_singleton_prod]
+      natCard_sub_le.trans_eq <| by simp [mul_comm, Set.card_singleton_prod]
     norm_cast
     exact (Nat.card_mono (toFinite B) hAB).trans hB_card
   have hA_nonempty : A.Nonempty := by simp [A]
@@ -158,5 +158,4 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
     exact_mod_cast this
   · intro g
     specialize this (⟨g, by simp⟩ : (g, f g) ∈ A)
-    simp only [mem_iUnion, mem_ofPred_eq, Prod.mk.injEq, exists_eq_left] at this
-    grind
+    grind [mem_iUnion]

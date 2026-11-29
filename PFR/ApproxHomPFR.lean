@@ -93,7 +93,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
   have hH₀_pos : (0 : ℝ) < Nat.card H₀ := Nat.cast_pos.mpr Nat.card_pos
   have h_le_H₁ : (Nat.card H₁ : ℝ) ≤ Nat.card c * Nat.card H / (A' : Set (G × G')).ncard := calc
     _ = (Nat.card H : ℝ) / Nat.card H₀ :=
-      (eq_div_iff <| ne_of_gt <| hH₀_pos).mpr <| by rw [mul_comm, ← Nat.cast_mul, hH₀H₁_card]
+      (eq_div_iff <| ne_of_gt <| hH₀_pos).mpr <| by simp_all [mul_comm, Nat.cast_mul, hH₀H₁_card]
     _ ≤ (Nat.card c : ℝ) * Nat.card H / (A' : Set (G × G')).ncard := by
       nth_rewrite 1 [← mul_one (Nat.card H : ℝ), mul_comm (Nat.card c : ℝ)]
       repeat rewrite [mul_div_assoc]
@@ -135,7 +135,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     rewrite [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_div_right_comm, div_self, one_mul]
     · apply hA'1.trans
       norm_cast
-      exact (congrArg Finset.card this).trans_le Finset.card_biUnion_le
+      grind [Finset.card_biUnion_le]
     · symm
       refine ne_of_lt <| Nat.cast_zero.symm.trans_lt <| Nat.cast_lt.mpr <| Finset.card_pos.mpr ?_
       grind
@@ -210,8 +210,7 @@ theorem card_of_dual_constrained [Finite G] (x : G) (hx : x ≠ 0) :
         simp
       · simp
     -- Since there are $|G|$ homomorphisms in total, we have $|G| = |H_1| + |H_0|$.
-    simp_all only [ne_eq, Set.coe_ofPred, card_of_dual]
-    omega
+    grind [card_of_dual]
   -- Let $y$ be an additive character of $G$ such that $y(x) = 1$.
   obtain ⟨y, hy⟩ : ∃ (y : G →+ ZMod 2), y x = 1 := by
     -- Since $G$ is finite, there exists $y : G →+ ZMod 2$ such that
@@ -249,9 +248,7 @@ theorem card_of_slice [Finite G] (A : Set G) :
       rw [Finset.sum_comm]; simp
     _ ≥ 2 * ∑ x ∈ A.toFinset.erase 0, Nat.card {φ : G →+ ZMod 2 | φ x = 1} := by
       by_cases h : 0 ∈ A
-      · rw [← Finset.sum_erase_add (s := A.toFinset) (a := 0)]
-        · simp
-        simp_all
+      · grind [Finset.sum_erase_add]
       simp_all
     _ = ∑ x ∈ (A.toFinset.erase 0), Nat.card G := by
       rw [Finset.mul_sum]
@@ -281,7 +278,7 @@ theorem approx_hom_pfr' [Finite G] (f : G → G') (K : ℝ) (hK : K > 0)
   obtain ⟨ φ', h' ⟩ := card_of_slice A
   let φ'c : G →+ G' := {
     toFun x := (φ' x) • c
-    map_add' := by intros; simp [add_smul]
+    map_add' := by simp [add_smul]
     map_zero' := by simp
   }
   use φ + φ'c

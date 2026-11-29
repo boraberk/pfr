@@ -319,7 +319,7 @@ lemma kvm_ineq_III_aux {X Y Z : Ω → G} [FiniteRange X] [FiniteRange Y]
   simp only [tsub_le_iff_right, ge_iff_le]
   ring_nf
   rw [sub_add_eq_add_sub, add_sub_assoc, ← tsub_le_iff_left]
-  refine kaimanovich_vershik' h_indep hX hY hZ
+  grind [kaimanovich_vershik']
 
 /-- strengthen the above lemma by not requiring `X` to be independent of `Y`, `Z`. -/
 lemma kvm_ineq_III_aux' {X Y Z : Ω → G} [FiniteRange X] [FiniteRange Y]
@@ -334,16 +334,13 @@ lemma kvm_ineq_III_aux' {X Y Z : Ω → G} [FiniteRange X] [FiniteRange Y]
       aemeasurable_snd := by fun_prop
       map_eq := by
         replace h_indep' : IndepFun Y' Z' μ' := h_indep'.indepFun (show 1 ≠ 2 by simp)
-        rw [indepFun_iff_map_prod_eq_prod_map_map] at h_indep h_indep' <;> try fun_prop
-        rw [h_indep, h_indep']; congr 1
-        · exact hident_Y.map_eq
-        exact hident_Z.map_eq
+        simp_all [indepFun_iff_map_prod_eq_prod_map_map, h_indep, h_indep', hident_Y.map_eq, hident_Z.map_eq]
     }
     replace hident_YZ : IdentDistrib (Y' + Z') (Y + Z) μ' μ := by
       convert! hident_YZ.comp measurable_add
     rw [←IdentDistrib.rdist_congr hident_X hident_Y, ←IdentDistrib.rdist_congr hident_X hident_YZ,
         ←IdentDistrib.entropy_congr hident_Y, ←IdentDistrib.entropy_congr hident_YZ]
-    apply kvm_ineq_III_aux _ _ _ h_indep' <;> fun_prop
+    simp_all [kvm_ineq_III_aux, h_indep']
 
 /-- If `n ≥ 1` and `X, Y₁, ..., Yₙ`$ are jointly independent `G`-valued random variables,
 then `d[Y i₀, ∑ i, Y i] ≤ d[Y i₀, Y i₁] + 2⁻¹ * (H[∑ i, Y i] - H[Y i₁])`.
@@ -452,8 +449,7 @@ private theorem kvm_decomposition_indep_helper {Ω G : Type*} [MeasurableSpace �
     | some i, none =>
       simp only [hS, Finset.disjoint_singleton_left]
       simp_all only [Set.mem_univ, ne_eq, reduceCtorEq, not_false_eq_true]
-      obtain ⟨val, property⟩ := i
-      exact Finset.disjoint_right.mp hdisj property
+      grind [Finset.disjoint_right.mp]
     | none, some j => simpa [hS, Function.onFun] using Finset.disjoint_right.mp hdisj j.property
     | none, none => simp_all
   have h_sum : Y = (fun (j : Option {x // x ∈ t}) ↦ (fun a ↦ ∑ i ∈ S j, X' i a)) := by
@@ -502,7 +498,7 @@ private theorem entropy_kvm_decomposition {I : Type*} {s t : Finset I} (hdisj : 
       _ = ∑ x ∈ t.attach, (fun i : I => H[-W + X i; μ] - H[-W ; μ]) x.val := by
           rfl
       _ = ∑ i ∈ t, (H[-W + X i ; μ] - H[-W ; μ]) := by
-          rw [t.sum_attach (fun i : I => H[-W + X i; μ] - H[-W ; μ])]
+          grind [t.sum_attach]
   rw [lem₁, Finset.sum_image (fun x hx y hy =>  Option.some.inj), lem₂, tsub_le_iff_right,
     add_comm _ (H[Y none ; μ])] at kvm
   omega
@@ -546,19 +542,15 @@ lemma ent_of_sum_le_ent_of_sum {I : Type*} {s t : Finset I} (hdisj : Disjoint s 
             (- (X (f i))) ; μ]:= by
           congr 3
           all_goals
-            rw [hW, Finset.sum_sdiff_eq_sub, Finset.sum_singleton, neg_sub]
-            · abel
-            grind
+            grind [Finset.sum_sdiff_eq_sub]
         _ ≤ H[(- (X <| f i)) + X i ; μ] - H[- (X (f i)) ; μ] :=
           entropy_kvm_step hdisj hX hindep f hf i hi
         _ = H[(- (X <| f i)) + X i ; μ] - H[(X (f i)) ; μ] := by
           rw [entropy_neg (hX <| f i)]
       apply le_of_eq
-      congr
       abel
     _ = H[W ; μ] + ∑ i ∈ t, (H[X i - X (f i); μ] - H[X (f i); μ]) := by
-      rw [entropy_neg]
-      measurability
+      grind [entropy_neg]
 
 open Classical in
 /-- Let `X,Y,X'` be independent `G`-valued random variables, with `X'` a copy of `X`,
@@ -583,9 +575,7 @@ lemma ent_sub_zsmul_le {Y : Ω → G} {X' : Ω → G} [FiniteRange X] [FiniteRan
       refine ent_of_diff_le _ _ _ (hX.sub hY) (hY.const_smul a) hX' ?_
       exact iXY_X'.comp (φ := fun (x, y) ↦ (x - y, a • y)) .of_discrete measurable_id
     _ = _ := by
-      rw [hident.entropy_congr]
-      simp only [add_comm, sub_left_inj, _root_.add_left_inj]
-      exact hident'.entropy_congr
+      simp [hident.entropy_congr, add_comm, sub_left_inj, _root_.add_left_inj, hident'.entropy_congr]
 
 
 /-- Let `X,Y,X'` be independent `G`-valued random variables, with `X'` a copy of `X`,
@@ -628,7 +618,7 @@ lemma ent_of_sub_smul' {Y : Ω → G} {X' : Ω → G} [FiniteRange X] [FiniteRan
       simp only [hident'.entropy_congr, add_comm, sub_left_inj, _root_.add_right_inj]
       exact entropy_neg (hX.add hY |>.sub hX') |>.symm
     _ = _ := by
-      rw [add_comm, hident''.entropy_congr]
+      grind [hident''.entropy_congr]
 
 /-- Let `X,Y` be independent `G`-valued random variables, and let `a` be an integer. Then
   `H[X - aY] - H[X] ≤ 4 |a| d[X ; Y]`. -/
@@ -662,8 +652,7 @@ lemma ent_sub_zsmul_sub_ent_le {Y : Ω → G} [IsProbabilityMeasure μ] [Finite 
     calc
       _ ≤ d[X₁' ; μ' # Y' ; μ'] + d[X₁' ; μ' # -Y' ; μ'] := h2
       _ ≤ d[X₁' ; μ' # Y' ; μ'] + 3 * d[X₁' ; μ' # Y' ; μ'] := by
-        gcongr
-        exact rdist_of_neg_le hX₁' hY'
+        grind [rdist_of_neg_le]
       _ = _ := by ring_nf
   have h4 (a : ℤ) : H[X - (a + 1) • Y; μ] ≤ H[X₁' - a • Y'; μ'] + 4 * d[X₁' ; μ' # Y' ; μ'] := by
     calc
@@ -771,7 +760,7 @@ lemma multiDist_nonneg_of_indep [Finite G] {m : ℕ} {Ω : Type*} (hΩ : Measure
   calc
     (∑ i, H[X i]) / m ≤ (∑ i : Fin m, H[∑ i, X i]) / m:= by
       gcongr with i
-      convert max_entropy_le_entropy_sum (Finset.mem_univ i) hX h_indep
+      grind [max_entropy_le_entropy_sum]
     _ = H[∑ i, X i] := by
       simp_all
 
@@ -782,8 +771,7 @@ lemma multiDist_nonneg [Finite G] {m : ℕ} {Ω : Fin m → Type*} (hΩ : ∀ i,
     0 ≤ D[X ; hΩ] := by
   obtain ⟨A, _, μA, Y, _, h_indep, hY⟩ := independent_copies' X hX (fun i => ℙ)
   convert multiDist_nonneg_of_indep ⟨μA⟩ Y (fun i => (hY i).1) h_indep using 1
-  apply multiDist_copy
-  exact fun i => (hY i).2.symm
+  grind [multiDist_copy]
 
 /-- If `φ : {1, ..., m} → {1, ...,m}` is a bijection, then `D[X_[m]] = D[(X_φ(1), ..., X_φ(m))]`. -/
 lemma multiDist_of_perm {m : ℕ} {Ω : Fin m → Type*}
@@ -945,10 +933,7 @@ lemma multidist_ruzsa_I {m : ℕ} (hm : m ≥ 1) {Ω : Fin m → Type*} (hΩ : �
     using 1
   · congr! with j hj k hk
     exact (hX' j).2.1.symm.rdist_congr <| (hX' k).2.1.symm.comp measurable_neg
-  congr 1
-  apply multiDist_copy
-  intro i
-  exact (hX' i).2.1.symm
+  grind [multiDist_copy]
 
 /-- Let `m ≥ 2`, and let `X_[m]` be a tuple of `G`-valued random variables. Then
   `∑ j, d[X_j;X_j] ≤ 2 m D[X_[m]]`. -/
@@ -958,7 +943,7 @@ lemma multidist_ruzsa_II {m : ℕ} (hm : m ≥ 2) {Ω : Fin m → Type*} (hΩ : 
     ∑ j, d[X j # X j] ≤ 2 * m * D[X; hΩ] := by
   have claim (j k: Fin m) (hjk: j ≠ k) : d[X j # X j] ≤ 2 * d[X j # - X k] := calc
     _ ≤ d[X j # - X k] + d[-X k # X j] := rdist_triangle (hmes j) (hmes k).neg (hmes j)
-    _ = d[X j # - X k] + d[X j # -X k] := by congr 1; apply rdist_symm
+    _ = d[X j # - X k] + d[X j # -X k] := by simpa using rdist_symm
     _ = 2 * d[X j # - X k] := by ring
   replace claim := offDiag_sum_le _ _ claim
   have hm' : m ≥ 1 := by linarith
@@ -1245,8 +1230,7 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
     have hW₁_ident' : IdentDistrib (-W₁) (-∑ i, X i) := hW₁_ident.comp (u := (-·)) (by fun_prop)
     rw [IdentDistrib.rdist_congr hW₀_ident.symm hW₁_ident'.symm, IndepFun.rdist_eq _ hW₀_mes _]
     · simp only [sub_neg_eq_add]
-      rw [entropy_neg hW₁_mes]
-      linarith
+      grind [entropy_neg]
     · set S : Finset (Fin 2 × Fin m) := .map (.sectR (0:Fin 2) (Fin m)) .univ
       set S' : Finset (Fin 2 × Fin m) := .map (.sectR (1:Fin 2) (Fin m)) .univ
       have h_disjoint : Disjoint S S' := by
@@ -1425,9 +1409,7 @@ private lemma prob_nonzero_of_prod_prob_nonzero {m : ℕ}
     {S : Type*} [Finite S] [MeasurableSpace S] [MeasurableSingletonClass S]
     {Y : Fin m → Ω → S} {y : Fin m → S} (hf : ∏ i, (ℙ (Y i ⁻¹' {y i})).toReal ≠ 0) :
     ∀ i, ℙ (Y i ⁻¹' {y i}) ≠ 0 := by
-  simp only [ne_eq, Finset.prod_ne_zero_iff, Finset.mem_univ, ENNReal.toReal_eq_zero_iff, not_or,
-    forall_const, forall_and] at hf
-  simp_all
+  simp_all [ne_eq, Finset.prod_ne_zero_iff, Finset.mem_univ, ENNReal.toReal_eq_zero_iff, not_or, forall_const]
 
 /-- If `(X_i, Y_i)`, `1 ≤ i ≤ m` are independent, then
 `D[X_[m] | Y_[m]] = H[∑ i, X_i | (Y_1, ..., Y_m)] - 1/m * ∑ i, H[X_i | Y_i]`
@@ -1688,17 +1670,9 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
             unfold hΩc
             dsimp [E']
             rw [cond_cond_eq_cond_inter (hey_mes y), ← Set.iInter_inter_distrib]
-            · congr 1
-              apply Set.iInter_congr
-              intro i
-              ext ω
-              simp [and_comm]
-            apply MeasurableSet.iInter
-            intro i
-            apply MeasurableSet.preimage (.singleton _)
-            exact Measurable.comp .of_discrete (hX i)
-          · intro i
-            exact Measurable.comp .of_discrete (hX i)
+            · grind
+            measurability
+          · fun_prop
           set g : G → G × H := fun x ↦ ⟨x, π x⟩
           refine iIndepFun.comp ?_ (fun _ ↦ g) fun _ ↦ .of_discrete
           · refine h_indep.cond hY ?_ fun _ ↦ .singleton _
@@ -1706,11 +1680,9 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
             contrapose! pey
             obtain ⟨i, hi⟩ := pey
             exact Finset.prod_eq_zero (Finset.mem_univ i) hi
-        intro i
-        exact Measurable.prodMk (.comp .of_discrete (hX i)) (hY i)
+        fun_prop
       · rw [condMultiDist_eq' _ hY hpi_indep]
-        intro i
-        apply Measurable.comp .of_discrete (hX i)
+        fun_prop
       rw [condMutualInfo_eq_sum', Fintype.sum_prod_type, Finset.sum_comm]
       · congr with y
         by_cases pey : ℙ (E' y) = 0
@@ -1721,10 +1693,7 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
           simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
           apply measure_mono_null _ pey
           intro ω hω
-          simp only [Set.mem_preimage, _root_.prod_eq, comp_apply, Finset.sum_apply, _root_.map_sum,
-            Set.mem_singleton_iff, Prod.mk.injEq, Set.mem_iInter, E'] at hω ⊢
-          rw [← hω.2]
-          simp only [implies_true]
+          aesop
         have : IsProbabilityMeasure (hΩc y).volume := cond_isProbabilityMeasure pey
         rw [condMutualInfo_eq_sum' hmes, Finset.mul_sum]
         congr with x
@@ -1733,25 +1702,13 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
         congr 2
         · rw [mul_comm]
           convert! cond_mul_eq_inter (hey_mes y) ?_ _
-          · ext ω
-            simp only [Set.mem_preimage, Set.mem_singleton_iff, Prod.mk.injEq, comp_apply,
-              Finset.sum_apply, _root_.map_sum, Set.mem_inter_iff, Set.mem_iInter, E']
-            rw [and_comm]
-            apply and_congr_left
-            intro _
-            exact funext_iff
+          · aesop
           infer_instance
         unfold hΩc
         dsimp [E']
         rw [cond_cond_eq_cond_inter (hey_mes y)]
         · congr
-          ext ω
-          simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff,
-            comp_apply, Finset.sum_apply, _root_.map_sum, Prod.mk.injEq, E']
-          rw [and_comm]
-          apply and_congr_right
-          intro _
-          exact Iff.symm funext_iff
+          aesop
         exact MeasurableSet.preimage (.singleton x) hmes
       fun_prop
 
@@ -1795,13 +1752,9 @@ lemma iter_multiDist_chainRule {m : ℕ}
     · set g : G n.succ → G n.succ × G n.castSucc := fun x ↦ ⟨x, ⇑(φ n) x⟩
       convert (condMultiDist_of_inj (f := g) (fun _ ↦ hΩ) X (fun i ↦ ⇑(π n.succ) ∘ X i) _).symm
         using 3 with i
-      · ext ω
-        · dsimp [g, prod]
-        rw [hcomp n]
-        simp [g]
-      simp [Injective, g]
-    · intro _
-      exact Measurable.comp .of_discrete (hX _)
+      · aesop
+      grind [Injective]
+    · fun_prop
     set g : G ⊤ → G ⊤ × G n.castSucc := fun x ↦ ⟨x, π n.castSucc x⟩
     convert! h_indep.comp (fun _ ↦ g) _
     intro _
@@ -1908,8 +1861,8 @@ theorem multiDist_congr {G : Type*} [MeasurableSpace G] [AddCommGroup G]
     {X X' : ∀ i, Ω i → G} (hae : ∀ i, X i =ᵐ[ℙ] X' i) : D[X; hΩ] = D[X'; hΩ] := by
   unfold multiDist
   congr 3 <;> ext1 i
-  · apply MeasureTheory.Measure.map_congr (hae i)
-  apply entropy_congr (hae i)
+  · grind [MeasureTheory.Measure.map_congr]
+  grind [entropy_congr]
 
 theorem condMultiDist_of_hom {G G' S : Type*} [Fintype S]
     [MeasurableSpace G] [MeasurableSingletonClass G] [AddCommGroup G] [Finite G]
@@ -1995,7 +1948,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
   let π (d : Fin (m + 2)) : G' ⊤ →+ G' d := {
       toFun x i := π₀ d x i
       map_add' x y := by
-        ext i; by_cases hi : i.val + 1 = d <;> simp [hi, π₀, G']; simp [←Finset.sum_add_distrib]
+        ext i; by_cases hi : i.val + 1 = d <;> simp [hi, π₀, G']; simp [Finset.sum_add_distrib]
       map_zero' := by ext; simp [G', π₀]
     }
   have hπ0: π 0 = 0 := by ext _ _ z; exact Fin.elim0 z
@@ -2036,8 +1989,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
         let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {p | p.2 = i}
         let φ : (i:Fin (m + 1)) → ((_: S i) → G) → G := fun i x ↦ ∑ j, x ⟨(j,i), by grind⟩
         apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-        rw [Finset.pairwiseDisjoint_iff]
-        grind
+        grind [Finset.pairwiseDisjoint_iff]
       ext i
       convert iIndepFun.entropy_eq_add _ _ <;> try infer_instance
       · fun_prop
@@ -2045,8 +1997,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
       let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun j ↦ {(i,j)}
       let φ : (j:Fin (m + 1)) → ((_: S j) → G) → G := fun j x ↦ x ⟨(i,j), by tauto⟩
       apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-      rw [Finset.pairwiseDisjoint_iff]
-      grind
+      grind [Finset.pairwiseDisjoint_iff]
     _ = ∑ j, (H[∑ i, X ⟨i, j⟩ ] - (∑ i, H[X ⟨i, j⟩]) / ↑(m + 1)) := by
       rw [Finset.sum_sub_distrib, ←Finset.sum_div, Finset.sum_comm]
     _ = ∑ j, D[fun i ↦ X ⟨i, j⟩; fun _ ↦ hΩ] := by
@@ -2055,8 +2006,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
       let S : Fin (m + 1) → Finset (Fin (m + 1) × Fin (m + 1)) := fun i ↦ {(i,j)}
       let φ : (i:Fin (m + 1)) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
       apply h_indep.finsets_comp S _ hmes φ (by fun_prop)
-      rw [Finset.pairwiseDisjoint_iff]
-      grind
+      grind [Finset.pairwiseDisjoint_iff]
     _ = D[fun i ↦ X (i, ⊤) ; fun x ↦ hΩ] +
         ∑ j ∈ .Iio (.last _), D[fun i ↦ X ⟨i, j⟩; fun _ ↦ hΩ] := by
       convert (Finset.add_sum_erase _ _ _).symm using 3

@@ -65,7 +65,7 @@ lemma finiteKernelSupport_of_const (ν : Measure S) [FiniteSupport ν] :
     FiniteKernelSupport (Kernel.const T ν) := by
   intro t
   use ν.support
-  simp [measure_compl_support ν]
+  simp [measure_compl_support]
 
 /-- Composing a finitely supported measure with a finitely supported kernel gives a finitely
 supported kernel. -/
@@ -123,7 +123,7 @@ lemma entropy_snd_compProd_deterministic_of_injective [MeasurableSingletonClass 
 lemma entropy_map_of_injective [MeasurableSingletonClass U]
     (κ : Kernel T S) (μ : Measure T) {f : S → U} (hf : Function.Injective f) (hmes : Measurable f) :
     Hk[map κ f, μ] = Hk[κ, μ] := by
-  simp_rw [entropy, map_apply _ hmes, measureEntropy_map_of_injective _ _ hmes hf]
+  simp [entropy, map_apply, hmes, measureEntropy_map_of_injective, hf]
 
 lemma entropy_map_swap [MeasurableSingletonClass S] [MeasurableSingletonClass U]
     (κ : Kernel T (S × U)) (μ : Measure T) :
@@ -279,8 +279,7 @@ lemma entropy_compProd [Countable S] [MeasurableSingletonClass S]
   have h_ent2 : Hk[hκ.mk, μ] = Hk[κ, μ] := entropy_congr hκ.ae_eq_mk.symm
   have h_ent3 : Hk[hη.mk, μ ⊗ₘ hκ.mk] = Hk[η, μ ⊗ₘ κ] := by
     rw [h_meas_eq, entropy_congr hη.ae_eq_mk]
-  rw [← h_ent1, ← h_ent2, ← h_ent3,
-    entropy_compProd' hκ.finiteKernelSupport_mk hη.finiteKernelSupport_mk]
+  simp_all [h_ent1, h_ent2, h_ent3, entropy_compProd', hκ.finiteKernelSupport_mk, hη.finiteKernelSupport_mk]
 
 
 
@@ -339,7 +338,7 @@ lemma entropy_prodMkLeft [Countable S] [MeasurableSingletonClass S] [Countable T
     Hk[prodMkLeft S η, ν.prod μ] = Hk[η, μ] := by
   simp_rw [entropy, prodMkLeft_apply]
   rw [integral_prod]
-  swap; · exact integrable_of_finiteSupport (ν.prod μ)
+  swap; · simp [integrable_of_finiteSupport]
   simp
 
 variable [Countable S] [MeasurableSingletonClass S] [Countable T]
@@ -381,9 +380,7 @@ lemma entropy_of_map_eq_of_map {κ : Kernel T S} {η : Kernel T U}
     (h1 : η = map κ f) (h2 : κ = map η g)
     [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η μ) :
     Hk[κ, μ] = Hk[η, μ] := by
-  refine le_antisymm ?_ ?_
-  · rw [h2]; exact entropy_map_le g hη
-  · rw [h1]; exact entropy_map_le f hκ
+  grind [entropy_map_le]
 
 
 

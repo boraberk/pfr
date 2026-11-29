@@ -76,7 +76,7 @@ lemma condKernel_compProd_apply (κ : Kernel T S) [IsFiniteKernel κ]
     (x : T × S) (hx : κ x.1 {x.2} ≠ 0) :
     condKernel (κ ⊗ₖ η) x = η x := by
   ext s hs
-  convert condKernel_compProd_apply' κ η x hx hs
+  grind [condKernel_compProd_apply']
 
 lemma disintegration (κ : Kernel T (S × U)) [IsFiniteKernel κ] :
     κ = (Kernel.fst κ) ⊗ₖ (condKernel κ) := by
@@ -125,13 +125,13 @@ lemma compProd_swapLeft_prodMkLeft {α β γ : Type*} {mα : MeasurableSpace α}
     (η : Kernel α γ) [IsSFiniteKernel η] :
     κ ⊗ₖ swapLeft (prodMkLeft β η) = κ ×ₖ η := by
   ext x s hs
-  simp [compProd_apply hs, prod_apply' _ _ _ hs]
+  simp [compProd_apply, hs, prod_apply']
 
 lemma condKernel_prod_ae_eq (κ : Kernel T S) [IsFiniteKernel κ] {μ}
     (η : Kernel T U) [IsMarkovKernel η] :
     condKernel (κ ×ₖ η) =ᵐ[μ ⊗ₘ κ] prodMkRight S η := by
   simp_rw [← compProd_swapLeft_prodMkLeft]
-  exact condKernel_compProd_ae_eq _ _ _
+  simp [condKernel_compProd_ae_eq]
 
 
 lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
@@ -212,7 +212,7 @@ lemma condDistrib_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (μ
   rw [Filter.EventuallyEq, ae_iff_of_countable]
   intro x hx
   rw [Measure.map_apply hY (.singleton _)] at hx
-  exact condDistrib_apply hX hY μ x hx
+  grind [condDistrib_apply]
 
 variable [Nonempty T]
 
@@ -306,7 +306,7 @@ lemma condKernel_condDistrib_ae_eq [Nonempty S]
       μ (Z ⁻¹' {x.1} ∩ (X ⁻¹' {x.2} ∩ Y ⁻¹' A)) := by
         ring
   _ = (μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {x.2}))⁻¹ * μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {x.2} ∩ Y ⁻¹' A) := by
-        rw [ENNReal.mul_inv_cancel hx1 (measure_ne_top _ _), one_mul, Set.inter_assoc]
+        simp [ENNReal.mul_inv_cancel, hx1, measure_ne_top, one_mul, Set.inter_assoc]
 
 lemma swap_condDistrib_ae_eq (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -322,9 +322,7 @@ lemma swap_condDistrib_ae_eq (hX : Measurable X) (hY : Measurable Y) (hZ : Measu
     rw [← Prod.eta x, Prod.swap_prod_mk, Prod.mk_inj, Prod.mk_inj, and_comm]
   rw [condDistrib_apply' hY (hX.prodMk hZ) _ _ _ hA]
   swap; · rwa [Measure.map_apply (hZ.prodMk hX) (.singleton _), ← h_swap] at hx
-  rw [condDistrib_apply' hY (hZ.prodMk hX) _ _ _ hA]
-  swap; · rwa [Measure.map_apply (hZ.prodMk hX) (.singleton _)] at hx
-  simp_all
+  simp_all [condDistrib_apply', hY, hZ.prodMk, hX, hA, Measure.map_apply]
 
 lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -486,7 +484,7 @@ lemma _root_.MeasureTheory.Measure.ae_of_compProd_eq_zero {α β : Type*}
     unfold t
     rwa [measure_toMeasurable]
   rw [Measure.compProd_apply (measurableSet_toMeasurable _ _), lintegral_eq_zero_iff] at ht
-  swap; · exact measurable_kernel_prodMk_left (measurableSet_toMeasurable _ _)
+  swap; · simp [measurable_kernel_prodMk_left, measurableSet_toMeasurable]
   filter_upwards [ht] with a ha
   exact measure_mono_null (fun y hy ↦ subset_toMeasurable (μ ⊗ₘ κ) s hy) ha
 
@@ -586,10 +584,9 @@ lemma AEFiniteKernelSupport.ae_eq_mk
   rcases isEmpty_or_nonempty S with hS | hS
   · filter_upwards with x
     ext s
-    simp [Set.eq_empty_of_isEmpty s]
+    simp [Set.eq_empty_of_isEmpty]
   filter_upwards [hκ] with t ht
-  classical
-  rw [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply, ite_eq_left (by omega)]
+  simp_all [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply, ite_eq_left]
 
 instance AEFiniteKernelSupport.isMarkovKernel_mk
     {κ : Kernel T S} [IsMarkovKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
@@ -653,8 +650,8 @@ lemma FiniteKernelSupport.map [MeasurableSingletonClass U]
       grind
     · apply MeasurableSet.compl
       apply Set.Finite.measurableSet
-      exact Finset.finite_toSet (Finset.image f A)
-  · simp [map_of_not_measurable _ hf]
+      grind [Finset.finite_toSet]
+  simp [map_of_not_measurable, hf]
 
 lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {μ : Measure T}
     (hκ : AEFiniteKernelSupport κ μ) {f : S → U} :
@@ -668,8 +665,8 @@ lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {
       grind
     · apply MeasurableSet.compl
       apply Set.Finite.measurableSet
-      exact Finset.finite_toSet (Finset.image f A)
-  · simp [map_of_not_measurable _ hf]
+      grind [Finset.finite_toSet]
+  simp [map_of_not_measurable, hf]
 
 /-- comaps preserve finite kernel support. -/
 lemma FiniteKernelSupport.comap {κ : Kernel T S} (hκ : FiniteKernelSupport κ)
@@ -763,8 +760,7 @@ lemma AEFiniteKernelSupport.prod {κ : Kernel T S} {η : Kernel T U}
     AEFiniteKernelSupport (κ ×ₖ η) μ := by
   filter_upwards [hκ, hη] with x ⟨A, hκA⟩ ⟨B, hηB⟩
   use A ×ˢ B
-  rw [Finset.coe_product, Set.compl_prod_eq_union, prod_apply, measure_union_null_iff,
-    Measure.prod_prod, Measure.prod_prod, hκA, hηB, zero_mul, mul_zero, and_self]
+  simp_all [Finset.coe_product, Set.compl_prod_eq_union, prod_apply, measure_union_null_iff, Measure.prod_prod, hκA]
 
 /-- Composition-product preserves finite kernel support -/
 lemma FiniteKernelSupport.compProd [MeasurableSingletonClass S] [MeasurableSingletonClass U]

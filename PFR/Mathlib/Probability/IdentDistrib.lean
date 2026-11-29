@@ -130,19 +130,16 @@ theorem IdentDistrib.iprodMk {I : Type*} [Finite I] {F : I → Ω → β} {F' : 
     IdentDistrib (fun x i ↦ F i x) (fun x i ↦ F' i x) μ ν where
   aemeasurable_fst := by
     apply AEMeasurable.piMk
-    intro i; exact (hFF' i).aemeasurable_fst
+    grind [aemeasurable_fst]
   aemeasurable_snd := by
     apply AEMeasurable.piMk
-    intro i; exact (hFF' i).aemeasurable_snd
+    grind [aemeasurable_snd]
   map_eq := by
     cases nonempty_fintype I
     rw [iIndepFun_iff_map_fun_eq_pi_map] at h h'
-    · rw [h,h']
-      congr
-      ext i : 1
-      exact (hFF' i).map_eq
-    · intro i; exact (hFF' i).aemeasurable_snd
-    intro i; exact (hFF' i).aemeasurable_fst
+    · grind [map_eq]
+    · grind [aemeasurable_snd]
+    grind [aemeasurable_fst]
 
 variable [Mul β] [MeasurableMul₂ β] [IsFiniteMeasure μ] [IsFiniteMeasure ν] in
 @[to_additive]

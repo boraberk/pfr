@@ -281,8 +281,7 @@ theorem iIndepFun.ae_eq {ι : Type*} {β : ι → Type*}
       simp only [hi, forall_const]
       constructor
       · tauto
-      rw [← hFE]
-      exact Filter.EventuallyEq.preimage (hfg i) F
+      grind [Filter.EventuallyEq.preimage]
     use ∅
     tauto
   classical
@@ -297,7 +296,6 @@ theorem iIndepFun.ae_eq {ι : Type*} {β : ι → Type*}
     intro i hi
     exact (hE''' i hi).symm
   apply Finset.prod_congr rfl
-  intro i hi
-  exact measure_congr (hE''' i hi).symm
+  grind [measure_congr]
 
 end ProbabilityTheory
