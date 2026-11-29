@@ -40,7 +40,30 @@ lemma setRuzsaDist_nonneg (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempt
   rw [setRuzsaDist_eq_rdist hUA_unif hUB_unif hUA_mes hUB_mes]
   exact rdist_nonneg hUA_mes hUB_mes
 
+/-- Ruzsa distance between sets is symmetric. -/
+lemma setRuzsaDist_symm (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempty A] [Nonempty B] :
+    dᵤ[A # B] = dᵤ[B # A] := by
+  obtain ⟨Ω, mΩ, UA, hμ, hUA_mes, hUA_unif, -, -⟩ :=
+    exists_isUniform_measureSpace' A hA .of_subtype
+  obtain ⟨Ω', mΩ', UB, hμ', hUB_mes, hUB_unif, -, -⟩ :=
+    exists_isUniform_measureSpace' B hB .of_subtype
+  rw [setRuzsaDist_eq_rdist hUA_unif hUB_unif hUA_mes hUB_mes,
+    setRuzsaDist_eq_rdist hUB_unif hUA_unif hUB_mes hUA_mes]
+  exact rdist_symm
 
+/-- Ruzsa distance between sets obeys the triangle inequality. -/
+lemma setRuzsaDist_triangle (A B C : Set G) [hA : Finite A] [hB : Finite B] [hC : Finite C]
+    [Nonempty A] [Nonempty B] [Nonempty C] : dᵤ[A # C] ≤ dᵤ[A # B] + dᵤ[B # C] := by
+  obtain ⟨ Ω, mΩ, UA, hμ, hUA_mes, hUA_unif, -, hUA_fin ⟩ :=
+    exists_isUniform_measureSpace' A hA .of_subtype
+  obtain ⟨ Ω', mΩ', UB, hμ', hUB_mes, hUB_unif, -, hUB_fin ⟩ :=
+    exists_isUniform_measureSpace' B hB .of_subtype
+  obtain ⟨ Ω'', mΩ'', UC, hμ'', hUC_mes, hUC_unif, -, hUC_fin ⟩ :=
+    exists_isUniform_measureSpace' C hC .of_subtype
+  rw [setRuzsaDist_eq_rdist hUA_unif hUB_unif hUA_mes hUB_mes,
+    setRuzsaDist_eq_rdist hUB_unif hUC_unif hUB_mes hUC_mes,
+    setRuzsaDist_eq_rdist hUA_unif hUC_unif hUA_mes hUC_mes]
+  exact rdist_triangle hUA_mes hUB_mes hUC_mes
 
 /-- Ruzsa distance between sets is translation invariant. -/
 lemma setRuzsaDist_add_const (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempty A] [Nonempty B]
