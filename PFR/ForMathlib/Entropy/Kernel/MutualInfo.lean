@@ -137,12 +137,6 @@ variable [Countable S] [Countable T]
 
 variable [Countable U]
 
-lemma mutualInfo_eq_fst_sub [Nonempty S] {κ : Kernel T (S × U)} [IsZeroOrMarkovKernel κ]
-    {μ : Measure T} [IsZeroOrProbabilityMeasure μ] [FiniteSupport μ]
-    (hκ : AEFiniteKernelSupport κ μ) :
-    Ik[κ, μ] = Hk[fst κ, μ] - Hk[condKernel (swapRight κ), μ ⊗ₘ (snd κ)] := by
-  rw [mutualInfo, chain_rule' hκ]
-  ring
 
 @[simp]
 lemma mutualInfo_prod {κ : Kernel T S} {η : Kernel T U}
@@ -164,13 +158,6 @@ lemma mutualInfo_eq_snd_sub [Nonempty U]
   rw [mutualInfo, chain_rule hκ]
   ring
 
-lemma entropy_condKernel_le_entropy_fst [Nonempty S]
-    (κ : Kernel T (S × U)) [IsZeroOrMarkovKernel κ]
-    (μ : Measure T) [IsZeroOrProbabilityMeasure μ] [FiniteSupport μ]
-    (hκ : AEFiniteKernelSupport κ μ) :
-    Hk[condKernel (swapRight κ), μ ⊗ₘ (snd κ)] ≤ Hk[fst κ, μ] := by
-  rw [← sub_nonneg, ← mutualInfo_eq_fst_sub hκ]
-  exact mutualInfo_nonneg hκ
 
 lemma entropy_condKernel_le_entropy_snd [Nonempty U]
     {κ : Kernel T (S × U)} [IsZeroOrMarkovKernel κ]

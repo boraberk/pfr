@@ -46,14 +46,6 @@ lemma iIndepFun.inv (h : iIndepFun f μ) : iIndepFun (update f i (f i)⁻¹) μ 
   · subst hj; simp [measurable_inv]
   · simp [hj, measurable_id]
 
-/-- If `f` is a family of mutually independent random variables, `(S j)ⱼ` are pairwise disjoint
-finite index sets, then the tuples formed by `f i` for `i ∈ S j` are mutually independent,
-when seen as a family indexed by `J`. -/
-lemma iIndepFun.finsets {f : ∀ i, Ω → β i} {J : Type*}
-    (S : J → Finset ι) (h_disjoint : Set.PairwiseDisjoint Set.univ S)
-    (hf_Indep : iIndepFun f μ) (hf_meas : ∀ i, Measurable (f i)) :
-    iIndepFun (fun (j : J) ↦ fun a (i : S j) ↦ f i a) μ :=
-  Kernel.iIndepFun.finsets S h_disjoint hf_Indep hf_meas
 
 /-- If `f` is a family of mutually independent random variables, `(S j)ⱼ` are pairwise disjoint
 finite index sets, and `φ j` is a function that maps the tuple formed by `f i` for `i ∈ S j` to a
@@ -67,14 +59,6 @@ lemma iIndepFun.finsets_comp {f : ∀ i, Ω → β i} {J : Type*}
     iIndepFun (fun (j : J) ↦ fun a ↦ φ j (fun (i : S j) ↦ f i a)) μ :=
   (Kernel.iIndepFun.finsets S h_disjoint hf_Indep hf_meas).comp φ hφ
 
-/-- Tuples with pairwise disjoint coordinate ranges are independent.
-Coordinate types may be infinite, and repeated coordinates within each block are allowed. -/
-lemma iIndepFun.blocks {f : ∀ i, Ω → β i} {J : Type*} {K : J → Type*}
-    (S : ∀ j, K j → ι)
-    (hS : Pairwise fun j j' ↦ Disjoint (Set.range (S j)) (Set.range (S j')))
-    (hf : iIndepFun f μ) (hmeas : ∀ i, Measurable (f i)) :
-    iIndepFun (fun j a k ↦ f (S j k) a) μ :=
-  Kernel.iIndepFun.blocks S hS hf hmeas
 
 
 lemma iIndepFun.finsetSum [MeasurableSpace β'] [AddCommMonoid β'] [MeasurableAdd₂ β']
@@ -200,15 +184,7 @@ variable {ι Ω : Type*} {κ : ι → Type*} {α : ∀ i, κ i → Type*} [Measu
 variable [Fintype ι] [∀ i, Fintype (κ i)]
 
 
-@[to_additive]
-lemma _root_.Finset.prod_univ_prod {β : Type*} [CommMonoid β] (f : ∀ i, κ i → β) :
-    (∏ ij : (i : ι) × κ i, f ij.1 ij.2) = (∏ i : ι, ∏ j : κ i, f i j) := by
-  rw [← Finset.univ_sigma_univ, Finset.prod_sigma]
 
-@[to_additive]
-lemma _root_.Finset.prod_univ_prod' {β : Type*} [CommMonoid β] (f : ((i : ι) × κ i) → β) :
-    (∏ ij : (i : ι) × κ i, f ij) = (∏ i : ι, ∏ j : κ i, f ⟨i, j⟩) := by
-  rw [← Finset.univ_sigma_univ, Finset.prod_sigma]
 
 variable {ι : Type*} {κ : ι → Type*} [∀ i, Finite (κ i)]
   {α : ∀ i, κ i → Type*} {f : ∀ i j, Ω → α i j} [m : ∀ i j, MeasurableSpace (α i j)]

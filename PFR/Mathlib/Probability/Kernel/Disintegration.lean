@@ -684,15 +684,6 @@ lemma local_support_of_finiteKernelSupport
   use t
 
 
-/-- Deterministic kernels have finite kernel support. -/
-lemma FiniteKernelSupport.deterministic [Countable S] [Countable T]
-    [MeasurableSingletonClass S] [MeasurableSingletonClass T] [MeasurableSingletonClass U]
-    (f : T × S → U) :
-    FiniteKernelSupport (deterministic f .of_discrete) := by
-  intro (t, s)
-  use {f (t, s)}
-  rw [Kernel.deterministic_apply' (by measurability) _ (by measurability)]
-  simp
 
 /-- maps preserve finite kernel support. -/
 lemma FiniteKernelSupport.map [MeasurableSingletonClass U]
@@ -806,13 +797,6 @@ lemma aefiniteKernelSupport_of_cond {κ : Kernel T (S × U)} [hU : Nonempty U]
   rw [← hsyx]
   exact h s
 
-/-- Swapping a kernel right preserves finite kernel support. -/
-lemma FiniteKernelSupport.swapRight
-    [MeasurableSingletonClass S] [MeasurableSingletonClass U]
-    {κ : Kernel T (S × U)} (hκ : FiniteKernelSupport κ) :
-    FiniteKernelSupport (swapRight κ) := by
-  rw [swapRight_eq]
-  apply hκ.map
 
 lemma AEFiniteKernelSupport.swapRight {κ : Kernel T (S × U)} {μ : Measure T}
     [MeasurableSingletonClass S] [MeasurableSingletonClass U]

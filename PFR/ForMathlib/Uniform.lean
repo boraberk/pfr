@@ -101,11 +101,6 @@ lemma exists_isUniform_measureSpace' {S : Type uS} [MeasurableSpace S]
 /-- A uniform random variable on H almost surely takes values in H. -/
 lemma IsUniform.ae_mem (h : IsUniform H X μ) : ∀ᵐ ω ∂μ, X ω ∈ H := h.measure_preimage_compl
 
-/-- Uniform random variables only exist for non-empty sets H. -/
-lemma IsUniform.nonempty {H : Finset S} (h : IsUniform H X μ) [hμ : NeZero μ] : H.Nonempty := by
-  rcases Finset.eq_empty_or_nonempty H with rfl|h'
-  · simpa [hμ.out] using h.measure_preimage_compl
-  · exact h'
 
 /-- A "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measure_preimage_of_nmem (h : IsUniform H X μ) {s : S} (hs : s ∉ H) :

@@ -79,11 +79,6 @@ lemma identDistrib_comp_left {i : δ → α} (hi : MeasurableEmbedding i) (hi' :
   aemeasurable_snd := hf.aemeasurable
   map_eq := by rw [← Measure.map_map hf hi.measurable, hi.map_comap, restrict_eq_self_of_ae_mem hi']
 
-/-- A function is identically distributed to itself composed with a measurable embedding of conull
-range. -/
-lemma identDistrib_comp_right {i : δ → α} (hi : MeasurableEmbedding i) (hi' : ∀ᵐ a ∂μ, a ∈ range i)
-    (hf : Measurable f) : IdentDistrib f (f ∘ i) μ (μ.comap i) :=
-  (identDistrib_comp_left hi hi' hf).symm
 
 -- TODO: Can we get rid of the measurability assumption in the following two?
 -- https://leanprover.zulipchat.com/#narrow/stream/217875-Is-there-code-for-X.3F/topic/docs.23MeasureTheory.2EMeasure.2Emap_map
@@ -93,11 +88,6 @@ lemma IdentDistrib.comp_left {i : δ → α} (hi : MeasurableEmbedding i) (hi' :
     (hf : Measurable f) (hfg : IdentDistrib f g μ ν) : IdentDistrib (f ∘ i) g (μ.comap i) ν :=
   (identDistrib_comp_left hi hi' hf).trans hfg
 
-/-- Composing identically distributed functions with a measurable embedding of conull range
-gives identically distributed functions. -/
-lemma IdentDistrib.comp_right {i : δ → β} (hi : MeasurableEmbedding i) (hi' : ∀ᵐ a ∂ν, a ∈ range i)
-    (hg : Measurable g) (hfg : IdentDistrib f g μ ν) : IdentDistrib f (g ∘ i) μ (ν.comap i) :=
-  hfg.trans <| identDistrib_comp_right hi hi' hg
 
 lemma _root_.MeasureTheory.MeasurePreserving.identDistrib {α β γ : Type*} {X : β → γ} {f : α → β}
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] {μ : Measure α}

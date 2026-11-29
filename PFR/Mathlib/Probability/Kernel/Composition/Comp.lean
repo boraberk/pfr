@@ -146,13 +146,6 @@ lemma swapRight_deleteRight_reverse (κ : Kernel α (β × γ × δ)) :
     map_map _ (by fun_prop) (by fun_prop)]
   rfl
 
-/-- Reversing preserves finite kernel support -/
-lemma FiniteKernelSupport.reverse
-    [MeasurableSingletonClass α] [MeasurableSingletonClass β] [MeasurableSingletonClass γ]
-    {κ : Kernel T (α × β × γ)} (hκ : FiniteKernelSupport κ) :
-    FiniteKernelSupport (reverse κ) := by
-  rw [reverse_eq]
-  apply hκ.map
 
 lemma AEFiniteKernelSupport.reverse
     [MeasurableSingletonClass S] [MeasurableSingletonClass β] [MeasurableSingletonClass γ]
