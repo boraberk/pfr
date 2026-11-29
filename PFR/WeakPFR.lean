@@ -787,10 +787,6 @@ def WeakPFRAsymmConclusion (A B : Set G) : Prop :=
   log ((Nat.card A * Nat.card B) / (Nat.card A' * (Nat.card B'))) ≤ 34 * dᵤ[A # B] ∧
   max (AffineSpace.finrank ℤ A') (AffineSpace.finrank ℤ B') ≤ (40 / log 2) * dᵤ[A # B]
 
-/-- The property of two sets A,B of a group G not being contained in cosets of the same proper
-subgroup. -/
-def not_in_coset {G : Type*} [AddCommGroup G] (A B : Set G) : Prop :=
-  AddSubgroup.closure ((A - A) ∪ (B - B)) = ⊤
 
 /-- In fact one has equality here, but this is trickier to prove and not needed for the argument. -/
 lemma dimension_of_shift {G : Type*} [AddCommGroup G] {H : AddSubgroup G}
