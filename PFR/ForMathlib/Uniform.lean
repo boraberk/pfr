@@ -156,7 +156,7 @@ lemma IsUniform.measure_preimage {H : Finset S} (h : IsUniform H X μ) (hX : Mea
   _ = μ univ * ∑ __ ∈ (H' ∩ H).toFinite.toFinset, (1 : ENNReal) / Nat.card H := by
     rewrite [← sum_measure_preimage_singleton _ (by measurability), Finset.mul_sum]
     refine Finset.sum_congr rfl (fun _ hx ↦ ?_)
-    rw [mul_one_div, h.measure_preimage_of_mem hX ((Finite.mem_toFinset _).mp hx).2]
+    rw [mul_one_div, h.measure_preimage_of_mem hX (by simp_all)]
   _ = (μ univ) * (Nat.card (H' ∩ H).Elem) / Nat.card H := by
     rw [Finset.sum_const, Nat.card_eq_card_finite_toFinset, nsmul_eq_mul, ← mul_assoc, mul_one_div]
 
@@ -201,8 +201,8 @@ lemma IsUniform.restrict {H : Set S} (h : IsUniform H X μ) (hX : Measurable X) 
     IsUniform (H' ∩ H) X (μ[|X ⁻¹' H']) where
   eq_of_mem := fun x hx y hy ↦ by
     simp only [cond, smul_apply, smul_eq_mul]
-    rw [μ.restrict_eq_self (preimage_mono (singleton_subset_iff.mpr hx.1)),
-      μ.restrict_eq_self (preimage_mono (singleton_subset_iff.mpr hy.1)), h.eq_of_mem hx.2 hy.2]
+    rw [μ.restrict_eq_self (by grind),
+      μ.restrict_eq_self (by grind), h.eq_of_mem hx.2 hy.2]
   measure_preimage_compl := by
     rewrite [← nonpos_iff_eq_zero, Set.compl_inter, Set.preimage_union]
     calc
@@ -254,7 +254,7 @@ lemma isUniform_iff_map_eq_uniformOn [Finite H] {Ω : Type*} [mΩ : MeasurableSp
   · intro h_unif
     ext A hA
     let Hf := H.toFinite.toFinset
-    have h_unif': IsUniform Hf U μ := (Set.Finite.coe_toFinset H.toFinite).symm ▸ h_unif
+    have h_unif': IsUniform Hf U μ := by aesop
     let AHf := (A ∩ H).toFinite.toFinset
     rw [uniformOn_apply ‹_›, ← MeasureTheory.Measure.tsum_indicator_apply_singleton _ _ hA]
     classical

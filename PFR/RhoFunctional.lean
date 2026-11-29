@@ -45,7 +45,7 @@ lemma map_prod_uniformOn_ne_zero {y : G} (hA : A.Nonempty)
     isProbabilityMeasure_uniformOn A.finite_toSet hA
   have h_indep : IndepFun Prod.fst Prod.snd (μ.prod ν) := ProbabilityTheory.indepFun_fst_snd
   rw [h_indep.map_add_singleton_eq_sum measurable_fst measurable_snd,
-    Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ by simp)] at h
+    Finset.sum_eq_zero_iff_of_nonneg (by simp)] at h
   specialize h a (Finset.mem_univ a)
   have : (Measure.map Prod.snd (μ.prod ν)) {a} ≠ 0 := by
     simp [Measure.map_snd_prod, ν, uniformOn_apply_singleton_of_mem (by omega) A.finite_toSet]
@@ -176,7 +176,7 @@ private lemma rhoMinus_continuous_aux1 (hA : A.Nonempty)
   have Z := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ this
     (f := Prod.fst + Prod.snd) C
   have M (x : G) (hx : ((μ₀.prod PA).map (Prod.fst + Prod.snd)) {x} = 0) : μ.map X {x} = 0 :=
-    habs _ <| by simp_all
+    by simp_all
   have T := tendsto_KLDiv_id_right (X := X) (μ := μ) (G := G) Z M
   have : KL[X ; μ # id ; Measure.map (Prod.fst + Prod.snd) (μ₀.toMeasure.prod (uniformOn ↑A))]
       = KL[X ; μ # Prod.fst + Prod.snd ; (μ₀.toMeasure.prod (uniformOn ↑A))] := by
@@ -300,7 +300,7 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
     _ ≤ μ'.toMeasure.real {g} * |log (m.real {g})| := by
       bound
     _ ≤ ∑ g, ((μ' : Measure G) {g}).toReal * |log (m.real {g})| := by
-      apply Finset.single_le_sum (a := g) (fun i hi ↦ by positivity) (Finset.mem_univ g)
+      apply Finset.single_le_sum (a := g) (by bound) (Finset.mem_univ g)
     _ = ∑ g, ((μ' : Measure G) {g}).toReal * (-log (m.real {g})) := by
       grind
     _ = KL[id ; μ' # Prod.fst + Prod.snd ; ν.prod (uniformOn A)] + H[id ; (μ' : Measure G)] := by
@@ -406,7 +406,7 @@ lemma exists_mem_card_inter_add (H : AddSubgroup G) {A : Set G} (hA : A.Nonempty
   have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) := by
     apply Nonempty.to_subtype
     refine ⟨t, ht, ?_⟩
-    exact mem_vadd_set.2 ⟨0, zero_mem H, by simp⟩
+    exact mem_vadd_set.2 (by bound)
   refine ⟨Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G), Nat.card_pos, ?_⟩
   simp
 
@@ -418,7 +418,7 @@ lemma exists_card_inter_add_eq_sSup (H : AddSubgroup G) {A : Set G} (hA : A.None
   set k := sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G}
   rcases exists_mem_card_inter_add H hA with ⟨n, n_pos, hn⟩
   have : k ∈ {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} :=
-    Nat.sSup_mem ⟨n, hn⟩ bddAbove_card_inter_add
+    Nat.sSup_mem (by tauto) bddAbove_card_inter_add
   rcases this with ⟨t, ht⟩
   have : 0 < Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) := by
     apply lt_of_lt_of_le n_pos
@@ -545,7 +545,7 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
   · rw [mapU]
     apply uniformOn_apply_singleton_of_not_mem (fun yH ↦ ?_)
     rw [h_indep.map_add_singleton_eq_sum measurable_fst measurable_snd,
-      Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ by simp), Measure.map_snd_prod,
+      Finset.sum_eq_zero_iff_of_nonneg (by simp), Measure.map_snd_prod,
       Measure.map_fst_prod] at h
     specialize h (t + v)
     simp only [Finset.mem_univ, measure_univ, one_smul,
@@ -675,7 +675,7 @@ lemma rho_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G} {U : Ω → 
     _ = |H[U ; μ] - log (Nat.card A)| := by simp [hunif.entropy_eq', toFinite, hU]
     _ = |ρ⁺[U ; μ # A] - ρ⁻[U ; μ # A]| := by grind [rhoPlus]
     _ ≤ ρ⁺[U ; μ # A] + ρ⁻[U ; μ # A] :=
-      (abs_sub _ _).trans_eq (by grind)
+      by grind
     _ = 2 * ρ[U ; μ # A] := by grind [rho]
     _ ≤ 2 * r := by linarith
   refine ⟨t, ?_, ?_, ?_⟩
@@ -872,13 +872,13 @@ lemma condRho_eq_of_identDistrib {S : Type*} [MeasurableSpace S] [MeasurableSing
   apply rho_eq_of_identDistrib
   refine ⟨hY.aemeasurable, hY'.aemeasurable, ?_⟩
   ext s hs
-  rw [map_apply hY hs, map_apply hY' hs, cond_apply (hW (.singleton _)),
-    cond_apply (hW' (.singleton _)), M]
+  rw [map_apply hY hs, map_apply hY' hs, cond_apply (by aesop),
+    cond_apply (by aesop), M]
   congr
   have E : W ⁻¹' {g} ∩ Y ⁻¹' s = (⟨Y, W⟩) ⁻¹' (s ×ˢ {g}) := by ext; aesop
   have F : W' ⁻¹' {g} ∩ Y' ⁻¹' s = (⟨Y', W'⟩) ⁻¹' (s ×ˢ {g}) := by ext; aesop
-  rw [E, F, ← map_apply (by fun_prop) (hs.prod (.singleton _)),
-    ← map_apply (by fun_prop) (hs.prod (.singleton _)), h.map_eq]
+  rw [E, F, ← map_apply (by fun_prop) (by measurability),
+    ← map_apply (by fun_prop) (by measurability), h.map_eq]
 
 /-- $$ \rho^-(X|Z) \leq \rho^-(X) + \bbH[X] - \bbH[X|Z]$$ -/
 lemma condRhoMinus_le [IsZeroOrProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
@@ -962,7 +962,7 @@ lemma condRho_prod_eq_sum [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace
       rw [measureReal_def, measureReal_def, Measure.restrict_apply]
       bound
   · congr 1
-    rw [A, cond_cond_eq_cond_inter' (hT (.singleton _)) (hZ (.singleton _)), Set.inter_comm]
+    rw [A, cond_cond_eq_cond_inter' (by aesop) (by aesop), Set.inter_comm]
     finiteness
 
 /-- $$ \rho(X|Z) \leq \rho(X) + \frac{1}{2}( \bbH[X] - \bbH[X|Z])$$, conditional version -/
@@ -1756,7 +1756,7 @@ lemma dist_of_min_eq_zero' (hA : A.Nonempty) (hη' : η < 1 / 8) : d[X₁ # X₂
     gcongr
     have : 0 ≤ D := sub_nonneg_of_le (I_one_le hη h_min h₁ h₂ h_indep hX₁ hX₂ hX₁' hX₂' hA)
     apply mul_nonneg _ this
-    exact div_nonneg (by linarith) (by linarith)
+    exact by bound
   have : k ≤ 0 := by nlinarith
   grind [rdist_nonneg]
 
@@ -1795,7 +1795,7 @@ lemma phiMinimizer_exists_rdist_eq_zero (hA : A.Nonempty) :
   let : TopologicalSpace G := (⊥ : TopologicalSpace G)
   have : DiscreteTopology G := ⟨rfl⟩
   -- The limiting pair of measures will be the desired minimizer.
-  rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (fun n ↦ mem_univ _)
+  rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (by simp)
     with ⟨ν, -, φ, φmono, hν⟩
   have φlim : Tendsto φ atTop atTop := φmono.tendsto_atTop
   let M : MeasureSpace (G × G) := ⟨ν⟩
@@ -1804,7 +1804,7 @@ lemma phiMinimizer_exists_rdist_eq_zero (hA : A.Nonempty) :
   -- check that it is indeed a minimizer, as a limit of minimizers.
   · intro Ω' mΩ' X' Y' hP hX' hY'
     have I n : phi Prod.fst Prod.snd (u n) A (μ n) ≤ phi X' Y' (u n) A ℙ :=
-      hμ n _ _ _ _ hP hX' hY'
+      by tauto
     have L1 : Tendsto (fun n ↦ phi Prod.fst Prod.snd (u (φ n)) A (μ (φ n))) atTop
         (𝓝 (phi Prod.fst Prod.snd (1/8) A ν)) := by
       apply Tendsto.add
@@ -1815,13 +1815,13 @@ lemma phiMinimizer_exists_rdist_eq_zero (hA : A.Nonempty) :
       · apply tendsto_rho_probabilityMeasure continuous_snd hA hν
     have L2 : Tendsto (fun n ↦ phi X' Y' (u (φ n)) A ℙ) atTop (𝓝 (phi X' Y' (1/8) A ℙ)) :=
       Tendsto.const_add _ (Tendsto.mul_const _ (u_lim.comp φlim))
-    exact le_of_tendsto_of_tendsto' L1 L2 (fun n ↦ I _)
+    exact le_of_tendsto_of_tendsto' L1 L2 (by simp_all)
   -- check that it has zero Rusza distance, as a limit of a sequence at zero Rusza distance.
   · -- The minimizer associated to `uₙ` is at zero Rusza distance of itself, by
     -- lemma `tau_strictly_decreases'`.
     have I0 n : d[Prod.fst ; μ n # Prod.snd ; μ n] = 0 := by
       let M : MeasureSpace (G × G) := ⟨μ n⟩
-      apply dist_of_min_eq_zero (u_mem n).1 (hμ n) measurable_fst measurable_snd hA (u_mem n).2
+      apply dist_of_min_eq_zero (by simp_all) (hμ n) measurable_fst measurable_snd hA (by simp_all)
     have : Tendsto (fun x ↦ d[Prod.fst ; μ (φ x) # Prod.snd ; μ (φ x)]) atTop
         (𝓝 d[@Prod.fst G G # @Prod.snd G G]) := by
       apply tendsto_rdist_probabilityMeasure continuous_fst continuous_snd hν
@@ -1883,12 +1883,12 @@ lemma better_PFR_conjecture_aux0 {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
   have A_fin : Finite A := by infer_instance
   classical
   let mG : MeasurableSpace G := ⊤
-  have : MeasurableSingletonClass G := ⟨fun _ ↦ trivial⟩
+  have : MeasurableSingletonClass G := by infer_instance
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
     PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA
   let A' := A.toFinite.toFinset
   have h₀A' : Finset.Nonempty A' := by simpa [A', Finset.Nonempty]
-  have hAA' : A' = A := Finite.coe_toFinset (toFinite A)
+  have hAA' : A' = A := by aesop
   rcases exists_isUniform_measureSpace A' h₀A' with ⟨Ω₀, mΩ₀, UA, hP₀, UAmeas, UAunif, -⟩
   rw [hAA'] at UAunif
   have hadd_sub : A + A = A - A := by ext; simp [Set.mem_add, Set.mem_sub, ZModModule.sub_eq_add]

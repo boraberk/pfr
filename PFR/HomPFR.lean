@@ -48,7 +48,7 @@ lemma goursat (H : Submodule (ZMod 2) (G × G')) :
         let x : H := { val := x, property := hx }
         · constructor
           · grind
-          · exact Set.mem_of_eq_of_mem (hf x).2.symm (f x).2.property
+          · exact Set.mem_of_eq_of_mem (by aesop) (f x).2.property
       · intro hx
         · let x₁ : S₁ := { val := x.1, property := hx.1 }
           let x₂ : S₂ := { val := x.2 - φ x.1, property := hx.2 }
@@ -80,7 +80,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
       · aesop
       · simp only [singleton_prod, mem_image, Prod.mk.injEq, true_and,
           exists_eq_right, Prod.mk_sub_mk, sub_zero]
-        exact ⟨hS a.1 a'.1,
+        exact ⟨(by tauto),
           by rw [← Prod.fst_add, ha.2, ha'.2, sub_sub, ← Prod.snd_add, haa', sub_sub_self]⟩
     have hB_card : Nat.card B ≤ Nat.card S * Nat.card A :=
       natCard_sub_le.trans_eq <| by simp [mul_comm, Set.card_singleton_prod]
@@ -105,7 +105,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
       have := image_mono (f := Prod.fst) hAcH
       rw [← AddHom.coe_fst, Set.image_add, AddHom.coe_fst, image_fst_graphOn] at this
       rw [← h_fstH]
-      exact this (mem_univ g)
+      exact by tauto
     apply_fun Nat.card at hG_cover
     rw [Nat.card_coe_set_eq, Set.ncard_univ] at hG_cover
     rw [hG_cover]
@@ -157,5 +157,5 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         norm_num
     exact_mod_cast this
   · intro g
-    specialize this (⟨g, by simp⟩ : (g, f g) ∈ A)
+    specialize this (by tauto)
     grind [mem_iUnion]

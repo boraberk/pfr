@@ -116,15 +116,15 @@ lemma independent_copies'_finiteRange {I : Type u} [Finite I] {α : I → Type u
     ∀ i : I, Measurable (X' i) ∧ IdentDistrib (X' i) (X i) μA (μ i) ∧ FiniteRange (X' i) := by
   cases nonempty_fintype I
   obtain ⟨A, mA, μA, X', ⟨hμA, hindep, hident⟩⟩ := independent_copies' X hX μ
-  set h := fun i ↦ (identDistrib_of_finiteRange ((hident i).1) (hident i).2.symm)
+  set h := fun i ↦ (identDistrib_of_finiteRange (by simp_all) (hident i).2.symm)
   choose X'' hX'' using h
   refine ⟨A, mA, μA, X'', hμA, ?_, ?_⟩
   · apply hindep.ae_eq
     intro i
     exact (hX'' i).2.2.symm
   intro i
-  refine ⟨(hX'' i).1, ?_, (hX'' i).2.1⟩
-  exact .trans (.of_ae_eq (hX'' i).1.aemeasurable (hX'' i).2.2) (hident i).2
+  refine ⟨(by simp_all), ?_, (by simp_all)⟩
+  exact .trans (.of_ae_eq (hX'' i).1.aemeasurable (by simp_all)) (hident i).2
 
 /-
   have : Nonempty α := μ.nonempty_of_neZero.map X

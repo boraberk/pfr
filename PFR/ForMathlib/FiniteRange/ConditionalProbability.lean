@@ -25,7 +25,7 @@ lemma sum_meas_smul_cond_fiber' {X : Ω → α} (hX : Measurable X) [finX : Fini
       simp_rw [mul_comm (μ _), cond_mul_eq_inter (hX (.singleton _))]
     _ = _ := by
       have : ⋃ x ∈ finX.toFinset, X ⁻¹' {x} ∩ E = E := by ext _; simp
-      rw [← measure_biUnion_finset _ fun _ _ ↦ (hX (.singleton _)).inter hE, this]
+      rw [← measure_biUnion_finset _ (by measurability), this]
       simp_all [simp, PairwiseDisjoint, Set.Pairwise, Function.onFun, disjoint_left]
 
 end ProbabilityTheory

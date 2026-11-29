@@ -37,7 +37,7 @@ noncomputable
 def deleteMiddle (κ : Kernel α (β × γ × δ)) :
     Kernel α (β × δ) :=
   mapOfMeasurable κ (fun p ↦ (p.1, p.2.2))
-    (measurable_fst.prodMk (measurable_snd.comp measurable_snd))
+    (by fun_prop)
 
 lemma deleteMiddle_eq (κ : Kernel α (β × γ × δ)) :
     deleteMiddle κ = map κ (fun p ↦ (p.1, p.2.2)) := by
@@ -88,7 +88,7 @@ lemma deleteMiddle_compProd (ξ : Kernel α β) [IsSFiniteKernel ξ]
 noncomputable
 def deleteRight (κ : Kernel α (β × γ × δ)) : Kernel α (β × γ) :=
   mapOfMeasurable κ (fun p ↦ (p.1, p.2.1))
-    (measurable_fst.prodMk (measurable_fst.comp measurable_snd))
+    (by fun_prop)
 
 lemma deleteRight_eq (κ : Kernel α (β × γ × δ)) :
     deleteRight κ = map κ (fun p ↦ (p.1, p.2.1)) := by simp [deleteRight]
@@ -110,8 +110,7 @@ instance (κ : Kernel α (β × γ × δ)) [IsZeroOrMarkovKernel κ] :
 noncomputable
 def reverse (κ : Kernel α (β × γ × δ)) : Kernel α (δ × γ × β) :=
   mapOfMeasurable κ (fun p ↦ (p.2.2, p.2.1, p.1))
-    ((measurable_snd.comp measurable_snd).prodMk
-      ((measurable_fst.comp measurable_snd).prodMk measurable_fst))
+    (by fun_prop)
 
 lemma reverse_eq (κ : Kernel α (β × γ × δ)) : reverse κ = map κ (fun p ↦ (p.2.2, p.2.1, p.1)) := by
   simp [reverse]

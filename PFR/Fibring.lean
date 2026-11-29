@@ -50,13 +50,13 @@ lemma rdist_of_indep_eq_sum_fibre {Z_1 Z_2 : Ω → H} (h : IndepFun Z_1 Z_2 μ)
   have m0 : Measurable (fun x ↦ (x, π x)) := .of_discrete
   have h' : IndepFun (⟨Z_1, π ∘ Z_1⟩) (⟨Z_2, π ∘ Z_2⟩) μ := h.comp m0 m0
   have m1 : Measurable (Z_1 - Z_2) := h1.sub h2
-  have m2 : Measurable (⟨↑π ∘ Z_1, ↑π ∘ Z_2⟩) := (hπ.comp h1).prodMk (hπ.comp h2)
+  have m2 : Measurable (⟨↑π ∘ Z_1, ↑π ∘ Z_2⟩) := by fun_prop
   have m3 : Measurable (↑π ∘ (Z_1 - Z_2)) := hπ.comp m1
   have entroplem : H[Z_1 - Z_2|⟨⟨↑π ∘ Z_1, ↑π ∘ Z_2⟩, ↑π ∘ (Z_1 - Z_2)⟩; μ]
       = H[Z_1 - Z_2|⟨↑π ∘ Z_1, ↑π ∘ Z_2⟩; μ] := by
     rw [map_comp_sub π]
     let f : H' × H' → (H' × H') × H' := fun (x,y) ↦ ((x,y), x - y)
-    have hf : Injective f := fun _ _ h ↦ (Prod.ext_iff.1 h).1
+    have hf : Injective f := fun _ _ h ↦ (by grind)
     have mf : Measurable f := measurable_id.prodMk measurable_sub
     refine condEntropy_of_injective' μ m1 m2 f hf (mf.comp m2)
   rw [step1, condMutualInfo_eq' m1 m2 m3, entroplem,
@@ -114,7 +114,7 @@ lemma sum_of_rdist_eq_step_condRuzsaDist {Y : Fin 4 → Ω → G} (h_indep : iIn
   rw [h' 0 2, h' 1 3]
   exact condRuzsaDist_of_inj_map Y' h_indep' h_meas'
     ((AddMonoidHom.fst G G).prod ((AddMonoidHom.fst G G) - (AddMonoidHom.snd G G)))
-    (fun _ _ _ h ↦ (Prod.ext_iff.1 h).1)
+    (fun _ _ _ h ↦ (by simp_all))
 
 /-- The conditional mutual information step of `sum_of_rdist_eq` -/
 lemma sum_of_rdist_eq_step_condMutualInfo {Y : Fin 4 → Ω → G}
@@ -132,7 +132,7 @@ lemma sum_of_rdist_eq_step_condMutualInfo {Y : Fin 4 → Ω → G}
     hm (fun z x ↦ (x + z, x))
   have hmij {i j : Fin 4} : Measurable (Y i - Y j) := (h_meas _).sub (h_meas _)
   have hm0123 {i j k l : Fin 4} : Measurable (Y i - Y j - (Y k - Y l)) :=
-    ((h_meas _).sub (h_meas _)).sub ((h_meas _).sub (h_meas _))
+    ((h_meas _).sub (h_meas _)).sub (by fun_prop)
   rw [← condMutualInfo_of_inj_map hmij hmij hm0123 (fun z x ↦ (x, x - z)),
     condMutualInfo_comm hmf hmij,
     ← condMutualInfo_of_inj_map hmij hmf hm0123 (fun z x ↦ (x + z, x)),
@@ -141,8 +141,8 @@ lemma sum_of_rdist_eq_step_condMutualInfo {Y : Fin 4 → Ω → G}
     · simp
     · rw [sub_sub, add_sub_left_comm, ← sub_sub]
       simp
-  · exact fun _ _ _ h ↦ (Prod.ext_iff.1 h).2
-  exact fun _ _ _ h ↦ (Prod.ext_iff.1 h).1
+  · exact fun _ _ _ h ↦ (by simp_all)
+  exact fun _ _ _ h ↦ (by simp_all)
 
 
 /-- Let $Y_1,Y_2,Y_3$ and $Y_4$ be independent $G$-valued random variables.
@@ -161,8 +161,8 @@ lemma sum_of_rdist_eq (Y : Fin 4 → Ω → G) (h_indep : iIndepFun Y μ)
   let Z_1 : Ω → G × G := ⟨Y 0, Y 2⟩
   let Z_2 : Ω → G × G := ⟨Y 1, Y 3⟩
   have hZ : Z_1 - Z_2 = ⟨Y 0 - Y 1, Y 2 - Y 3⟩ := rfl
-  have m1 : Measurable Z_1 := (h_meas 0).prodMk (h_meas 2)
-  have m2 : Measurable Z_2 := (h_meas 1).prodMk (h_meas 3)
+  have m1 : Measurable Z_1 := by fun_prop
+  have m2 : Measurable Z_2 := by fun_prop
   have h_indep_0 : IndepFun (Y 0) (Y 1) μ := h_indep.indepFun (by decide)
   have h_indep_2 : IndepFun (Y 2) (Y 3) μ := h_indep.indepFun (by decide)
   have h_indep_Z : IndepFun Z_1 Z_2 μ := h_indep.indepFun_prodMk_prodMk h_meas

@@ -262,7 +262,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
       let φ' (f : T' → G) : G :=
         ∑ j : Finset.Iio last, f ⟨(i, j), by grind⟩
       convert iIndepFun.finsets_comp' _ h_indep' (by fun_prop) (φ := φ)
-        (show Measurable φ by fun_prop) (show Measurable φ' by fun_prop) with ω ω
+        (by fun_prop) (show Measurable φ' by fun_prop) with ω ω
       · simp only [Finset.sum_apply, Finset.univ_eq_attach, φ']
         grind [Finset.sum_attach]
       rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'

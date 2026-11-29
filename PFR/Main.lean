@@ -39,7 +39,7 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
   cases nonempty_fintype G
   have : (U - V) ⁻¹' {0} = ⋃ (g : G), (U ⁻¹' {g} ∩ V⁻¹' {g}) := by
     ext ω; simp [sub_eq_zero, eq_comm]
-  rw [this, measureReal_iUnion_fintype _ (fun i ↦ (Umeas .of_discrete).inter <| Vmeas .of_discrete)]
+  rw [this, measureReal_iUnion_fintype _ (by measurability)]
   swap
   · intro g g' hgg'
     grind
@@ -148,12 +148,12 @@ lemma PFR_conjecture_aux (hA₀ : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncar
   have A_fin : Finite A := by infer_instance
   let : MeasurableSpace G := ⊤
   rw [← Set.sub_eq_add] at hA
-  have : MeasurableSingletonClass G := ⟨fun _ ↦ trivial⟩
+  have : MeasurableSingletonClass G := by infer_instance
   obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < (A - A).ncard ∧ 0 < K :=
     PFR_conjecture_pos_aux A.toFinite hA₀ hA
   let A' := A.toFinite.toFinset
   have hA₀' : Finset.Nonempty A' := by simpa [Finset.Nonempty, Set.Nonempty, A'] using hA₀
-  have hAA' : A' = A := Finite.coe_toFinset (toFinite A)
+  have hAA' : A' = A := by aesop
   rcases exists_isUniform_measureSpace A' hA₀' with ⟨Ω₀, mΩ₀, UA, hP₀, UAmeas, UAunif, -, -⟩
   rw [hAA'] at UAunif
   have : d[UA # UA] ≤ log K := rdist_le_of_isUniform_of_card_sub_le hA₀ hA UAunif UAmeas
@@ -169,7 +169,7 @@ lemma PFR_conjecture_aux (hA₀ : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncar
   rw [← hAA'] at VA'unif
   have VHunif : IsUniform H VH := UHunif.of_identDistrib idVH.symm .of_discrete
   let H' := (H : Set G).toFinite.toFinset
-  have hHH' : H' = (H : Set G) := (toFinite (H : Set G)).coe_toFinset
+  have hHH' : H' = (H : Set G) := by aesop
   have VH'unif := VHunif
   rw [← hHH'] at VH'unif
   have : d[VA # VH] ≤ 11/2 * log K := by rw [idVA.rdist_congr idVH]; linarith

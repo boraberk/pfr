@@ -732,7 +732,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
     exists_seq_strictMono_tendsto' p.hη
   -- For each `n`, consider a minimizer associated to `η = uₙ`.
   let q : ℕ → refPackage Ω₀₁ Ω₀₂ G := fun n ↦
-    ⟨p.X₀₁, p.X₀₂, p.hmeas1, p.hmeas2, u n, (u_mem n).1, by grind [p.hη']⟩
+    ⟨p.X₀₁, p.X₀₂, p.hmeas1, p.hmeas2, u n, (by simp_all), by grind [p.hη']⟩
   have : ∀ n, ∃ (μ : Measure G × Measure G),
     IsProbabilityMeasure μ.1 ∧ IsProbabilityMeasure μ.2 ∧
       ∀ (ν₁ : Measure G) [IsProbabilityMeasure ν₁] (ν₂ : Measure G) [IsProbabilityMeasure ν₂],
@@ -753,7 +753,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
     have A : τ[@Prod.fst G G # @Prod.snd G G | q n] = τ[id ; (μ n).1 # id ; (μ n).2 | q n] :=
       ProbabilityTheory.IdentDistrib.tau_eq (q n) IdentDistrib.fst_id IdentDistrib.snd_id
     rw [A]
-    exact hμ n _ _
+    exact by simp_all
   -- extract a converging subsequence of the sequence of minimizers, seen as pairs of probability
   -- measures on `G` (which is a compact space).
   let μ' : ℕ → ProbabilityMeasure G × ProbabilityMeasure G :=
@@ -761,7 +761,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
   let : TopologicalSpace G := (⊥ : TopologicalSpace G)
   have : DiscreteTopology G := ⟨rfl⟩
   -- The limiting pair of measures will be the desired minimizer.
-  rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (fun n ↦ mem_univ _)
+  rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (by simp)
     with ⟨ν, -, φ, φmono, hν⟩
   have φlim : Tendsto φ atTop atTop := φmono.tendsto_atTop
   let M : MeasureSpace (G × G) := ⟨(ν.1 : Measure G).prod ν.2⟩
@@ -789,7 +789,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
         (𝓝 (τ[id ; ν₁ # id ; ν₂ | p])) :=
       Tendsto.add (Tendsto.add tendsto_const_nhds (Tendsto.mul (u_lim.comp φlim)
         tendsto_const_nhds)) (Tendsto.mul (u_lim.comp φlim) tendsto_const_nhds)
-    exact le_of_tendsto_of_tendsto' L1 L2 (fun n ↦ hμ (φ n) _ _)
+    exact le_of_tendsto_of_tendsto' L1 L2 (by simp_all)
   -- check that it has zero Rusza distance, as a limit of a sequence at zero Rusza distance.
   · have : d[@Prod.fst G G # @Prod.snd G G] = d[id ; ν.1 # id ; ν.2] :=
       IdentDistrib.rdist_congr IdentDistrib.fst_id IdentDistrib.snd_id

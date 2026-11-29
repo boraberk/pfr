@@ -409,7 +409,7 @@ lemma ent_of_diff_le (X : Ω → G) (Y : Ω → G) (Z : Ω → G)
     exact entropy_comp_le μ (hX.prodMk hY) _
   have h4 : H[⟨X - Z, ⟨Y, X - Y⟩⟩; μ] = H[⟨X, ⟨Y, Z⟩⟩ ; μ] := by
     refine entropy_of_comp_eq_of_comp μ ((hX.sub hZ).prodMk (hY.prodMk (hX.sub hY)))
-      (hX.prodMk (hY.prodMk hZ))
+      (by fun_prop)
       (fun p : G × (G × G) ↦ (p.2.2 + p.2.1, p.2.1, -p.1 + p.2.2 + p.2.1))
       (fun p : G × G × G ↦ (p.1 - p.2.2, p.2.1, p.1 - p.2.1)) ?_ ?_
     · bound
@@ -637,7 +637,7 @@ lemma condRuzsaDist'_prod_eq_sum {X : Ω → G} {Y : Ω' → G} {W W' : Ω' → 
       simp_all
     grind
   · congr 1
-    rw [A, cond_cond_eq_cond_inter' (hW (.singleton _)) (hW' (.singleton _)), Set.inter_comm]
+    rw [A, cond_cond_eq_cond_inter' (by aesop) (by aesop), Set.inter_comm]
     finiteness
 
 /-- Version of `condRuzsaDist'_prod_eq_sum` when `W` has finite codomain. -/
@@ -769,8 +769,8 @@ lemma condRuzsaDist_of_copy {X : Ω → G} (hX : Measurable X) {Z : Ω → S} (h
     swap; · simp_all
     congr
     have : μ.map (⟨X, Z⟩) (s ×ˢ {x.1}) = μ''.map (⟨X', Z'⟩) (s ×ˢ {x.1}) := by rw [h1.map_eq]
-    rwa [Measure.map_apply (hX.prodMk hZ) (hs.prod (.singleton _)),
-      Measure.map_apply (hX'.prodMk hZ') (hs.prod (.singleton _)),
+    rwa [Measure.map_apply (hX.prodMk hZ) (by measurability),
+      Measure.map_apply (hX'.prodMk hZ') (by measurability),
       Set.mk_preimage_prod, Set.mk_preimage_prod, Set.inter_comm,
       Set.inter_comm ((fun a ↦ X' a) ⁻¹' s)] at this
   · have hWW'x : μ' (W ⁻¹' {x.2}) = μ''' (W' ⁻¹' {x.2}) := by
@@ -782,8 +782,8 @@ lemma condRuzsaDist_of_copy {X : Ω → G} (hX : Measurable X) {Z : Ω → S} (h
     swap; · simp_all
     congr
     have : μ'.map (⟨Y, W⟩) (s ×ˢ {x.2}) = μ'''.map (⟨Y', W'⟩) (s ×ˢ {x.2}) := by rw [h2.map_eq]
-    rwa [Measure.map_apply (hY.prodMk hW) (hs.prod (.singleton _)),
-      Measure.map_apply (hY'.prodMk hW') (hs.prod (.singleton _)),
+    rwa [Measure.map_apply (hY.prodMk hW) (by measurability),
+      Measure.map_apply (hY'.prodMk hW') (by measurability),
       Set.mk_preimage_prod, Set.mk_preimage_prod, Set.inter_comm,
       Set.inter_comm ((fun a ↦ Y' a) ⁻¹' s)] at this
 
@@ -833,8 +833,8 @@ lemma condRuzsaDist'_of_copy (X : Ω → G) {Y : Ω' → G} (hY : Measurable Y)
     swap; · simp_all
     congr
     have : μ'.map (⟨Y, W⟩) (s ×ˢ {x.2}) = μ'''.map (⟨Y', W'⟩) (s ×ˢ {x.2}) := by rw [h2.map_eq]
-    rwa [Measure.map_apply (hY.prodMk hW) (hs.prod (.singleton _)),
-      Measure.map_apply (hY'.prodMk hW') (hs.prod (.singleton _)),
+    rwa [Measure.map_apply (hY.prodMk hW) (by measurability),
+      Measure.map_apply (hY'.prodMk hW') (by measurability),
       Set.mk_preimage_prod, Set.mk_preimage_prod, Set.inter_comm,
       Set.inter_comm ((fun a ↦ Y' a) ⁻¹' s)] at this
 
@@ -846,7 +846,7 @@ lemma condRuszaDist_prod_eq_of_indepFun {μ : Measure Ω} {μ' : Measure Ω'} {X
   cases nonempty_fintype T
   rw [condRuzsaDist'_prod_eq_sum' _ _ hY hW hW']
   have : d[X ; μ # Y | W ; μ'] = ∑ z, μ'.real (W' ⁻¹' {z}) * d[X ; μ # Y | W ; μ'] := by
-    rw [← Finset.sum_mul, sum_measureReal_preimage_singleton _ fun _ _ ↦ hW' <| .singleton _]
+    rw [← Finset.sum_mul, sum_measureReal_preimage_singleton _ (by aesop)]
     simp
   rw [this]
   congr with w
@@ -883,11 +883,11 @@ lemma condRuzsaDist_of_inj_map {G' : Type*} [Countable G'] [AddCommGroup G']
     d[π ∘ ⟨Y 0, Y 2⟩ | Y 2 ; μ # π ∘ ⟨Y 1, Y 3⟩ | Y 3 ; μ] = d[Y 0 | Y 2 ; μ # Y 1 | Y 3 ; μ] := by
   let f (h : G) (g : G) : G' := π (g, h)
   let f' : G × G → G → G' := fun (h1, h2) ↦ fun g ↦ π (g, h1 - h2)
-  have hf' (t : G × G) : Injective (f' t) := fun _ _ h ↦ hπ _ h
+  have hf' (t : G × G) : Injective (f' t) := by tauto
   let f'' : G × G → G' × G := fun (g, h) ↦ (π (g, h), h)
   have hf'' : Measurable f'' := .of_discrete
   have hm1 : Measurable (Y 0 - Y 1) := (h_meas 0).sub (h_meas 1)
-  have hm2 : Measurable (⟨Y 2, Y 3⟩) := (h_meas 2).prodMk (h_meas 3)
+  have hm2 : Measurable (⟨Y 2, Y 3⟩) := by fun_prop
   rw [condRuzsaDist_of_indep (h_meas 0) (h_meas 2) (h_meas 1) (h_meas 3) μ h_indep,
     condRuzsaDist_of_indep (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) μ
     (by exact h_indep.comp hf'' hf''),
@@ -1053,7 +1053,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
   have hZ : Measurable Z := hA.add hB
   obtain ⟨Ω', _, AB₁, AB₂, Z', ν, _, hAB₁, hAB₂, hZ', hABZ, hABZ₁, hABZ₂, hZ₁, hZ₂⟩ :=
     condIndep_copies' (⟨A, B⟩) Z (hA.prodMk hB) hZ μ (fun (a, b) c ↦ c = a + b)
-    .of_discrete (Eventually.of_forall fun _ ↦ rfl)
+    .of_discrete (by aesop)
   let A₁ := fun ω ↦ (AB₁ ω).1
   let B₁ := fun ω ↦ (AB₁ ω).2
   let A₂ := fun ω ↦ (AB₂ ω).1
@@ -1069,7 +1069,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
     calc
       H[⟨A₁, ⟨B₁, A₁ - B₂⟩⟩ ; ν]
         = H[⟨⟨A₁, B₁⟩, ⟨⟨A₂, B₂⟩, Z'⟩⟩ ; ν] := entropy_of_comp_eq_of_comp _
-          (hA₁.prodMk <| hB₁.prodMk <| hA₁.sub hB₂) (hAB₁.prodMk <| hAB₂.prodMk hZ')
+          (hA₁.prodMk <| hB₁.prodMk <| hA₁.sub hB₂) (by fun_prop)
             (fun (a, b, c) ↦ ((a, b), (b + c, a - c), a + b))
             (fun ((a, b), (_c, d), _e) ↦ (a, b, a - d))
           (by funext; simpa [sub_add_eq_add_sub, Prod.ext_iff, ← hZ₁, hZ₂, two_nsmul,
@@ -1159,7 +1159,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
         · rfl
         all_goals simp
     _ ≤ 2 * I[A : B ; μ] + H[Z ; μ] - H[A₁ | Z' ; ν] / 2 - H[B₂ | Z' ; ν] / 2 :=
-        sub_le_sub_right (sub_le_sub_right ‹_› _) _
+        by linarith
     _ = _ := by linarith
 
 end BalogSzemerediGowers
@@ -1316,7 +1316,7 @@ lemma condRuzsaDist_diff_ofsum_le [IsProbabilityMeasure μ] [IsProbabilityMeasur
     (H[Y + Z + Z'; μ'] + H[Y + Z; μ'] - H[Y ; μ'] - H[Z' ; μ'])/2 := by
   have hadd : IndepFun (Y + Z) Z' μ' :=
     (h.indepFun_add_left (Fin.cases hY <| Fin.cases hZ <| Fin.cases hZ' Fin.rec0) 0 1 2
-      (show 0 ≠ 2 by decide) (show 1 ≠ 2 by decide))
+      (by simp) (by simp))
   have h1 := condRuzsaDist_diff_le'' μ hX (show Measurable (Y + Z) by fun_prop) hZ' hadd
   have h2 := condRuzsaDist_diff_le μ hX hY hZ (h.indepFun (show 0 ≠ 1 by decide))
   linarith

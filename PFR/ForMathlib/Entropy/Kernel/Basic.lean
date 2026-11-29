@@ -221,7 +221,7 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
       lintegral_eq_setLIntegral (ae_iff.1 <| hB t ht), setLIntegral_eq_sum]
     apply Finset.sum_eq_zero
     intro s hs
-    simpa using .inr <| measure_mono_null (by simp_all) (hC (t, s) <| by simp_all)
+    simpa using .inr <| (by aesop)
   rw [measureEntropy_eq_sum hκη, measureEntropy_eq_sum (hB t ht),
     setIntegral_finset _ .finset,
     ← Finset.sum_add_distrib, Finset.sum_product]
@@ -229,7 +229,7 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
   intro s hs
   simp only [measure_univ, inv_one, one_smul, coe_comap, Function.comp_apply, smul_eq_mul]
   have hts : (t, s) ∈ A ×ˢ B := by simp [ht, hs]
-  rw [measureEntropy_eq_sum (hC (t, s) hts)]
+  rw [measureEntropy_eq_sum (by tauto)]
   simp only [measure_univ, inv_one, one_smul]
   have : negMulLog ((κ t).real {s}) = ∑ u ∈ C, negMulLog ((κ t).real {s}) *
       ((comap η (Prod.mk t) measurable_prodMk_left) s).real {u} := by

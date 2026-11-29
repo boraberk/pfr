@@ -163,16 +163,16 @@ lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
     intro p
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
     conv_lhs => rw [← Prod.eta x, Prod.mk_inj]
-    exact fun h ↦ h.2
+    exact by simp
   have h_preimage : (fun p ↦ (p.1, f p)) ⁻¹' (Prod.fst ⁻¹' {x.2}) = Prod.fst ⁻¹' {x.2} := by
     ext p; simp
   rw [condKernel_apply' _ _ _, condKernel_apply' _ _ h_ne_zero]; swap
-  · rw [map_apply' _ .of_discrete _ (measurable_fst (.singleton _)),
+  · rw [map_apply' _ .of_discrete _ (by measurability),
       h_preimage]
     omega
-  rw [map_apply' _ .of_discrete _ (measurable_fst (.singleton _)), h_preimage]
+  rw [map_apply' _ .of_discrete _ (by measurability), h_preimage]
   congr
-  rw [map_apply' _ .of_discrete _ ((measurableSet_singleton _).prod hs)]
+  rw [map_apply' _ .of_discrete _ (by measurability)]
   congr
   grind
 
@@ -192,7 +192,7 @@ lemma condDistrib_apply' [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (�
     condDistrib X Y μ x s = (μ (Y ⁻¹' {x}))⁻¹ * μ (Y ⁻¹' {x} ∩ X ⁻¹' s) := by
   rw [condDistrib_apply_of_ne_zero hY hX]
   · rw [Measure.map_apply hY (.singleton _),
-      Measure.map_apply (hY.prodMk hX) ((measurableSet_singleton _).prod hs)]
+      Measure.map_apply (hY.prodMk hX) (by measurability)]
     congr
   simp_all
 
@@ -202,7 +202,7 @@ lemma condDistrib_apply [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (μ
     condDistrib X Y μ x = (μ[|Y ⁻¹' {x}]).map X := by
   ext s hs
   rw [condDistrib_apply' hX hY μ x hYx hs, Measure.map_apply hX hs,
-    cond_apply (hY (.singleton _))]
+    cond_apply (by aesop)]
 
 variable [Countable T]
 
@@ -298,7 +298,7 @@ lemma condKernel_condDistrib_ae_eq [Nonempty S]
     ext y
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_inter_iff]
     conv_lhs => rw [← Prod.eta x, Prod.mk_inj]
-  rw [this, ENNReal.mul_inv (Or.inr (measure_ne_top _ _)), inv_inv]
+  rw [this, ENNReal.mul_inv (by simp_all), inv_inv]
   swap; · simp_all
   calc (μ (Z ⁻¹' {x.1})) * (μ (Z ⁻¹' {x.1} ∩ X ⁻¹' {x.2}))⁻¹ *
       ((μ (Z ⁻¹' {x.1}))⁻¹ * μ (Z ⁻¹' {x.1} ∩ (X ⁻¹' {x.2} ∩ Y ⁻¹' A)))
@@ -397,7 +397,7 @@ lemma condDistrib_eq_prod_of_indepFun [Nonempty S]
   simp_rw [lintegral_eq_tsum, condDistrib_apply hX hZ μ _ hxZ,
     condDistrib_apply hY hW μ _ hxW, Measure.map_apply (hX.prodMk hY) hs]
   rw [← Prod.eta x, ← Set.singleton_prod_singleton, Set.mk_preimage_prod,
-    cond_apply ((hZ (.singleton _)).inter (hW (.singleton _)))]
+    cond_apply ((hZ (.singleton _)).inter (by aesop))]
   simp_rw [Measure.map_apply hX (.singleton _),
     cond_apply (hZ (.singleton _))]
   change (μ (Z ⁻¹' {x.1} ∩ W ⁻¹' {x.2}))⁻¹
@@ -412,7 +412,7 @@ lemma condDistrib_eq_prod_of_indepFun [Nonempty S]
   have h_indep1 : (μ (Z ⁻¹' {x.1} ∩ W ⁻¹' {x.2}))⁻¹
       = (μ (Z ⁻¹' {x.1}))⁻¹ * (μ (W ⁻¹' {x.2}))⁻¹ := by
     rw [indepFun_iff_measure_inter_preimage_eq_mul.mp hZW _ _ (.singleton _)
-      (.singleton _), ENNReal.mul_inv (Or.inl hxZ) (Or.inl (measure_ne_top _ _))]
+      (.singleton _), ENNReal.mul_inv (Or.inl hxZ) (by simp_all)]
   rw [h_indep1]
   simp_rw [mul_assoc, ENNReal.tsum_mul_left]
   congr 1

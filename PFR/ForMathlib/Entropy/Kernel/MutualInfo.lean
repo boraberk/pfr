@@ -170,7 +170,7 @@ lemma entropy_snd_sub_mutualInfo_le_entropy_map_of_injective {V : Type*} [Counta
   · simp
   have : Nonempty (S × U) := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ κ
   inhabit (S × U)
-  have : Nonempty U := ⟨(default : S × U).2⟩
+  have : Nonempty U := by simp_all
   have : Nonempty V := ⟨f default⟩
   rw [mutualInfo_eq_snd_sub hκ]
   have hf : Measurable f := by fun_prop
@@ -307,8 +307,8 @@ lemma entropy_triple_add_entropy_le' {κ : Kernel T (S × U × V)} [IsZeroOrMark
   · simp
   have : Nonempty (S × U × V) := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ κ
   inhabit (S × U × V)
-  have : Nonempty U := ⟨(default : S × U × V).2.1⟩
-  have : Nonempty V := ⟨(default : S × U × V).2.2⟩
+  have : Nonempty U := by simp_all
+  have : Nonempty V := by simp_all
   set κ' := map κ MeasurableEquiv.prodAssoc.symm with hκ'_def
   set ξ := fst (fst κ') with ξ_def
   let κ'' := condKernel (fst κ')

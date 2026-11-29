@@ -196,7 +196,7 @@ lemma prob_ge_exp_neg_entropy [MeasurableSingletonClass S] [Nonempty S]
   let neg_log_pdf s := -log (pdf s)
   rcases Finset.eq_empty_or_nonempty S_nonzero with h_empty | h_nonempty
   · have h_norm_zero : μ Set.univ = 0 := by
-      have h : ∀ s ∈ A, μs s ≠ 0 → μs s ≠ 0 := fun _ _ h ↦ h
+      have h : ∀ s ∈ A, μs s ≠ 0 → μs s ≠ 0 := by simp
       rw [← h_norm, rw_norm, ← sum_measure_singleton, ← Finset.sum_filter_of_ne h,
         show Finset.filter _ _ = S_nonzero from rfl, h_empty, show Finset.sum ∅ μs = 0 from rfl]
     aesop
@@ -210,7 +210,7 @@ lemma prob_ge_exp_neg_entropy [MeasurableSingletonClass S] [Nonempty S]
     exact NeZero.ne μ
   have h_norm_finite : norm < ∞ := by
     rw [rw_norm, ← sum_measure_singleton]
-    exact ENNReal.sum_lt_top.2 (fun s _ ↦ Ne.lt_top (h_finite s))
+    exact ENNReal.sum_lt_top.2 (by grind)
   have h_invinvnorm_finite : norm⁻¹⁻¹ ≠ ∞ := by
     rw [inv_inv]
     exact LT.lt.ne_top h_norm_finite
@@ -221,13 +221,13 @@ lemma prob_ge_exp_neg_entropy [MeasurableSingletonClass S] [Nonempty S]
   have h_pdf_finite : ∀ s, pdf_nn s ≠ ∞ := fun s ↦ ENNReal.mul_ne_top h_invnorm_finite (h_finite s)
   have h_norm_cancel : norm * norm⁻¹ = 1 := ENNReal.mul_inv_cancel h_norm_pos.ne' h_norm_finite.ne
   have h_pdf1 : (∑ s ∈ A, pdf s) = 1 := by
-    rw [← ENNReal.toReal_sum (fun s _ ↦ h_pdf_finite s), ← Finset.mul_sum,
+    rw [← ENNReal.toReal_sum (by simp_all), ← Finset.mul_sum,
       sum_measure_singleton, mul_comm, h_norm_cancel, ENNReal.toReal_one]
   let ⟨s_max, hs, h_min⟩ := Finset.exists_min_image S_nonzero neg_log_pdf h_nonempty
   have h_pdf_s_max_pos : 0 < pdf s_max := by
     rw [Finset.mem_filter] at hs
     have h_nonzero : pdf s_max ≠ 0 := ENNReal.toReal_ne_zero.mpr
-      ⟨mul_ne_zero h_invnorm_ne_zero hs.2, ENNReal.mul_ne_top h_invnorm_finite (h_finite s_max)⟩
+      (by aesop)
     exact LE.le.lt_of_ne ENNReal.toReal_nonneg h_nonzero.symm
   use s_max
   rw [← h_norm, ← one_mul (μ.map X _), ← h_norm_cancel, mul_assoc]
@@ -307,7 +307,7 @@ lemma entropy_comm (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω) :
 lemma entropy_assoc (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (μ : Measure Ω) :
     H[⟨X, ⟨Y, Z⟩⟩ ; μ] = H[⟨⟨X, Y⟩, Z⟩ ; μ] := by
   change H[MeasurableEquiv.prodAssoc ∘ ⟨⟨X, Y⟩, Z⟩ ; μ] = H[⟨⟨X, Y⟩, Z⟩ ; μ]
-  exact entropy_comp_of_injective μ ((hX.prodMk hY).prodMk hZ) _ <| Equiv.injective _
+  exact entropy_comp_of_injective μ (by fun_prop) _ <| Equiv.injective _
 
 end entropy
 
@@ -347,7 +347,7 @@ lemma condEntropy_eq_kernel_entropy [Nonempty S] [Countable S] [MeasurableSingle
   congr
   ext s hs
   rw [condDistrib_apply' hX hY _ _ ht hs, Measure.map_apply hX hs,
-      cond_apply (hY (.singleton _))]
+      cond_apply (by aesop)]
 
 variable [Countable T] [Nonempty T] [Nonempty S] [MeasurableSingletonClass S] [Countable S]
   [Countable U] [MeasurableSingletonClass U]
@@ -408,13 +408,13 @@ lemma condEntropy_prod_eq_sum {X : Ω → S} {Y : Ω → T} {Z : Ω → T'} [Mea
   have A : (fun a ↦ (Y a, Z a)) ⁻¹' {(x, y)} = Z ⁻¹' {y} ∩ Y ⁻¹' {x} := by
     ext p; simp [and_comm]
   congr 2
-  · rw [cond_real_apply (hZ (.singleton y)), A]
+  · rw [cond_real_apply (by aesop), A]
     obtain hy | hy := eq_or_ne (μ.real (Z ⁻¹' {y})) 0
     · have : μ.real (Z ⁻¹' {y} ∩ Y ⁻¹' {x}) = 0 :=
         measureReal_mono_null Set.inter_subset_left hy (by finiteness)
       simp_all
     simp_all
-  · rw [A, cond_cond_eq_cond_inter (hZ (.singleton y)) (hY (.singleton x))]
+  · rw [A, cond_cond_eq_cond_inter (by aesop) (by aesop)]
 
 variable [MeasurableSingletonClass S]
 
@@ -443,7 +443,7 @@ lemma condEntropy_of_injective
     intro y
     refine entropy_congr ?_
     have : ∀ᵐ ω ∂μ[|Y ← y], Y ω = y := by
-      rw [ae_iff, cond_apply (hY (.singleton _))]
+      rw [ae_iff, cond_apply (by aesop)]
       have : {a | ¬Y a = y} = (Y ⁻¹' {y})ᶜ := by ext; simp
       rw [this, Set.inter_compl_self, measure_empty, mul_zero]
     filter_upwards [this] with ω hω
@@ -895,7 +895,7 @@ lemma condMutualInfo_of_inj_map [Countable U] [IsZeroOrProbabilityMeasure μ]
   rw [condMutualInfo_eq hM hY hZ, condMutualInfo_eq hX hY hZ]
   let g : U → (S × T) → (V × T) := fun z (x, y) ↦ (f z x, y)
   have hg : ∀ t, Function.Injective (g t) :=
-    fun _ _ _ h ↦ Prod.ext_iff.2 ⟨hf _ (Prod.ext_iff.1 h).1, (Prod.ext_iff.1 h).2⟩
+    fun _ _ _ h ↦ (by grind)
   rw [← condEntropy_of_injective μ (hX.prodMk hY) hZ g hg, ← condEntropy_of_injective μ hX hZ _ hf]
 
 lemma condMutualInfo_of_inj [Countable U]
@@ -926,7 +926,7 @@ lemma condMutualInfo_of_inj' {S T U S' T' U' Ω : Type*} [mΩ : MeasurableSpace 
     _ = I[f ∘ X : g ∘ Y | Z; μ] := by rw [condMutualInfo_of_inj _ _ _ _ hh] <;> fun_prop
     _ = I[X : g ∘ Y | Z; μ] := condMutualInfo_of_inj_map hX (by fun_prop) hZ (fun _ ↦ f) fun _ ↦ hf
     _ = I[g ∘ Y : X | Z; μ] := by apply condMutualInfo_comm <;> fun_prop
-    _ = I[Y : X | Z; μ] := condMutualInfo_of_inj_map hY (by fun_prop) hZ (fun _ ↦ g) (fun _ ↦ hg)
+    _ = I[Y : X | Z; μ] := condMutualInfo_of_inj_map hY (by fun_prop) hZ (fun _ ↦ g) (by simp_all)
     _ = _ := by apply condMutualInfo_comm <;> fun_prop
 
 
@@ -939,7 +939,7 @@ lemma condEntropy_prod_eq_of_indepFun [Finite T] [Finite U] [IsZeroOrProbability
   · simp
   rw [condEntropy_prod_eq_sum _ hY hZ]
   have : H[X | Y ; μ] = ∑ z, (μ.real (Z ⁻¹' {z})) * H[X | Y ; μ] := by
-    rw [← Finset.sum_mul, sum_measureReal_preimage_singleton _ fun z _ ↦ hZ <| .singleton z]; simp
+    rw [← Finset.sum_mul, sum_measureReal_preimage_singleton _ (by aesop)]; simp
   rw [this]
   congr with w
   rcases eq_or_ne (μ (Z ⁻¹' {w})) 0 with hw|hw
@@ -1026,7 +1026,7 @@ lemma condEntropy_comp_ge
     change H[g ∘ ⟨Y, X⟩ ; μ] = H[⟨Y, X⟩ ; μ]
     refine entropy_comp_of_injective μ (by fun_prop) g (fun _ _ h => ?_)
     repeat rewrite [Prod.mk.injEq] at h
-    exact Prod.ext h.1 h.2.1
+    exact by bound
   have hZ : Measurable (f ∘ X) := by fun_prop
   rewrite [chain_rule'' μ hY hX, ← entropy_prod_comp hX μ f, ← h_joint,
     ← chain_rule'' μ hY (Measurable.prod (by omega) (by omega))]

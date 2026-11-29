@@ -39,13 +39,13 @@ lemma sum_mul_log_div_leq {a b : ι → ℝ} (ha : ∀ i ∈ s, 0 ≤ a i) (hb :
     apply Finset.sum_pos' hb
     simp only [not_forall] at h
     rcases h with ⟨i, hi, h'i⟩
-    exact ⟨i, hi, lt_of_le_of_ne (hb i hi) (Ne.symm h'i)⟩
+    exact by grind
   suffices - (∑ i ∈ s, a i * log (a i / b i)) / B ≤
         - ((∑ i ∈ s, a i) * log ((∑ i ∈ s, a i) / (∑ i ∈ s, b i))) / B by
     rwa [div_le_div_iff_of_pos_right B_pos, neg_le_neg_iff] at this
   have A : ∑ i ∈ s, b i / B = 1 := by simp [← Finset.sum_div, B, div_self B_pos.ne']
-  have A' : ∀ i ∈ s, 0 ≤ b i / B := fun i hi ↦ div_nonneg (hb i hi) B_pos.le
-  have A'' : ∀ i ∈ s, 0 ≤ a i / b i := fun i hi ↦ div_nonneg (ha i hi) (hb i hi)
+  have A' : ∀ i ∈ s, 0 ≤ b i / B := by bound
+  have A'' : ∀ i ∈ s, 0 ≤ a i / b i := by bound
   convert! ConcaveOn.le_map_sum Real.concaveOn_negMulLog A' A (p := fun i ↦ a i / b i) A'' using 1
   · simp only [negMulLog, neg_mul, smul_eq_mul, mul_neg, Finset.sum_neg_distrib]
     rw [neg_div, Finset.sum_div]

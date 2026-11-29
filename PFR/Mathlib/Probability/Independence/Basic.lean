@@ -113,9 +113,7 @@ lemma iIndepFun.finsets_comp' {f : ∀ i, Ω → β i} {S S' : Finset ι} (h_dis
   set mγ₂ : (j:Fin 2) → MeasurableSpace (γ₂ j) := fun j ↦ match j with
   | 0 => mγ
   | 1 => mγ'
-  have hφ₂ (j:Fin 2) : Measurable (φ₂ j) := match j with
-  | 0 => hφ
-  | 1 => hφ'
+  have hφ₂ (j:Fin 2) : Measurable (φ₂ j) := by aesop
   have hneq : (0:Fin 2) ≠ (1:Fin 2) := by simp
   simpa [φ₂, γ₂] using!
     (iIndepFun.finsets_comp S₂ h_disjoint₂ hf_Indep hf_meas φ₂ hφ₂).indepFun hneq
@@ -159,7 +157,7 @@ lemma IndepFun.comp_right {i : Ω' → Ω} (hi : MeasurableEmbedding i) (hi' : �
   rw [preimage_comp, preimage_comp, ← preimage_inter, comap_apply, comap_apply, comap_apply,
     image_preimage_eq_inter_range, image_preimage_eq_inter_range, image_preimage_eq_inter_range,
     measure_inter_conull hi', measure_inter_conull hi', measure_inter_conull hi',
-    hfg _ _ ⟨_, hs, rfl⟩ ⟨_, ht, rfl⟩]
+    hfg _ _ (by tauto) ⟨_, ht, rfl⟩]
   all_goals first
   | exact hi.injective
   | exact hi.measurableSet_image'
@@ -196,7 +194,7 @@ lemma iIndepFun.pi
   let M (i : ι):= MeasurableSpace.pi (m := m i)
   let πβ (i : ι) := Set.pi Set.univ '' Set.pi Set.univ fun j => { s | MeasurableSet[m i j] s }
   apply iIndepSets.iIndep
-  · exact fun i ↦ measurable_iff_comap_le.mp (measurable_pi_iff.mpr (f_meas i))
+  · exact fun i ↦ measurable_iff_comap_le.mp (by fun_prop)
   · exact fun i ↦ IsPiSystem.comap isPiSystem_pi (F i)
   · intro k
     change MeasurableSpace.comap _ (M k) = _
@@ -214,7 +212,7 @@ lemma iIndepFun.pi
     simp_rw [sets', hi]
     ext : 1
     rw [Set.mem_preimage, Set.mem_univ_pi, Set.mem_iInter]
-    exact ⟨fun hj j ↦ mem_preimage.mpr (hj j), fun hj j ↦ mem_preimage.mp (hj j)⟩
+    exact by rfl
   let set (i : ι) (j : κ i) := f i j ⁻¹' sets' i j
   set set_σ := fun (ij : (i : ι) × κ i) ↦ set ij.fst ij.snd with set_σ_def
   let meas i j := μ (set i j)
@@ -244,7 +242,7 @@ lemma iIndepFun.pi' {f : ∀ ij : (Σ i, κ i), Ω → α ij.1 ij.2 }
     (f_meas : ∀ i, Measurable (f i))
     (hf : iIndepFun f μ) :
     iIndepFun (fun i ω ↦ (fun j ↦ f ⟨i, j⟩ ω)) μ :=
-  iIndepFun.pi (fun _ _ ↦ f_meas _) hf
+  iIndepFun.pi (by fun_prop) hf
 
 variable {ι ι' : Type*} {α : ι → Type*}
     {n : (i : ι) → MeasurableSpace (α i)} {f : (i : ι) → Ω → α i}
@@ -260,7 +258,7 @@ lemma iIndepFun.prod {hf : ∀ (i : ι), Measurable (f i)} {ST : ι' → Finset 
       refine not_forall.mpr ⟨{g y}, ?_⟩
       simp
       grind
-    exact Sigma.subtype_ext (not_ne_iff.mp ((@hS x.fst y.fst).mt this)) hxy
+    exact Sigma.subtype_ext (not_ne_iff.mp (by tauto)) hxy
   let m (i : ι') (j : ST i) : MeasurableSpace (α j) := n j
   exact iIndepFun.pi' (m := m) (hf ∘' g) (h.precomp hg)
 
@@ -287,9 +285,9 @@ theorem iIndepFun.ae_eq {ι : Type*} {β : ι → Type*}
   classical
   rcases Classical.axiomOfChoice this with ⟨E', hE'⟩
   have hE'' : ∀ i ∈ s, MeasurableSet[MeasurableSpace.comap (f i) (m i)] (E' i) := by
-    intro i hi; exact (hE' i hi).1
+    intro i hi; exact by simp_all
   have hE''' : ∀ i ∈ s, E' i =ᵐ[μ] E i := by
-    intro i hi; exact (hE' i hi).2
+    intro i hi; exact by simp_all
   convert hf_Indep s hE'' using 1 with i
   · apply measure_congr
     apply Finset.eventuallyEqSet_iInter

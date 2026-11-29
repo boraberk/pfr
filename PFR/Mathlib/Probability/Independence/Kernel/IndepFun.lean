@@ -39,21 +39,21 @@ lemma iIndepFun.blocks {J : Type*} {K : J → Type*}
     | @insert j t hj ih =>
       intro hE
       have ht : ∀ k ∈ t, MeasurableSet[M k] (E k) :=
-        fun k hk ↦ hE k (Finset.mem_insert_of_mem hk)
+        by simp_all
       let B : Set ι := ⋃ k ∈ t, Set.range (S k)
       have hdis : Disjoint (Set.range (S j)) B := by
         apply Set.disjoint_left.mpr
         intro i hi hiB
         simp only [B, Set.mem_iUnion] at hiB
         obtain ⟨k, hk, hik⟩ := hiB
-        exact Set.disjoint_left.mp (hS (by bound)) hi hik
+        exact Set.disjoint_left.mp (by bound) hi hik
       have hle (k : J) (hk : k ∈ t) : M k ≤ ⨆ i ∈ B, (m i).comap (f i) := by
         refine iSup₂_le fun i hi ↦ le_iSup_of_le i (le_iSup_of_le ?_ le_rfl)
-        exact Set.mem_iUnion.mpr ⟨k, Set.mem_iUnion.mpr ⟨hk, hi⟩⟩
+        exact by aesop
       have h_indep := indep_iSup_of_disjoint (fun i ↦ (hmeas i).comap_le) hf.iIndep hdis
       have h_inter := h_indep (E j) (⋂ k ∈ t, E k)
-        (hE j (Finset.mem_insert_self j t))
-        (t.measurableSet_biInter fun k hk ↦ hle k hk _ (ht k hk))
+        (by simp_all)
+        (t.measurableSet_biInter (by tauto))
       filter_upwards [ih ht, h_inter] with a ha h_inter_a
       simp_all
   change iIndep (fun j ↦ MeasurableSpace.pi.comap (fun a k ↦ f (S j k) a)) κ μ
