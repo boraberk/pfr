@@ -60,7 +60,7 @@ lemma entropy_def (X : Ω → S) (μ : Measure Ω) : entropy X μ = Hm[μ.map X]
 /-- Entropy of a random variable is also the kernel entropy of the distribution over a Dirac mass.
 -/
 lemma entropy_eq_kernel_entropy (X : Ω → S) (μ : Measure Ω) :
-    H[X ; μ] = Hk[Kernel.const Unit (μ.map X), Measure.dirac ()] := by simp [entropy]
+    H[X ; μ] = Hk[Kernel.const Unit (μ.map X), Measure.dirac ()] := by aesop
 
 /-- Any variable on a zero measure space has zero entropy. -/
 @[simp]

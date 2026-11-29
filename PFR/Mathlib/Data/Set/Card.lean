@@ -12,7 +12,6 @@ variable {α : Type*}
 
 
 lemma ncard_inter_singleton (a : α) (s : Set α) [Decidable (a ∈ s)] :
-    (s ∩ {a}).ncard = if a ∈ s then 1 else 0 := by
-  split_ifs <;> simp [*]
+    (s ∩ {a}).ncard = if a ∈ s then 1 else 0 := by aesop
 
 end Set

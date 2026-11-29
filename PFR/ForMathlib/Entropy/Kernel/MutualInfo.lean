@@ -81,17 +81,7 @@ lemma compProd_assoc' (ξ : Kernel T S) [IsSFiniteKernel ξ]
 
 lemma Measure.compProd_compProd (μ : Measure T)
     (ξ : Kernel T S) [IsSFiniteKernel ξ] (κ : Kernel (T × S) U) [IsSFiniteKernel κ] :
-    μ ⊗ₘ (ξ ⊗ₖ κ) = (μ ⊗ₘ ξ ⊗ₘ κ).map MeasurableEquiv.prodAssoc := by
-  by_cases hμ : SFinite μ; swap
-  · simp [Measure.compProd_of_not_sfinite _ _ hμ]
-  ext s hs
-  rw [Measure.compProd_apply hs, Measure.map_apply MeasurableEquiv.prodAssoc.measurable hs,
-    Measure.compProd_apply (MeasurableEquiv.prodAssoc.measurable hs),
-    Measure.lintegral_compProd]
-  swap; · exact measurable_kernel_prodMk_left (MeasurableEquiv.prodAssoc.measurable hs)
-  congr with a
-  rw [compProd_apply (measurable_prodMk_left hs)]
-  congr
+    μ ⊗ₘ (ξ ⊗ₖ κ) = (μ ⊗ₘ ξ ⊗ₘ κ).map MeasurableEquiv.prodAssoc := by simp
 
 
 lemma Measure.compProd_compProd'' (μ : Measure T)

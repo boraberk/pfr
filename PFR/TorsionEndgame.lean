@@ -252,8 +252,7 @@ lemma Q_ident (j j' : Fin p.m) : IdentDistrib (Q j) (Q j') ℙ ℙ := by
 
 include h_mes in
 omit hΩ'_prob in
-lemma Q_mes (j : Fin p.m) : Measurable (-(Q j)) := by
-  apply Measurable.neg; fun_prop
+lemma Q_mes (j : Fin p.m) : Measurable (-(Q j)) := by fun_prop
 
 set_option linter.flexible false in
 include h_mes h_indep hident in

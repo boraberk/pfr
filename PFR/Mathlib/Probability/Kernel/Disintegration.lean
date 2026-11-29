@@ -726,11 +726,7 @@ lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {
 /-- comaps preserve finite kernel support. -/
 lemma FiniteKernelSupport.comap {κ : Kernel T S} (hκ : FiniteKernelSupport κ)
     {f : U → T} (hf : Measurable f) :
-    FiniteKernelSupport (comap κ f hf) := by
-  intro u
-  rcases hκ (f u) with ⟨A, hA⟩
-  use A
-  rwa [Kernel.comap_apply]
+    FiniteKernelSupport (comap κ f hf) := by tauto
 
 lemma AEFiniteKernelSupport.comap_equiv [Countable U] [MeasurableSingletonClass U]
   {κ : Kernel T S} {μ : Measure T}

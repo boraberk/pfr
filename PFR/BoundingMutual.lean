@@ -16,24 +16,7 @@ open MeasureTheory ProbabilityTheory
 lemma multiDist_of_cast {m m' : ℕ} (h : m' = m) {Ω : Fin m → Type*}
     (hΩ : ∀ i, MeasureSpace (Ω i)) (hΩfin : ∀ i, IsFiniteMeasure (hΩ i).volume)
     {G : Type*} [MeasurableFinGroup G] (X : ∀ i, Ω i → G) :
-    D[fun i ↦ X (i.cast h); fun i ↦ hΩ (i.cast h)] = D[X ; hΩ] := by
-    unfold multiDist
-    congr 1
-    · apply IdentDistrib.entropy_congr
-      refine {
-        aemeasurable_fst := by fun_prop
-        aemeasurable_snd := by fun_prop
-        map_eq := ?_
-       }
-      have : (fun (x: Fin m' → G) ↦ ∑ i, x i) =
-          (fun (x: Fin m → G) ↦ ∑ i, x i) ∘ (fun (x: Fin m' → G) ↦ x ∘ (Fin.cast h.symm)) := by
-        ext x; dsimp; symm; apply Function.Bijective.sum_comp (Fin.cast_bijective h.symm)
-      rw [this, ← Measure.map_map] <;> try fun_prop
-      congr
-      exact Measure.pi_map_piCongrLeft (finCongr h) (fun i ↦ Measure.map (X i) ℙ)
-    congr 1
-    · rw [h]
-    convert Finset.sum_bijective _ (Fin.cast_bijective h) ?_ ?_ using 1 <;> simp
+    D[fun i ↦ X (i.cast h); fun i ↦ hΩ (i.cast h)] = D[X ; hΩ] := by aesop
 
 /-- For Mathlib? -/
 lemma ProbabilityTheory.iIndepFun.sum_elim {Ω I J G : Type*} [MeasurableSpace Ω] [MeasurableSpace G]
@@ -78,20 +61,7 @@ lemma condMultiDist_of_cast {m m' : ℕ} (h : m' = m) {Ω : Fin m → Type*}
     (hΩ : ∀ i, MeasureSpace (Ω i))
     {G S : Type*} [MeasurableFinGroup G] [Fintype S] (X : ∀ i, Ω i → G) (Y : ∀ i, Ω i → S) :
     D[fun i ↦ X (i.cast h) | fun i ↦ Y (i.cast h); fun i ↦ hΩ (i.cast h)] =
-    D[X | Y ; hΩ] := by
-  unfold condMultiDist
-  let ι : (Fin m' → S) → (Fin m → S) := fun x i ↦ x (i.cast h.symm)
-  have hι : Function.Bijective ι := by
-    constructor
-    · intro f g h'; ext i; replace h' := congrFun h' (i.cast h); simpa [ι] using h'
-    intro f; use f ∘ (Fin.cast h); ext i; simp [ι]
-  convert Function.Bijective.sum_comp hι _ with y _
-  congr 1
-  · convert Function.Bijective.prod_comp (Fin.cast_bijective h) _ with i _
-    rfl
-  convert multiDist_of_cast h _ _ X with i hmes i
-  · simp; congr
-  intros; simp; infer_instance
+    D[X | Y ; hΩ] := by aesop
 
 -- Spelling here is *very* janky. Feel free to respell
 /-- Suppose that $X_{i, j}$, $1 \leq i, j \leq m$, are jointly independent $G$-valued random
