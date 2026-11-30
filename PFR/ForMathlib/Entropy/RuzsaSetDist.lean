@@ -63,7 +63,7 @@ lemma setRuzsaDist_triangle (A B C : Set G) [hA : Finite A] [hB : Finite B] [hC 
   rw [setRuzsaDist_eq_rdist hUA_unif hUB_unif hUA_mes hUB_mes,
     setRuzsaDist_eq_rdist hUB_unif hUC_unif hUB_mes hUC_mes,
     setRuzsaDist_eq_rdist hUA_unif hUC_unif hUA_mes hUC_mes]
-  exact rdist_triangle hUA_mes hUB_mes hUC_mes
+  grind [rdist_triangle]
 
 /-- Ruzsa distance between sets is translation invariant. -/
 lemma setRuzsaDist_add_const (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempty A] [Nonempty B]
@@ -84,7 +84,7 @@ lemma setRuzsaDist_add_const (A B : Set G) [hA : Finite A] [hB : Finite B] [None
   · convert! (B.toFinite.coe_toFinset.symm ▸ hUB_unif).comp (add_left_injective c') using 1
     simp
   · fun_prop
-  · fun_prop
+  fun_prop
 
 /-- Ruzsa distance between sets is preserved by injective homomorphisms. -/
 lemma setRuzsaDist_of_inj (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempty A] [Nonempty B]
@@ -100,11 +100,11 @@ lemma setRuzsaDist_of_inj (A B : Set G) [hA : Finite A] [hB : Finite B] [Nonempt
   convert setRuzsaDist_eq_rdist (A := φ '' A) (B := φ '' B) (μ := (volume : Measure Ω))
       (μ' := (volume : Measure Ω')) ?_ ?_ ?_ ?_
   · convert IsUniform.comp (A.toFinite.coe_toFinset.symm ▸ hUA_unif) hφ using 1
-    ext x; simp
+    simp
   · convert IsUniform.comp (B.toFinite.coe_toFinset.symm ▸ hUB_unif) hφ using 1
-    ext x; simp
+    simp
   · fun_prop
-  · fun_prop
+  fun_prop
 
 /-- Ruzsa distance between sets is controlled by the doubling constant. -/
 lemma setRuzsaDist_le (A B : Set G) [h'A : Finite A] [h'B : Finite B]
@@ -117,8 +117,8 @@ lemma setRuzsaDist_le (A B : Set G) [h'A : Finite A] [h'B : Finite B]
   gcongr
   convert measureEntropy_le_card_aux (A-B).toFinite.toFinset ?_
   · rw [Nat.card_coe_set_eq]
-    exact Set.ncard_eq_toFinset_card (A - B)
-  · exact inferInstance
+    grind [Set.ncard_eq_toFinset_card]
+  · infer_instance
   rw [Measure.map_apply measurable_sub .of_discrete]
   apply measure_mono_null (t := (Aᶜ ×ˢ Set.univ) ∪ (Set.univ ×ˢ Bᶜ))
   · intro (x, y)

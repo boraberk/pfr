@@ -66,7 +66,7 @@ lemma multiTau_of_ident {G Ω₀ : Type u} [MeasurableFinGroup G] [MeasureSpace 
     {X₁ : ∀ i, Ω₁ i → G} {X₂ : ∀ i, Ω₂ i → G} (h_ident : ∀ i, IdentDistrib (X₁ i) (X₂ i)) :
     multiTau p Ω₁ hΩ₁ X₁ = multiTau p Ω₂ hΩ₂ X₂ := by
   unfold multiTau; congr 1
-  · exact multiDist_copy _ _ _ _ h_ident
+  · grind [multiDist_copy]
   congr 2 with i
   have := p.hmeas
   exact IdentDistrib.rdist_congr_left (by fun_prop) (h_ident i)
@@ -90,7 +90,7 @@ lemma multiTauMinimizes_of_ident {G Ω₀ : Type u} [MeasurableFinGroup G] [Meas
     multiTauMinimizes p Ω₂ hΩ₂ X₂ := by
   intro Ω' hΩ' hprob X' hX'
   convert hmin Ω' hΩ' hprob X' hX' using 1
-  apply multiTau_of_ident _ _ _ (fun i ↦ (h_ident i).symm)
+  grind [multiTau_of_ident]
 
 /-- If $G$ is finite, then $\tau$ is continuous. -/
 lemma multiTau_continuous {G Ω₀ : Type u} [MeasurableFinGroup G] [TopologicalSpace G]
@@ -165,18 +165,18 @@ lemma multiTau_min_sum_le {G Ω₀ : Type u} [hG : MeasurableFinGroup G] [hΩ₀
   have hm : p.m > 0 := by linarith [p.hm]
   have hprob := p.hprob
   calc
-    _ = p.η⁻¹ * (0 + p.η * ∑ i, d[X i # p.X₀]) := by simp; field_simp
+    _ = p.η⁻¹ * (0 + p.η * ∑ i, d[X i # p.X₀]) := by grind
     _ ≤ p.η⁻¹ * (D[X ; hΩ] + p.η * ∑ i, d[X i # p.X₀]) := by
       gcongr
-      exact multiDist_nonneg hΩ hprobΩ X hX
+      grind [multiDist_nonneg]
     _ ≤ p.η⁻¹ * (D[fun _ ↦ p.X₀ ; fun _ ↦ hΩ₀] + p.η * (p.m * d[p.X₀ # p.X₀])) := by
       apply mul_le_mul_of_nonneg_left
       · have ineq := h_min (fun _ ↦ Ω₀) (fun _ ↦ hΩ₀) (fun _ ↦ hprob) (fun _ ↦ p.X₀)
           (fun _ ↦ p.hmeas)
         simp only [multiTau, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul] at ineq
-        exact ineq
-      exact inv_nonneg_of_nonneg (le_of_lt hη)
+        omega
+      positivity
     _ ≤ p.η⁻¹ * (p.m * d[p.X₀ # p.X₀] + 1 * (p.m * d[p.X₀ # p.X₀])) := by
       gcongr
       · have : NeZero p.m := ⟨hm.ne'⟩
@@ -184,13 +184,12 @@ lemma multiTau_min_sum_le {G Ω₀ : Type u} [hG : MeasurableFinGroup G] [hΩ₀
           (fun _ ↦ p.hprob) _ 0
         · intro _ _
           simpa using .refl p.hmeas.aemeasurable
-        intro _; infer_instance
+        infer_instance
       · have : 0 ≤ d[p.X₀ # p.X₀] := rdist_nonneg p.hmeas p.hmeas
         positivity
       exact p.hη'
     _ = _ := by
-      field_simp
-      ring
+      linarith
 
 
 /-- If $(X_i)_{1 \leq i \leq m}$ is a $\tau$-minimizer, and $k := D[(X_i)_{1 \leq i \leq m}]$,
@@ -276,9 +275,9 @@ lemma sub_condMultiDistance_le {G Ω₀ : Type u} [MeasurableFinGroup G] [Measur
     _ = ∏ i, ∑ ωi, Measure.real ℙ (Y i ⁻¹' {ωi}) := by
       convert! Finset.sum_prod_piFinset Finset.univ _ with ω _ i _
       rfl
-    _ = ∏ i, 1 := by congr with i; exact probmes i
+    _ = ∏ i, 1 := by congr with i; simp_all
     _ = 1 := by
-      simp only [Finset.prod_const_one]
+      simp
   calc
     _ = ∑ ω, μ ω * D[X; hΩ] -
         ∑ ω, μ ω * D[X' ; fun i ↦ MeasureSpace.mk ℙ[|Y i ⁻¹' {ω i}]] := by
@@ -293,7 +292,7 @@ lemma sub_condMultiDistance_le {G Ω₀ : Type u} [MeasurableFinGroup G] [Measur
       apply Finset.sum_le_sum
       intro ω _
       rcases eq_or_ne (μ ω) 0 with hω | hω
-      · simp [hω]
+      · simp_all
       gcongr
       let hΩ'_cond i := MeasureSpace.mk ℙ[|Y i ⁻¹' {ω i}]
       have hΩ'prob_cond i : IsProbabilityMeasure (hΩ'_cond i).volume := by
@@ -306,7 +305,6 @@ lemma sub_condMultiDistance_le {G Ω₀ : Type u} [MeasurableFinGroup G] [Measur
       rw [Finset.sum_comm, Finset.mul_sum]
       congr with ω
       rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-      congr with i
       ring
     _ = _ := by
       congr with i
@@ -317,19 +315,16 @@ lemma sub_condMultiDistance_le {G Ω₀ : Type u} [MeasurableFinGroup G] [Measur
           apply Finset.sum_congr rfl
           intro ω _
           rw [Finset.prod_mul_distrib]
-          congr
-          simp only [Finset.prod_ite_eq, Finset.mem_univ, ↓reduceIte]
+          aesop
         _ = ∏ j, ∑ ωj, f j ωj := Finset.sum_prod_piFinset Finset.univ f
         _ = ∏ j, if i = j then d[X i # X' i | Y i] else 1 := by
           apply Finset.prod_congr rfl
           intro j _
           by_cases hij : i = j
-          · simp only [hij, mul_ite, mul_one, ↓reduceIte, f]
-            rw [condRuzsaDist'_eq_sum' (hmeasX' i) (hY i), ← hij]
-          simp only [mul_ite, mul_one, hij, ↓reduceIte, f]
-          exact probmes j
+          · grind [condRuzsaDist'_eq_sum']
+          aesop
         _ = _ := by
-          simp only [Finset.prod_ite_eq, Finset.mem_univ, ↓reduceIte]
+          simp
 
 /-- With the notation of the previous lemma, we have
   \begin{equation}\label{5.3-conv}

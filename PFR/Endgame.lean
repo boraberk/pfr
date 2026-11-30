@@ -90,17 +90,9 @@ lemma I₃_eq [IsProbabilityMeasure (ℙ : Measure Ω)] : I[V : W | S] = I₂ :=
   have hident : IdentDistrib (fun a (i : Fin 4) => ![X₁, X₂, X₁', X₂'] i a)
     (fun a (j : Fin 4) => ![X₁', X₂, X₁, X₂'] j a) := by
     exact { aemeasurable_fst := by
-              apply Measurable.aemeasurable
-              rw [measurable_pi_iff]
-              intro x
-              fin_cases x;
-              all_goals aesop
+              measurability
             aemeasurable_snd := by
-              apply Measurable.aemeasurable
-              rw [measurable_pi_iff]
-              intro x
-              fin_cases x;
-              all_goals aesop
+              measurability
             map_eq := by
               rw [(ProbabilityTheory.iIndepFun_iff_map_fun_eq_pi_map
                 (Fin.cases hX₁.aemeasurable <| Fin.cases hX₂.aemeasurable <|
@@ -125,8 +117,8 @@ lemma I₃_eq [IsProbabilityMeasure (ℙ : Measure Ω)] : I[V : W | S] = I₂ :=
   rw [condMutualInfo_eq hV hW hS, condMutualInfo_eq hU hW hS, chain_rule'' ℙ hU hS,
     chain_rule'' ℙ hV hS, chain_rule'' ℙ hW hS, chain_rule'' ℙ _ hS, chain_rule'' ℙ _ hS,
     hUVS.entropy_congr, hUVWS.entropy_congr]
-  · exact Measurable.prod hU hW
-  · exact Measurable.prod hV hW
+  · fun_prop
+  fun_prop
 
 include h_indep hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_min in
 /--
@@ -280,7 +272,7 @@ lemma sum_dist_diff_le [IsProbabilityMeasure (ℙ : Measure Ω)] [Module (ZMod 2
         _ = H[S ; ℙ] - (H[X₁ ; ℙ] + H[X₂ ; ℙ])/2 := by ring
     have step₃ : c[W|S # W|S] ≤ H[S ; ℙ] - (H[X₁ ; ℙ] + H[X₂ ; ℙ])/2 :=
       calc c[W|S # W|S] = (d[X₀₁ # W | S] - d[X₀₁ # X₁]) + (d[X₀₂ # W' | S] - d[X₀₂ # X₂]) :=
-          by rw [dist_eq]
+          by linarith
         _ ≤ (H[S ; ℙ] + H[W ; ℙ] - H[X₁ ; ℙ] - H[W' ; ℙ])/2
           + (H[S ; ℙ] + H[W' ; ℙ] - H[X₂ ; ℙ] - H[W ; ℙ])/2 := add_le_add ineq5 ineq6
         _ = H[S ; ℙ] - (H[X₁ ; ℙ] + H[X₂ ; ℙ])/2 := by ring
@@ -299,13 +291,7 @@ lemma sum_dist_diff_le [IsProbabilityMeasure (ℙ : Measure Ω)] [Module (ZMod 2
           exact ent_ofsum_le p X₁ X₂ X₁' X₂' hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep' h_min
       _ = 3/2 * ( H[X₁ ; ℙ] + H[X₂ ; ℙ]) + 3*(2+p.η)*k - 3*I₁ := by ring
   -- Final computation
-  calc
-        c[U|S # U|S] + c[V|S # V|S] + c[W|S # W|S]
-    _ ≤ 3 * H[S ; ℙ] - 3/2 * H[X₁ ; ℙ] -3/2 * H[X₂ ; ℙ] := ineq7
-    _ = 3 * H[S ; ℙ] - (3/2 *(H[X₁ ; ℙ] + H[X₂ ; ℙ])) := by ring
-    _ ≤ (3/2 * ( H[X₁ ; ℙ] + H[X₂ ; ℙ]) + 3*(2+p.η)*k - 3*I₁) - (3/2 *(H[X₁ ; ℙ] + H[X₂ ; ℙ])) :=
-      sub_le_sub_right ineq8 _
-    _ = (6 - 3 * p.η)*k + 3 * (2*p.η*k - I₁) := by ring
+  linarith
 
 omit [Finite G] hG [MeasurableSingletonClass G] mΩ in
 /-- `U + V + W = 0`. -/
@@ -323,9 +309,7 @@ lemma cond_c_eq_integral [IsProbabilityMeasure (ℙ : Measure Ω')]
   simp only [integral_fintype .of_finite, smul_sub, smul_add, smul_sub, Finset.sum_sub_distrib,
     Finset.sum_add_distrib]
   simp_rw [← integral_fintype .of_finite]
-  rw [← condRuzsaDist'_eq_integral _ hY hZ, ← condRuzsaDist'_eq_integral _ hY hZ, integral_const,
-    integral_const]
-  simp
+  simp [condRuzsaDist'_eq_integral, hY, hZ, integral_const]
 
 variable {T₁ T₂ T₃ : Ω' → G} (hT : T₁ + T₂ + T₃ = 0)
 variable (hT₁ : Measurable T₁) (hT₂ : Measurable T₂) (hT₃ : Measurable T₃)
@@ -356,8 +340,8 @@ lemma construct_good_prelim :
   let sum4 : ℝ := (Measure.map T₃ ℙ)[fun t ↦ ψ[T₁; ℙ[|T₃ ⁻¹' {t}] # T₂; ℙ[|T₃ ⁻¹' {t}]]]
   have hp.η : 0 ≤ p.η := by linarith [p.hη]
   have h2T₃ : T₃ = T₁ + T₂ :=
-    calc T₃ = T₁ + T₂ + T₃ - T₃ := by rw [hT, zero_sub]; simp [ZModModule.neg_eq_self]
-      _ = T₁ + T₂ := by rw [add_sub_cancel_right]
+    calc T₃ = T₁ + T₂ + T₃ - T₃ := by simp [hT, zero_sub, ZModModule.neg_eq_self]
+      _ = T₁ + T₂ := by simp
   have h2T₁ : T₁ = T₂ + T₃ := by simp [h2T₃, add_left_comm, ZModModule.add_self]
   have h2T₂ : T₂ = T₃ + T₁ := by simp [h2T₁, add_left_comm, ZModModule.add_self]
   have h1 : sum1 ≤ δ := by
@@ -389,13 +373,13 @@ lemma construct_good_prelim :
     suffices sum4 = sum1 + p.η * (sum2 + sum3) by linarith
     simp only [sum1, sum2, sum3, sum4, integral_add .of_finite .of_finite, integral_const_mul]
   have hk : k ≤ sum4 := by
-    suffices (Measure.map T₃ ℙ)[fun _ ↦ k] ≤ sum4 by simpa using this
+    suffices (Measure.map T₃ ℙ)[fun _ ↦ k] ≤ sum4 by simpa
     refine integral_mono_ae .of_finite .of_finite <| ae_iff_of_countable.2 fun t ht ↦ ?_
     have : IsProbabilityMeasure (ℙ[|T₃ ⁻¹' {t}]) :=
       cond_isProbabilityMeasure (by simpa [hT₃] using ht)
     dsimp only
     linarith only [distance_ge_of_min' (μ := ℙ[|T₃ ⁻¹' {t}]) (μ' := ℙ[|T₃ ⁻¹' {t}]) p h_min hT₁ hT₂]
-  exact hk.trans h4
+  linarith
 
 include hT₁ hT₂ hT₃ hT h_min in
 /-- If $T_1, T_2, T_3$ are $G$-valued random variables with $T_1+T_2+T_3=0$ holds identically and
@@ -413,9 +397,9 @@ $$\delta + \frac{\eta}{3} \biggl( \delta + \sum_{i=1}^2 \sum_{j = 1}^3
 -/
 lemma construct_good :
     k ≤ δ + (p.η/3) * (δ + c[T₁ # T₁] + c[T₂ # T₂] + c[T₃ # T₃]) := by
-  have v2 := construct_good_prelim p X₁ X₂ h_min (by rw [← hT]; abel) hT₁ hT₃ hT₂
-  have v3 := construct_good_prelim p X₁ X₂ h_min (by rw [← hT]; abel) hT₂ hT₁ hT₃
-  have v6 := construct_good_prelim p X₁ X₂ h_min (by rw [← hT]; abel) hT₃ hT₂ hT₁
+  have v2 := construct_good_prelim p X₁ X₂ h_min (by grind) hT₁ hT₃ hT₂
+  have v3 := construct_good_prelim p X₁ X₂ h_min (by grind) hT₂ hT₁ hT₃
+  have v6 := construct_good_prelim p X₁ X₂ h_min (by grind) hT₃ hT₂ hT₁
   simp only [mutualInfo, entropy_comm hT₂ hT₁, entropy_comm hT₃ hT₁, entropy_comm hT₃ hT₂]
     at *
   linarith
@@ -448,7 +432,7 @@ lemma cond_construct_good :
   simp_rw [← integral_fintype .of_finite]
   calc
     k = (Measure.map R ℙ)[fun _r => k] := by
-      rw [integral_const]; simp
+      simp
     _ ≤ _ := ?_
   simp_rw [integral_fintype .of_finite]
   apply Finset.sum_le_sum
@@ -476,12 +460,12 @@ theorem tau_strictly_decreases_aux [IsProbabilityMeasure (ℙ : Measure Ω)] [Mo
     let σ : Fin 4 ≃ Fin 4 :=
     { toFun := ![0, 1, 3, 2]
       invFun := ![0, 1, 3, 2]
-      left_inv := by intro i; fin_cases i <;> rfl
-      right_inv := by intro i; fin_cases i <;> rfl }
+      left_inv := by decide
+      right_inv := by decide }
     refine .of_precomp σ.symm.surjective ?_
     convert h_indep using 1
     ext i; fin_cases i <;> rfl
   have h3 := first_estimate p X₁ X₂ X₁' X₂' hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep' h_min
   have hk : 0 ≤ k := rdist_nonneg hX₁ hX₂
   rw [hpη] at *
-  linarith only [hk, h0, h1, h2, h3]
+  linarith

@@ -100,10 +100,7 @@ lemma ProbabilityTheory.IdentDistrib.tau_eq [MeasurableSpace Ω₁] [MeasurableS
     {X₁ : Ω₁ → G} {X₂ : Ω₂ → G} {X₁' : Ω'₁ → G} {X₂' : Ω'₂ → G}
     (h₁ : IdentDistrib X₁ X₁' μ₁ μ'₁) (h₂ : IdentDistrib X₂ X₂' μ₂ μ'₂) :
     τ[X₁ ; μ₁ # X₂ ; μ₂ | p] = τ[X₁' ; μ'₁ # X₂' ; μ'₂ | p] := by
-  simp only [tau]
-  rw [h₁.rdist_congr_right p.hmeas1.aemeasurable,
-      h₂.rdist_congr_right p.hmeas2.aemeasurable,
-      h₁.rdist_congr h₂]
+  grind [tau, h₁.rdist_congr_right, p.hmeas1.aemeasurable, h₂.rdist_congr_right, p.hmeas2.aemeasurable, h₁.rdist_congr]
 
 /-- Property recording the fact that two random variables minimize the tau functional. Expressed
 in terms of measures on the group to avoid quantifying over all spaces, but this implies comparison
@@ -157,7 +154,7 @@ lemma tau_minimizer_exists [MeasurableSingletonClass G] :
   intro ν₁ h₁ ν₂ h₂
   have A : τ[@Prod.fst G G # @Prod.snd G G | p] = τ[id ; μ.1 # id ; μ.2 | p] :=
     ProbabilityTheory.IdentDistrib.tau_eq p IdentDistrib.fst_id IdentDistrib.snd_id
-  convert (tau_min_exists_measure p).choose_spec.2.2 ν₁ ν₂
+  grind
 
 variable [MeasureSpace Ω] [hΩ₁ : MeasureSpace Ω'₁] [hΩ₂ : MeasureSpace Ω'₂]
   [IsProbabilityMeasure (ℙ : Measure Ω)]
@@ -172,7 +169,7 @@ lemma is_tau_min (h : TauMinimizes p X₁ X₂) (h1 : Measurable X₁') (h2 : Me
   let ν₂ := (ℙ : Measure Ω'₂).map X₂'
   have B : τ[X₁' # X₂' | p] = τ[id ; ν₁ # id ; ν₂ | p] :=
     (identDistrib_id_right h1.aemeasurable).tau_eq p (identDistrib_id_right h2.aemeasurable)
-  convert h ν₁ ν₂
+  aesop
 
 omit [IsProbabilityMeasure (ℙ : Measure Ω₀₁)] [IsProbabilityMeasure (ℙ : Measure Ω₀₂)] [Finite G]
   [IsProbabilityMeasure (ℙ : Measure Ω)] in
@@ -185,8 +182,7 @@ lemma distance_ge_of_min (h : TauMinimizes p X₁ X₂) (h1 : Measurable X₁') 
     d[X₁ # X₂] - p.η * (d[p.X₀₁ # X₁'] - d[p.X₀₁ # X₁]) - p.η * (d[p.X₀₂ # X₂'] - d[p.X₀₂ # X₂])
       ≤ d[X₁' # X₂'] := by
   have Z := is_tau_min p h h1 h2
-  simp [tau] at Z
-  linarith
+  grind [tau]
 
 omit [IsProbabilityMeasure (ℙ : Measure Ω₀₁)] [IsProbabilityMeasure (ℙ : Measure Ω₀₂)] [Finite G]
   [IsProbabilityMeasure (ℙ : Measure Ω)] in
@@ -247,6 +243,5 @@ lemma condRuzsaDistance_ge_of_min [MeasurableSingletonClass G]
     p.η * (d[p.X₀₂; volume # X₂'; μ'] - d[p.X₀₂ # X₂]) ≤ d[X₁' ; μ # X₂'; μ'] by
     replace this := mul_le_mul_of_nonneg_left this
       (show 0 ≤ (Measure.real ℙ (Z ⁻¹' {z})) * (Measure.real ℙ (W ⁻¹' {w})) by positivity)
-    convert this using 1
-    ring
-  exact distance_ge_of_min' p h h1 h2
+    linarith
+  grind [distance_ge_of_min']
