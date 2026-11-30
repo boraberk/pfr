@@ -221,75 +221,6 @@ end
 variable [MeasurableSingletonClass T] [MeasurableSingletonClass T'] [MeasurableSingletonClass T'']
 variable [MeasurableSingletonClass G] [Countable G]
 
-lemma rdist_triangle_aux1 (κ : Kernel T G) (η : Kernel T' G)
-    [IsMarkovKernel κ] [IsMarkovKernel η]
-    (μ : Measure T) (μ' : Measure T') (μ'' : Measure T'')
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] [IsProbabilityMeasure μ'']
-    [FiniteSupport μ] [FiniteSupport μ'] [FiniteSupport μ''] :
-    Hk[map (prodMkRight T' (prodMkRight T'' κ) ×ₖ prodMkLeft (T × T'') η)
-          (fun p ↦ p.1 - p.2), (μ.prod μ'').prod μ']
-      = Hk[map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun x ↦ x.1 - x.2),
-        μ.prod μ'] := by
-  have hAB : ∀ᵐ x ∂(μ.prod μ'), x ∈ ((μ.support ×ˢ μ'.support : Finset (T × T')) : Set (T × T')) :=
-    Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ')
-  have hAC : (μ.prod μ'') ((μ.support ×ˢ μ''.support : Finset (T × T'')) : Set (T × T''))ᶜ = 0 :=
-    Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ'')
-  have hACB : ∀ᵐ x ∂(μ.prod μ'').prod μ', x ∈
-      (((μ.support ×ˢ μ''.support) ×ˢ μ'.support : Finset ((T × T'') × T')) : Set ((T × T'') × T'))
-        := Measure.prod_of_full_measure_finset hAC (measure_compl_support μ')
-  simp_rw [entropy, integral_eq_setIntegral hAB, integral_eq_setIntegral hACB,
-    setIntegral_finset _ .finset, smul_eq_mul, Measure.prod_real_singleton, Finset.sum_product,
-    mul_assoc, ← Finset.mul_sum]
-  congr with x
-  have : ∀ z y, map (prodMkRight T' (prodMkRight T'' κ) ×ₖ prodMkLeft (T × T'') η)
-        (fun p ↦ p.1 - p.2) ((x, z), y)
-      = map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun p ↦ p.1 - p.2) (x, y) := by
-    intro z y
-    ext s hs
-    rw [map_apply' _ (by fun_prop) _ hs, map_apply' _ (by fun_prop) _ hs, prod_apply, prod_apply]
-    simp
-  simp_rw [this, ← Finset.sum_mul, sum_measureReal_singleton, Measure.real,
-    measure_of_measure_compl_eq_zero (measure_compl_support μ'')]
-  simp
-
-lemma rdist_triangle_aux2 (η : Kernel T' G) (ξ : Kernel T'' G)
-    [IsMarkovKernel η] [IsMarkovKernel ξ]
-    (μ : Measure T) (μ' : Measure T') (μ'' : Measure T'')
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] [IsProbabilityMeasure μ'']
-    [FiniteSupport μ] [FiniteSupport μ'] [FiniteSupport μ''] :
-    Hk[map (prodMkLeft (T × T'') η ×ₖ prodMkRight T' (prodMkLeft T ξ))
-      (fun p ↦ p.1 - p.2), (μ.prod μ'').prod μ']
-    = Hk[map (prodMkRight T'' η ×ₖ prodMkLeft T' ξ) (fun x ↦ x.1 - x.2), μ'.prod μ''] := by
-  have hBC :
-      ∀ᵐ x ∂(μ'.prod μ''), x ∈ ((μ'.support ×ˢ μ''.support : Finset (T' × T'')):Set (T' × T'')) :=
-    Measure.prod_of_full_measure_finset (measure_compl_support μ') (measure_compl_support μ'')
-  have hAC: (μ.prod μ'') ((μ.support ×ˢ μ''.support : Finset (T × T'')):Set (T × T''))ᶜ = 0 :=
-    Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ'')
-  have hACB : ∀ᵐ x ∂(μ.prod μ'').prod μ', x ∈
-      (((μ.support ×ˢ μ''.support) ×ˢ μ'.support : Finset ((T × T'') × T')) : Set ((T × T'') × T'))
-    := Measure.prod_of_full_measure_finset hAC (measure_compl_support μ')
-  simp_rw [entropy, integral_eq_setIntegral hACB, integral_eq_setIntegral hBC,
-    setIntegral_finset _ .finset, smul_eq_mul, Measure.prod_real_singleton]
-  conv_rhs => rw [Finset.sum_product_right]
-  conv_lhs => rw [Finset.sum_product, Finset.sum_product_right]
-  simp_rw [mul_assoc, ← Finset.mul_sum]
-  congr with z
-  have : ∀ x y, map (prodMkLeft (T × T'') η ×ₖ prodMkRight T' (prodMkLeft T ξ))
-        (fun p ↦ p.1 - p.2) ((x, z), y)
-      = map (prodMkLeft T'' η ×ₖ prodMkRight T' ξ) (fun p ↦ p.1 - p.2) (z, y) := by
-    intro x y
-    ext s hs
-    rw [map_apply' _ (by fun_prop) _ hs, map_apply' _ (by fun_prop) _ hs, prod_apply, prod_apply]
-    simp
-  simp_rw [this, ← Finset.sum_mul, sum_measureReal_singleton, Measure.real,
-    measure_of_measure_compl_eq_zero (measure_compl_support μ),
-    measure_univ, ENNReal.toReal_one, one_mul, ← mul_assoc, mul_comm _ (μ'' {z}).toReal, mul_assoc,
-    ← Finset.mul_sum]
-  congr with y
-  congr 2 with s _hs
-  rw [map_apply _ (by fun_prop), map_apply _ (by fun_prop), prod_apply, prod_apply]
-  simp
-
 variable [Countable T] [Countable T'] [Countable T'']
 
 lemma rdist_triangle (κ : Kernel T G) (η : Kernel T' G) (ξ : Kernel T'' G)
@@ -315,13 +246,61 @@ lemma rdist_triangle (κ : Kernel T G) (η : Kernel T' G) (ξ : Kernel T'' G)
           (fun p ↦ p.1 - p.2), (μ.prod μ'').prod μ']
       = Hk[map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun x ↦ x.1 - x.2), μ.prod μ'] := by
     rw [fst_prodMkRight, fst_prod]
-    exact rdist_triangle_aux1 _ _ _ _ _
+    have hAB : ∀ᵐ x ∂(μ.prod μ'), x ∈ ((μ.support ×ˢ μ'.support : Finset (T × T')) : Set (T × T')) :=
+      Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ')
+    have hAC : (μ.prod μ'') ((μ.support ×ˢ μ''.support : Finset (T × T'')) : Set (T × T''))ᶜ = 0 :=
+      Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ'')
+    have hACB : ∀ᵐ x ∂(μ.prod μ'').prod μ', x ∈
+        (((μ.support ×ˢ μ''.support) ×ˢ μ'.support : Finset ((T × T'') × T')) : Set ((T × T'') × T'))
+          := Measure.prod_of_full_measure_finset hAC (measure_compl_support μ')
+    simp_rw [entropy, integral_eq_setIntegral hAB, integral_eq_setIntegral hACB,
+      setIntegral_finset _ .finset, smul_eq_mul, Measure.prod_real_singleton, Finset.sum_product,
+      mul_assoc, ← Finset.mul_sum]
+    congr with x
+    have : ∀ z y, map (prodMkRight T' (prodMkRight T'' κ) ×ₖ prodMkLeft (T × T'') η)
+          (fun p ↦ p.1 - p.2) ((x, z), y)
+        = map (prodMkRight T' κ ×ₖ prodMkLeft T η) (fun p ↦ p.1 - p.2) (x, y) := by
+      intro z y
+      ext s hs
+      rw [map_apply' _ (by fun_prop) _ hs, map_apply' _ (by fun_prop) _ hs, prod_apply, prod_apply]
+      simp
+    simp_rw [this, ← Finset.sum_mul, sum_measureReal_singleton, Measure.real,
+      measure_of_measure_compl_eq_zero (measure_compl_support μ'')]
+    simp
   have h3 :
       Hk[map (prodMkLeft (T × T'') η ×ₖ snd (prodMkRight T' (prodMkRight T'' κ ×ₖ prodMkLeft T ξ)))
         (fun p ↦ p.1 - p.2), (μ.prod μ'').prod μ']
       = Hk[map (prodMkRight T'' η ×ₖ prodMkLeft T' ξ) (fun x ↦ x.1 - x.2), μ'.prod μ''] := by
     rw [snd_prodMkRight, snd_prod]
-    exact rdist_triangle_aux2 _ _ _ _ _
+    have hBC :
+        ∀ᵐ x ∂(μ'.prod μ''), x ∈ ((μ'.support ×ˢ μ''.support : Finset (T' × T'')):Set (T' × T'')) :=
+      Measure.prod_of_full_measure_finset (measure_compl_support μ') (measure_compl_support μ'')
+    have hAC: (μ.prod μ'') ((μ.support ×ˢ μ''.support : Finset (T × T'')):Set (T × T''))ᶜ = 0 :=
+      Measure.prod_of_full_measure_finset (measure_compl_support μ) (measure_compl_support μ'')
+    have hACB : ∀ᵐ x ∂(μ.prod μ'').prod μ', x ∈
+        (((μ.support ×ˢ μ''.support) ×ˢ μ'.support : Finset ((T × T'') × T')) : Set ((T × T'') × T'))
+      := Measure.prod_of_full_measure_finset hAC (measure_compl_support μ')
+    simp_rw [entropy, integral_eq_setIntegral hACB, integral_eq_setIntegral hBC,
+      setIntegral_finset _ .finset, smul_eq_mul, Measure.prod_real_singleton]
+    conv_rhs => rw [Finset.sum_product_right]
+    conv_lhs => rw [Finset.sum_product, Finset.sum_product_right]
+    simp_rw [mul_assoc, ← Finset.mul_sum]
+    congr with z
+    have : ∀ x y, map (prodMkLeft (T × T'') η ×ₖ prodMkRight T' (prodMkLeft T ξ))
+          (fun p ↦ p.1 - p.2) ((x, z), y)
+        = map (prodMkLeft T'' η ×ₖ prodMkRight T' ξ) (fun p ↦ p.1 - p.2) (z, y) := by
+      intro x y
+      ext s hs
+      rw [map_apply' _ (by fun_prop) _ hs, map_apply' _ (by fun_prop) _ hs, prod_apply, prod_apply]
+      simp
+    simp_rw [this, ← Finset.sum_mul, sum_measureReal_singleton, Measure.real,
+      measure_of_measure_compl_eq_zero (measure_compl_support μ),
+      measure_univ, ENNReal.toReal_one, one_mul, ← mul_assoc, mul_comm _ (μ'' {z}).toReal, mul_assoc,
+      ← Finset.mul_sum]
+    congr with y
+    congr 2 with s _hs
+    rw [map_apply _ (by fun_prop), map_apply _ (by fun_prop), prod_apply, prod_apply]
+    simp
   have h4 : Hk[prodMkLeft (T × T'') η, (μ.prod μ'').prod μ'] = Hk[η, μ'] := entropy_prodMkLeft
   linarith
 
