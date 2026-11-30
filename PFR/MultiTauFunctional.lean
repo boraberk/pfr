@@ -131,7 +131,7 @@ lemma multiTau_min_exists_measure {G Ω₀ : Type u} [MeasurableFinGroup G] [Mea
   have T_cont : Continuous T := multiTau_continuous p
   have : Inhabited G := ⟨0⟩ -- Need to record this so that probability measures exist.
   obtain ⟨μ, _, hμ⟩ := IsCompact.exists_isMinOn isCompact_univ (by simp) T_cont.continuousOn
-  refine ⟨fun i ↦ μ i, fun i ↦ by infer_instance, fun ν hν ↦ ?_⟩
+  refine ⟨fun i ↦ μ i, (by infer_instance), fun ν hν ↦ ?_⟩
   rw [isMinOn_univ_iff] at hμ
   let ν' : Fin p.m → ProbabilityMeasure G := fun i ↦ ⟨ν i, hν i⟩
   exact hμ ν'
@@ -145,7 +145,7 @@ lemma multiTau_min_exists {G Ω₀ : Type u} [MeasurableFinGroup G] [MeasureSpac
     ∧ multiTauMinimizes p Ω hΩ X := by
   let μ := (multiTau_min_exists_measure p).choose
   refine ⟨fun i ↦ G, fun i ↦ ⟨μ i⟩, fun i ↦ id, fun i ↦ measurable_id,
-    (multiTau_min_exists_measure p).choose_spec.1, ?_⟩
+    (by grind), ?_⟩
   intro Ω' ν hν X hX
   have : multiTau p (fun i ↦ G) (fun i ↦ ⟨(volume : Measure (Ω' i)).map (X i)⟩) (fun i ↦ id) =
       multiTau p Ω' ν X := by
@@ -171,7 +171,7 @@ lemma multiTau_min_sum_le {G Ω₀ : Type u} [hG : MeasurableFinGroup G] [hΩ₀
       grind [multiDist_nonneg]
     _ ≤ p.η⁻¹ * (D[fun _ ↦ p.X₀ ; fun _ ↦ hΩ₀] + p.η * (p.m * d[p.X₀ # p.X₀])) := by
       apply mul_le_mul_of_nonneg_left
-      · have ineq := h_min (fun _ ↦ Ω₀) (fun _ ↦ hΩ₀) (fun _ ↦ hprob) (fun _ ↦ p.X₀)
+      · have ineq := h_min (fun _ ↦ Ω₀) (fun _ ↦ hΩ₀) (by simp_all) (fun _ ↦ p.X₀)
           (fun _ ↦ p.hmeas)
         simp only [multiTau, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
           nsmul_eq_mul] at ineq
@@ -361,4 +361,4 @@ lemma sub_condMultiDistance_le' {G Ω₀ : Type u} [MeasurableFinGroup G] [Measu
         · exact multiDist_of_perm hΩ hΩprob X φ
         congr 1
         exact Fintype.sum_equiv φ _ _ fun _ ↦ rfl
-      _ ≤ multiTau p Ω'' hΩ'' X'' := h_min Ω'' hΩ'' hprob X'' hX''
+      _ ≤ multiTau p Ω'' hΩ'' X'' := by tauto

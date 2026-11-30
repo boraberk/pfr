@@ -134,7 +134,7 @@ lemma tau_min_exists_measure [MeasurableSingletonClass G] :
   obtain ⟨μ, _, hμ⟩ := @IsCompact.exists_isMinOn ℝ (ProbabilityMeasure G × ProbabilityMeasure G)
                           _ _ _ _ Set.univ isCompact_univ ⟨default, trivial⟩ T T_cont.continuousOn
   use ⟨μ.1.toMeasure, μ.2.toMeasure⟩
-  refine ⟨μ.1.prop, μ.2.prop, ?_⟩
+  refine ⟨(by infer_instance), (by infer_instance), ?_⟩
   intro ν₁ Pν₁ ν₂ Pν₂
   rw [isMinOn_univ_iff] at hμ
   let ν : ProbabilityMeasure G × ProbabilityMeasure G := ⟨⟨ν₁, Pν₁⟩, ν₂, Pν₂⟩
@@ -146,7 +146,7 @@ lemma tau_minimizer_exists [MeasurableSingletonClass G] :
     Measurable X₁ ∧ Measurable X₂ ∧ IsProbabilityMeasure (ℙ : Measure Ω) ∧
     TauMinimizes p X₁ X₂ := by
   let μ := (tau_min_exists_measure p).choose
-  have : IsProbabilityMeasure μ.1 := (tau_min_exists_measure p).choose_spec.1
+  have : IsProbabilityMeasure μ.1 := by grind
   have : IsProbabilityMeasure μ.2 := (tau_min_exists_measure p).choose_spec.2.1
   have P : IsProbabilityMeasure (μ.1.prod μ.2) := by infer_instance
   let M : MeasureSpace (G × G) := ⟨μ.1.prod μ.2⟩
