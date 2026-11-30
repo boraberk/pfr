@@ -83,7 +83,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         exact ⟨(by tauto),
           by rw [← Prod.fst_add, ha.2, ha'.2, sub_sub, ← Prod.snd_add, haa', sub_sub_self]⟩
     have hB_card : Nat.card B ≤ Nat.card S * Nat.card A :=
-      natCard_sub_le.trans_eq <| by simp [mul_comm, Set.card_singleton_prod]
+      natCard_sub_le.trans_eq <| by simp [mul_comm]
     norm_cast
     exact (Nat.card_mono (toFinite B) hAB).trans hB_card
   have hA_nonempty : A.Nonempty := by simp [A]

@@ -157,7 +157,7 @@ theorem exists_isUniform_of_rdist_eq_zero
     apply le_antisymm _ (rdist_nonneg hX hX)
     calc
       d[X # X] ≤ d[X # X'] + d[X' # X] := rdist_triangle hX hX' hX
-      _ = 0 := by simp [hdist, rdist_symm, zero_add]
+      _ = 0 := by grind [rdist_symm]
   rcases exists_isUniform_of_rdist_self_eq_zero hX h' with ⟨H, U, hmeas, hunif, hd⟩
   refine ⟨H, U, hmeas, hunif, hd, ?_⟩
   apply le_antisymm _ (rdist_nonneg hX' hmeas)

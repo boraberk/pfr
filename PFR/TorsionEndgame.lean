@@ -91,7 +91,7 @@ lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k
       · ext ω
         simp only [natCast_zsmul, Finset.sum_apply, Pi.smul_apply, Function.comp_apply,
           Finset.smul_sum]
-        simpa using Finset.sum_comm
+        exact Finset.sum_comm
       simp
     all_goals fun_prop
   · apply multiTauMinimizes_of_ident p _ _ _ h_min

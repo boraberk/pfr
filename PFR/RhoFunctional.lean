@@ -474,7 +474,7 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     simp only [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
     rw [div_eq_one_iff_eq]
     · grind [Set.ncard_eq_toFinset_card]
-    · simp [ne_of_gt, Set.ncard_eq_zero, Set.toFinite]
+    · simp [Set.toFinite]
   simp only [this, one_mul] at I₂
   simp only [sum_measureReal_singleton, one_div, log_inv] at I₂
   apply le_trans _ I₂
@@ -792,8 +792,7 @@ $$\rho(X+Y) \leq \rho(X) + \frac{1}{2}( \bbH[X+Y] - \bbH[X]).$$ -/
 lemma rho_of_sum [IsZeroOrProbabilityMeasure μ]
     (hX : Measurable X) (hY : Measurable Y) (hA : A.Nonempty) (h_indep : IndepFun X Y μ) :
     ρ[X + Y ; μ # A] ≤ ρ[X ; μ # A] + (H[X+Y ; μ] - H[X ; μ])/2 := by
-  simp [rho, rhoPlus]
-  grind [rhoMinus_of_sum]
+  grind [rho, rhoPlus, rhoMinus_of_sum]
 
 private lemma rho_le_translate [IsZeroOrProbabilityMeasure μ]
     (hX : Measurable X) (hA : A.Nonempty) (s : G) :
@@ -1859,7 +1858,7 @@ theorem rho_PFR_conjecture [MeasurableSpace G] [DiscreteMeasurableSpace G]
       apply le_antisymm _ (rdist_nonneg hX₁ hX₁)
       calc
         d[X₁ # X₁] ≤ d[X₁ # X₂] + d[X₂ # X₁] := rdist_triangle hX₁ hX₂ hX₁
-        _ = 0 := by simp [hdist, rdist_symm, zero_add]
+        _ = 0 := by grind [rdist_symm]
     exact isUniform_sub_const_of_rdist_eq_zero hX₁ h' h₀
   refine ⟨AddSubgroup.toZModSubmodule 2 (symmGroup X₁ hX₁), Ω', by infer_instance,
     fun ω ↦ X₁ ω - x₀, by infer_instance, by fun_prop, by simp_all, ?_⟩

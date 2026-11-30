@@ -535,7 +535,7 @@ lemma condEntropy_of_injective' (μ : Measure Ω)
   rw [chain_rule'' μ hX hY, chain_rule'' μ hX hfY, chain_rule' μ hX hY, chain_rule' μ hX hfY]
   congr 1
   · grind [condEntropy_comp_of_injective]
-  exact entropy_comp_of_injective μ hY f hf
+  grind [entropy_comp_of_injective]
 
 /-- `H[X | f(X)] = H[X] - H[f(X)]`. -/
 lemma condEntropy_comp_self [IsProbabilityMeasure μ] (hX : Measurable X) {f : S → U}
@@ -555,8 +555,7 @@ lemma cond_chain_rule' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
   rw [condEntropy_eq_kernel_entropy (hX.prodMk hY) hZ, Kernel.chain_rule]
   · congr 1
     · rw [condEntropy_eq_kernel_entropy hX hZ]
-      refine Kernel.entropy_congr ?_
-      grind [condDistrib_fst_ae_eq]
+      grind [Kernel.entropy_congr, condDistrib_fst_ae_eq]
     grind [condEntropy_two_eq_kernel_entropy]
   exact Kernel.aefiniteKernelSupport_condDistrib _ _ μ (by measurability) (by measurability)
 

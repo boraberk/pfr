@@ -67,7 +67,7 @@ lemma KLDiv_eq_sum_negMulLog [Fintype G] :
   · simp_all
   rcases eq_or_ne ((μ'.map Y).real {g}) 0 with h' | h'
   · simp_all
-  grind [negMulLog, mul_assoc]
+  grind [negMulLog]
 
 /-- `KL(X ‖ Y) ≥ 0`. -/
 lemma KLDiv_nonneg [Finite G] [MeasurableSingletonClass G] [IsZeroOrProbabilityMeasure μ]

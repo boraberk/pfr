@@ -30,7 +30,7 @@ lemma map_swapRight (κ : Kernel α (β × γ)) {f : (γ × β) → δ} :
   · have : ¬ Measurable (f ∘ Prod.swap) := by
       contrapose hf
       exact hf.comp measurable_swap
-    simp [map_of_not_measurable, hf, this]
+    grind [map_of_not_measurable]
 
 /-- Given a kernel taking values in a product of three spaces, forget the middle one. -/
 noncomputable

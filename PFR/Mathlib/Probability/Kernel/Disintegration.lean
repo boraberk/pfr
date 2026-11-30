@@ -484,7 +484,7 @@ lemma _root_.MeasureTheory.Measure.ae_of_compProd_eq_zero {α β : Type*}
     unfold t
     rwa [measure_toMeasurable]
   rw [Measure.compProd_apply (measurableSet_toMeasurable _ _), lintegral_eq_zero_iff] at ht
-  swap; · simp [measurable_kernel_prodMk_left, measurableSet_toMeasurable]
+  swap; · simp [measurable_kernel_prodMk_left]
   filter_upwards [ht] with a ha
   exact measure_mono_null (fun y hy ↦ subset_toMeasurable (μ ⊗ₘ κ) s hy) ha
 
@@ -648,9 +648,7 @@ lemma FiniteKernelSupport.map [MeasurableSingletonClass U]
     rw [Kernel.map_apply' _ hf]
     · refine measure_mono_null ?_ hA
       grind
-    · apply MeasurableSet.compl
-      apply Set.Finite.measurableSet
-      grind [Finset.finite_toSet]
+    grind [MeasurableSet.compl, Set.Finite.measurableSet, Finset.finite_toSet]
   simp [map_of_not_measurable, hf]
 
 lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {μ : Measure T}
@@ -663,9 +661,7 @@ lemma AEFiniteKernelSupport.map [MeasurableSingletonClass U] {κ : Kernel T S} {
     rw [Kernel.map_apply' _ hf]
     · refine measure_mono_null ?_ hA
       grind
-    · apply MeasurableSet.compl
-      apply Set.Finite.measurableSet
-      grind [Finset.finite_toSet]
+    grind [MeasurableSet.compl, Set.Finite.measurableSet, Finset.finite_toSet]
   simp [map_of_not_measurable, hf]
 
 /-- comaps preserve finite kernel support. -/

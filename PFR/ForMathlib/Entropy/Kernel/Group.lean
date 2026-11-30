@@ -59,7 +59,7 @@ lemma entropy_fst_sub_mutualInfo_le_entropy_map_div
     simp only [snd_swapRight, mutualInfo_swapRight, map_swapRight] at h
     refine h.trans_eq ?_
     have : (fun p : G × G ↦ p.1 / p.2) ∘ Prod.swap = (fun p ↦ p.2 / p.1) := rfl
-    simp [this, entropy_div_comm]
+    grind [entropy_div_comm]
 
 
 

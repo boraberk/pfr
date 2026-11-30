@@ -110,7 +110,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
       let f : G × G → G × G := fun ⟨x, y₁⟩ ↦ (x, x - 2 • y₁)
       change H[f ∘ ⟨X', Y'₁⟩; μA] = _
       apply entropy_comp_of_injective μA (by exact Measurable.prod hX'_meas hY'₁_meas) f
-      · grind [Function.Injective]
+      grind [Function.Injective]
     _ = H[X; μ] + H[Y; μ'] := by
       rw [IndepFun.entropy_pair_eq_add hX'_meas hY'₁_meas (h_indep.indepFun (show 0 ≠ 1 by decide)),
         hX'_ident.entropy_congr, hY'₁_ident.entropy_congr]
@@ -418,7 +418,7 @@ lemma sum_prob_preimage {G H : Type*} {X : Finset H} {A : Set G} [Finite A] {φ 
   rewrite [← Set.Finite.toFinset_ofPred, (Set.toFinite _).card_toFinset, ← Nat.card_eq_fintype_card,
     hφ, Nat.card_image_of_injective Subtype.val_injective]
   · rfl
-  · simp [toFinite]
+  simp [toFinite]
 
 /-- Let $\phi : G\to H$ be a homomorphism and $A,B\subseteq G$ be finite subsets.
 If $x,y\in H$ then let $A_x=A\cap \phi^{-1}(x)$ and $B_y=B\cap \phi^{-1}(y)$.
@@ -536,9 +536,7 @@ lemma single_fibres {G H Ω Ω' : Type*}
       congr; ext; congr; ext; group
     _ ≤ M * d[UA # UB] := by
       rewrite [← left_distrib]
-      apply mul_le_mul_of_nonneg_left
-      · linarith
-      grind [entropy_nonneg]
+      grind [mul_le_mul_of_nonneg_left, entropy_nonneg]
   have : ∃ x : X, ∃ y : Y,
       M * dᵤ[A_ x.val # B_ y.val] + d[φ.toFun ∘ UA # φ.toFun ∘ UB] * -Real.log (p x.val y.val) ≤
       M * d[UA # UB] := by
@@ -944,7 +942,7 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
   rw [← le_div_iff₀' (by positivity)] at hdim
   convert! le_trans ?_ hdim using 1
   · field_simp
-  simp [Nat.cast_max, max_le_iff, Nat.cast_le, AffineSpace.finrank_le_moduleFinrank]
+  simp [AffineSpace.finrank_le_moduleFinrank]
 
 /-- If $A\subseteq \mathbb{Z}^d$ is a finite non-empty set with $d[U_A;U_A]\leq \log K$ then
 there exists a non-empty $A'\subseteq A$ such that $\lvert A'\rvert\geq K^{-17}\lvert A\rvert$

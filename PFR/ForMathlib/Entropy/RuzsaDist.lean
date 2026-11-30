@@ -417,7 +417,6 @@ lemma ent_of_diff_le (X : Ω → G) (Y : Ω → G) (Z : Ω → G)
   have h5 : H[⟨X, ⟨Y, Z⟩⟩ ; μ] = H[⟨X, Y⟩ ; μ] + H[Z ; μ] := by
     rw [entropy_assoc hX hY hZ, entropy_pair_eq_add (hX.prodMk hY) hZ]
     exact h
-  rw [h4, h5] at h1
   grind [entropy_sub_comm]
 
 /-- The **entropic Ruzsa triangle inequality** -/
@@ -532,7 +531,7 @@ lemma condRuzsaDist_symm [Countable T]
     {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω' → T} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure μ'] [FiniteRange Z] [FiniteRange W] :
     d[X | Z ; μ # Y | W ; μ'] = d[Y | W ; μ' # X | Z ; μ] := by
-  grind [condRuzsaDist_def, Kernel.rdist_symm]
+  exact Kernel.rdist_symm
 
 lemma condRuzsaDist_nonneg [Countable T] {X : Ω → G} (hX : Measurable X) [FiniteRange X]
     {Z : Ω → S} (hZ : Measurable Z) [FiniteRange Z]
@@ -823,7 +822,7 @@ lemma condRuzsaDist'_of_copy (X : Ω → G) {Y : Ω' → G} (hY : Measurable Y)
     refine .inr <| .inr ?_
     simp [Measure.real, hw]
   congr 2
-  · simp [Kernel.const_apply, h1.map_eq]
+  · simp [h1.map_eq]
   · have hWW'x : μ' (W ⁻¹' {x.2}) = μ''' (W' ⁻¹' {x.2}) := by
       have : μ'.map W {x.2} = μ'''.map W' {x.2} := by rw [hWW']
       rwa [Measure.map_apply hW (.singleton _),
@@ -1078,7 +1077,7 @@ lemma ent_bsg [IsProbabilityMeasure μ] {A B : Ω → G} (hA : Measurable A) (hB
       _ = H[⟨⟨A₁, B₁⟩, Z'⟩ ; ν] + H[⟨⟨A₂, B₂⟩, Z'⟩ ; ν] - H[Z' ; ν] :=
         ent_of_cond_indep _ hAB₁ hAB₂ hZ' hABZ
       _ = 2 * H[⟨⟨A, B⟩, Z⟩ ; μ] - H[Z ; μ] := by
-        grind [two_mul, IdentDistrib.entropy_congr, hZZ'.entropy_congr]
+        grind [IdentDistrib.entropy_congr]
       _ = 2 * H[⟨A, B⟩ ; μ] - H[Z ; μ] := by
         congr 2
         exact entropy_prod_comp (hA.prodMk hB) _ fun x ↦ x.1 + x.2

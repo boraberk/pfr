@@ -340,7 +340,7 @@ lemma kvm_ineq_III_aux' {X Y Z : Ω → G} [FiniteRange X] [FiniteRange Y]
       convert! hident_YZ.comp measurable_add
     rw [←IdentDistrib.rdist_congr hident_X hident_Y, ←IdentDistrib.rdist_congr hident_X hident_YZ,
         ←IdentDistrib.entropy_congr hident_Y, ←IdentDistrib.entropy_congr hident_YZ]
-    simp_all [kvm_ineq_III_aux, h_indep']
+    grind [kvm_ineq_III_aux]
 
 /-- If `n ≥ 1` and `X, Y₁, ..., Yₙ`$ are jointly independent `G`-valued random variables,
 then `d[Y i₀, ∑ i, Y i] ≤ d[Y i₀, Y i₁] + 2⁻¹ * (H[∑ i, Y i] - H[Y i₁])`.
@@ -448,7 +448,6 @@ private theorem kvm_decomposition_indep_helper {Ω G : Type*} [MeasurableSpace �
       simp_all
     | some i, none =>
       simp only [hS, Finset.disjoint_singleton_left]
-      simp_all only [Set.mem_univ, ne_eq, reduceCtorEq, not_false_eq_true]
       grind [Finset.disjoint_right.mp]
     | none, some j => simpa [hS, Function.onFun] using Finset.disjoint_right.mp hdisj j.property
     | none, none => simp_all
@@ -546,7 +545,7 @@ lemma ent_of_sum_le_ent_of_sum {I : Type*} {s t : Finset I} (hdisj : Disjoint s 
         _ ≤ H[(- (X <| f i)) + X i ; μ] - H[- (X (f i)) ; μ] :=
           entropy_kvm_step hdisj hX hindep f hf i hi
         _ = H[(- (X <| f i)) + X i ; μ] - H[(X (f i)) ; μ] := by
-          rw [entropy_neg (by fun_prop)]
+          grind [entropy_neg]
       apply le_of_eq
       abel
     _ = H[W ; μ] + ∑ i ∈ t, (H[X i - X (f i); μ] - H[X (f i); μ]) := by
@@ -1229,8 +1228,7 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
   · rw [← mul_sub_left_distrib]; congr
     have hW₁_ident' : IdentDistrib (-W₁) (-∑ i, X i) := hW₁_ident.comp (u := (-·)) (by fun_prop)
     rw [IdentDistrib.rdist_congr hW₀_ident.symm hW₁_ident'.symm, IndepFun.rdist_eq _ hW₀_mes _]
-    · simp only [sub_neg_eq_add]
-      grind [entropy_neg]
+    · grind [sub_neg_eq_add, entropy_neg]
     · set S : Finset (Fin 2 × Fin m) := .map (.sectR (0:Fin 2) (Fin m)) .univ
       set S' : Finset (Fin 2 × Fin m) := .map (.sectR (1:Fin 2) (Fin m)) .univ
       have h_disjoint : Disjoint S S' := by
@@ -1709,7 +1707,7 @@ lemma cond_multiDist_chainRule {G H : Type*} [hG : MeasurableSpace G] [Measurabl
         rw [cond_cond_eq_cond_inter (hey_mes y)]
         · congr
           aesop
-        exact by aesop
+        bound
       fun_prop
 
 /-- Let `m` be a positive integer. Suppose one has a sequence
@@ -1948,7 +1946,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
   let π (d : Fin (m + 2)) : G' ⊤ →+ G' d := {
       toFun x i := π₀ d x i
       map_add' x y := by
-        ext i; by_cases hi : i.val + 1 = d <;> simp [hi, π₀, G']; simp [Finset.sum_add_distrib]
+        ext i; by_cases hi : i.val + 1 = d <;> simp [hi, π₀, G']; simpa using Finset.sum_add_distrib
       map_zero' := by ext; simp [G', π₀]
     }
   have hπ0: π 0 = 0 := by ext _ _ z; exact Fin.elim0 z
