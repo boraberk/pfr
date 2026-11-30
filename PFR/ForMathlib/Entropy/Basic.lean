@@ -372,6 +372,19 @@ end
 lemma condEntropy_zero_measure (X : Ω → S) (Y : Ω → T) : H[X | Y ; (0 : Measure Ω)] = 0 :=
   by simp [condEntropy]
 
+/-- Conditional entropy is non-negative. -/
+lemma condEntropy_nonneg (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : 0 ≤ H[X | Y ; μ] :=
+  integral_nonneg (fun _ ↦ measureEntropy_nonneg _)
+
+
+/-- `H[X|Y] = ∑_y P[Y=y] H[X|Y=y]`. -/
+lemma condEntropy_eq_sum [MeasurableSingletonClass T] (X : Ω → S) (Y : Ω → T) (μ : Measure Ω)
+    [IsFiniteMeasure μ] (hY : Measurable Y) [FiniteRange Y] :
+    H[X | Y ; μ] = ∑ y ∈ FiniteRange.toFinset Y, ((μ.map Y).real {y}) * H[X | Y ← y ; μ] := by
+  rw [condEntropy_def, integral_eq_setIntegral (ae_mem_of_finiteRange hY),
+    setIntegral_finset _ .finset]
+  rfl
+
 /-- `H[X|Y] = ∑_y P[Y=y] H[X|Y=y]`. -/
 lemma condEntropy_eq_sum_fintype
     [MeasurableSingletonClass T] (X : Ω → S) (Y : Ω → T) (μ : Measure Ω)
@@ -566,9 +579,7 @@ lemma entropy_comp_le (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
     exact hxy.1
   rw [this, chain_rule _ hX hfX]
   simp only [le_add_iff_nonneg_right]
-  rw [condEntropy_def, integral_eq_setIntegral (ae_mem_of_finiteRange hY),
-    setIntegral_finset _ .finset]
-  rfl
+  exact condEntropy_nonneg X (f ∘ X) μ
 
 /-- A Schroder-Bernstein type theorem for entropy : if two random variables are functions of each
   other, then they have the same entropy. Can be used as a substitute for
