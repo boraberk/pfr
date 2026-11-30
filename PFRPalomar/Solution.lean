@@ -22,35 +22,21 @@ open Pointwise Function Set
 
 namespace Marton
 
-private theorem pfr_conjecture_aux {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
-    {A : Set G} (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ}
-    (hAK : Nat.card (A + A) ≤ K * Nat.card A) :
-    ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
-      Nat.card c < 2 * K ^ 12 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
-  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := PFR_conjecture hA₀ hA hAK
-  exact ⟨H.toAddSubgroup, c, hc, hH, by simp_all, hHA, hsub⟩
-
 theorem pfr_conjecture {G : Type*} [AddCommGroup G] (h2 : ∀ x : G, 2 • x = 0) {A : Set G}
     (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ} (hAK : Nat.card (A + A) ≤ K * Nat.card A) :
     ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
       Nat.card c < 2 * K ^ 12 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
   letI := AddCommGroup.zmodModule h2
-  exact pfr_conjecture_aux hA hA₀ hAK
-
-private theorem pfr_conjecture_nine_aux {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
-    {A : Set G} (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ}
-    (hAK : Nat.card (A + A) ≤ K * Nat.card A) :
-    ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
-      Nat.card c < 2 * K ^ 9 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
-  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := better_PFR_conjecture hA₀ hA hAK
-  exact ⟨H.toAddSubgroup, c, hc, hH, hcard, hHA, hsub⟩
+  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := PFR_conjecture hA₀ hA hAK
+  exact ⟨H.toAddSubgroup, c, hc, hH, by simp_all, hHA, hsub⟩
 
 theorem pfr_conjecture_nine {G : Type*} [AddCommGroup G] (h2 : ∀ x : G, 2 • x = 0) {A : Set G}
     (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ} (hAK : Nat.card (A + A) ≤ K * Nat.card A) :
     ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
       Nat.card c < 2 * K ^ 9 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
   letI := AddCommGroup.zmodModule h2
-  exact pfr_conjecture_nine_aux hA hA₀ hAK
+  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := better_PFR_conjecture hA₀ hA hAK
+  exact ⟨H.toAddSubgroup, c, hc, hH, hcard, hHA, hsub⟩
 
 theorem torsion_pfr_conjecture {G : Type*} [AddCommGroup G] {m : ℕ} (hm : 2 ≤ m)
     (htorsion : ∀ x : G, m • x = 0) {A : Set G} (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ}
@@ -82,12 +68,13 @@ theorem homomorphism_pfr {G G' : Type*} [AddCommGroup G] [AddCommGroup G'] [Fini
   letI := AddCommGroup.zmodModule h2'
   exact homomorphism_pfr_aux f S hS
 
-private theorem approx_hom_pfr_aux {G G' : Type*} [AddCommGroup G] [AddCommGroup G']
-    [Module (ZMod 2) G] [Module (ZMod 2) G'] [Finite G] [Finite G'] (f : G → G') {K : ℝ}
-    (hK : 0 < K)
+theorem approx_hom_pfr {G G' : Type*} [AddCommGroup G] [AddCommGroup G'] [Finite G] [Finite G']
+    (h2 : ∀ x : G, 2 • x = 0) (h2' : ∀ y : G', 2 • y = 0) (f : G → G') {K : ℝ} (hK : 0 < K)
     (hf : (Nat.card G : ℝ) ^ 2 ≤ K * Nat.card {x : G × G | f (x.1 + x.2) = f x.1 + f x.2}) :
     ∃ φ : G →+ G',
       (Nat.card G / (2 ^ 144 * K ^ 122) - 1) / 2 ≤ Nat.card {x : G | f x = φ x} := by
+  letI := AddCommGroup.zmodModule h2
+  letI := AddCommGroup.zmodModule h2'
   classical
   have : Fintype G := Fintype.ofFinite G
   have hGcard : (0 : ℝ) < Fintype.card G := by
@@ -102,14 +89,5 @@ private theorem approx_hom_pfr_aux {G G' : Type*} [AddCommGroup G] [AddCommGroup
     rw [inv_mul_le_iff₀ hK]
     nlinarith
   exact _root_.approx_hom_pfr' f K hK hdens
-
-theorem approx_hom_pfr {G G' : Type*} [AddCommGroup G] [AddCommGroup G'] [Finite G] [Finite G']
-    (h2 : ∀ x : G, 2 • x = 0) (h2' : ∀ y : G', 2 • y = 0) (f : G → G') {K : ℝ} (hK : 0 < K)
-    (hf : (Nat.card G : ℝ) ^ 2 ≤ K * Nat.card {x : G × G | f (x.1 + x.2) = f x.1 + f x.2}) :
-    ∃ φ : G →+ G',
-      (Nat.card G / (2 ^ 144 * K ^ 122) - 1) / 2 ≤ Nat.card {x : G | f x = φ x} := by
-  letI := AddCommGroup.zmodModule h2
-  letI := AddCommGroup.zmodModule h2'
-  exact approx_hom_pfr_aux f hK hf
 
 end Marton
