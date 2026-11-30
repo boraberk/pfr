@@ -129,7 +129,7 @@ lemma multiTau_min_exists_measure {G Ω₀ : Type u} [MeasurableFinGroup G] [Mea
   let T : (Π (i : Fin p.m), ProbabilityMeasure G) → ℝ := -- restrict τ to the compact subspace
     fun μ ↦ multiTau p (fun _ ↦ G) (fun i ↦ ⟨μ i⟩) (fun _ ↦ id)
   have T_cont : Continuous T := multiTau_continuous p
-  have : Inhabited G := ⟨0⟩ -- Need to record this for Lean to know that proba measures exist.
+  have : Inhabited G := ⟨0⟩ -- Need to record this so that probability measures exist.
   obtain ⟨μ, _, hμ⟩ := IsCompact.exists_isMinOn isCompact_univ (by simp) T_cont.continuousOn
   refine ⟨fun i ↦ μ i, fun i ↦ by infer_instance, fun ν hν ↦ ?_⟩
   rw [isMinOn_univ_iff] at hμ

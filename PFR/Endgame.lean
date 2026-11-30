@@ -20,7 +20,7 @@ Assumptions:
 * $S := X_1 + X_2 + \tilde X_1 + \tilde X_2$.
 * $I_1 := I[U : V | S]$
 * $I_2 := I[U : W | S]$
-* $I_3 := I[V : W | S]$ (not explicitly defined in Lean)
+* $I_3 := I[V : W | S]$ (not explicitly defined here)
 
 # Main results:
 
