@@ -1454,27 +1454,6 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
   linarith
 
 
-include h_min in
-omit [IsProbabilityMeasure (ℙ : Measure Ω)] in
-/-- If $G$-valued random variables $T_1,T_2,T_3$ satisfy $T_1+T_2+T_3=0$, then
-  $$d[X_1;X_2] \leq \sum_{1 \leq i < j \leq 3} \bbI[T_i:T_j]
-  + \frac{\eta}{3} \sum_{1 \leq i < j \leq 3} (\rho(T_i|T_j) + \rho(T_j|T_i) -\rho(X_1)-\rho(X_2))$$
--/
-lemma dist_le_of_sum_zero_cond' {Ω' : Type*} [MeasureSpace Ω']
-    [IsProbabilityMeasure (ℙ : Measure Ω')] {T₁ T₂ T₃ : Ω' → G} (S : Ω' → G)
-    (hsum : T₁ + T₂ + T₃ = 0)
-    (hT₁ : Measurable T₁) (hT₂ : Measurable T₂) (hT₃ : Measurable T₃) (hS : Measurable S) :
-    k ≤ I[T₁ : T₂ | S] + I[T₁ : T₃| S] + I[T₂ : T₃ | S]
-      + (η / 3) * ((ρ[T₁ | ⟨T₂, S⟩ # A] + ρ[T₂ | ⟨T₁, S⟩ # A] - ρ[X₁ # A] - ρ[X₂ # A])
-                 + (ρ[T₁ | ⟨T₃, S⟩ # A] + ρ[T₃ | ⟨T₁, S⟩ # A] - ρ[X₁ # A] - ρ[X₂ # A])
-                 + (ρ[T₂ | ⟨T₃, S⟩ # A] + ρ[T₃ | ⟨T₂, S⟩ # A] - ρ[X₁ # A] - ρ[X₂ # A])) := by
-  have := dist_le_of_sum_zero_cond h_min hsum hT₁ hT₂ hT₃ hS
-  have : T₁ + T₃ + T₂ = 0 := by convert hsum using 1; abel
-  have := dist_le_of_sum_zero_cond h_min this hT₁ hT₃ hT₂ hS
-  have : T₂ + T₃ + T₁ = 0 := by convert hsum using 1; abel
-  have := dist_le_of_sum_zero_cond h_min this hT₂ hT₃ hT₁ hS
-  linarith
-
 lemma new_gen_ineq_aux1 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
     (hY₁ : Measurable Y₁) (hY₂ : Measurable Y₂) (hY₃ : Measurable Y₃) (hY₄ : Measurable Y₄)
     (h_indep : iIndepFun ![Y₁, Y₂, Y₃, Y₄]) (hA : A.Nonempty) :
@@ -1709,8 +1688,11 @@ lemma dist_of_min_eq_zero' (hA : A.Nonempty) (hη' : η < 1 / 8) : d[X₁ # X₂
   have J₁ : k ≤ I₁ + 2 * I₂ + η / 3 *
       (ρ[T₁ | ⟨T₂, S⟩ # A] + ρ[T₂ | ⟨T₁, S⟩ # A] + ρ[T₁ | ⟨T₃, S⟩ # A] + ρ[T₃ | ⟨T₁, S⟩ # A]
         + ρ[T₂ | ⟨T₃, S⟩ # A] + ρ[T₃ | ⟨T₂, S⟩ # A] - 3 * (ρ[X₁ # A] + ρ[X₂ # A])) := by
-    have K := dist_le_of_sum_zero_cond' h_min S hsum
-      (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+    have := dist_le_of_sum_zero_cond h_min (S := S) hsum (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+    have : T₁ + T₃ + T₂ = 0 := by convert hsum using 1; abel
+    have := dist_le_of_sum_zero_cond h_min (S := S) this (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+    have : T₂ + T₃ + T₁ = 0 := by convert hsum using 1; abel
+    have := dist_le_of_sum_zero_cond h_min (S := S) this (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
     have : I[T₂ : T₃ | S] = I₂ := by
       rw [condMutualInfo_comm (by fun_prop) (by fun_prop)]
       have : X₁ + X₁' = X₁' + X₁ := by abel
