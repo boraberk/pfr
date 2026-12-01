@@ -516,16 +516,21 @@ private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
     exact (lt_of_lt_of_le k_pos (le_csSup bddAbove_card_inter_add hk)).ne'
   simp_all
 
-private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
-    (t : G) {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty)
-    (h'A : (A ∩ (t +ᵥ (H : Set G)) : Set G).Nonempty) (hU : Measurable U) :
-    ρ⁻[U ; μ # A] ≤
-      log (Nat.card A) - log (Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G)) := by
+/-- If $H$ is a finite subgroup of $G$, then
+$\rho^-(U_H) = \log |A| - \log \max_t |A \cap (H+t)|$. -/
+lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
+    {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U) :
+    ρ⁻[U ; μ # A] = log (Nat.card A) -
+      log (sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} : ℕ) := by
+  apply le_antisymm _ (le_rhoMinus_of_subgroup hunif hA hU)
+  rcases exists_card_inter_add_eq_sSup (A := A) H hA with ⟨t, ht, hpos⟩
+  rw [← ht]
+  have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) :=  (Nat.card_pos_iff.1 hpos).1
   cases nonempty_fintype G
   classical
   have mapU : .map U μ = uniformOn (H : Set G) :=
     hunif.map_eq_uniformOn hU (H : Set G).toFinite <| ZeroMemClass.coe_nonempty _
-  obtain ⟨a, ha, h'a⟩ := by exact h'A
+  have ⟨⟨a, ha, h'a⟩⟩ := this
   rcases mem_vadd_set.1 h'a with ⟨v, vH, rfl⟩
   simp only [vadd_eq_add, Finset.mem_coe] at ha
   have P z : (fun x ↦ x - t) ⁻¹' {z} = {z + t} := by ext w; simp [sub_eq_iff_eq_add]
@@ -589,23 +594,10 @@ private lemma rhoMinus_le_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup
   · norm_cast
     exact Nat.card_pos.ne'
   have C₁ : Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) ≠ 0 := by
-    have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) := h'A.to_subtype
     exact Nat.card_pos.ne'
   have C₃ : (H : Set G).ncard ≠ 0 := Nat.card_pos.ne'
   rw [← log_div (by positivity) (by simp_all)]
   field_simp
-
-/-- If $H$ is a finite subgroup of $G$, then
-$\rho^-(U_H) = \log |A| - \log \max_t |A \cap (H+t)|$. -/
-lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
-    {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U) :
-    ρ⁻[U ; μ # A] = log (Nat.card A) -
-      log (sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} : ℕ) := by
-  apply le_antisymm _ (le_rhoMinus_of_subgroup hunif hA hU)
-  rcases exists_card_inter_add_eq_sSup (A := A) H hA with ⟨t, ht, hpos⟩
-  rw [← ht]
-  have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) :=  (Nat.card_pos_iff.1 hpos).1
-  exact rhoMinus_le_of_subgroup t hunif hA .of_subtype hU
 
 /-- If $H$ is a finite subgroup of $G$, then
 $\rho^+(U_H) = \log |H| - \log \max_t |A \cap (H+t)|$. -/
