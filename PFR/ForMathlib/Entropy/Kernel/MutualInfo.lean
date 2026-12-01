@@ -105,21 +105,16 @@ lemma mutualInfo_swapRight
 
 variable [MeasurableSingletonClass T]
 
-lemma mutualInfo_nonneg' {κ : Kernel T (S × U)} {μ : Measure T} [IsFiniteMeasure μ]
-    [FiniteSupport μ] (hκ : FiniteKernelSupport κ) :
-    0 ≤ Ik[κ, μ] := by
-  simp_rw [mutualInfo, entropy, integral_eq_setIntegral (ae_mem_support μ),
-    setIntegral_finset _ .finset, smul_eq_mul]
-  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  simp_rw [← mul_add, ← mul_sub, fst_apply, snd_apply]
-  have (x : T) : FiniteSupport (κ x) := ⟨hκ x⟩
-  exact Finset.sum_nonneg fun x _ ↦ mul_nonneg ENNReal.toReal_nonneg measureMutualInfo_nonneg
-
 lemma mutualInfo_nonneg [Countable T] {κ : Kernel T (S × U)} {μ : Measure T} [IsFiniteMeasure μ]
     [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
     0 ≤ Ik[κ, μ] := by
   rw [mutualInfo_congr hκ.ae_eq_mk]
-  exact mutualInfo_nonneg' hκ.finiteKernelSupport_mk
+  simp_rw [mutualInfo, entropy, integral_eq_setIntegral (ae_mem_support μ),
+    setIntegral_finset _ .finset, smul_eq_mul]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  simp_rw [← mul_add, ← mul_sub, fst_apply, snd_apply]
+  have (x : T) : FiniteSupport (hκ.mk x) := ⟨hκ.finiteKernelSupport_mk x⟩
+  exact Finset.sum_nonneg fun x _ ↦ mul_nonneg ENNReal.toReal_nonneg measureMutualInfo_nonneg
 
 
 variable [Countable S] [Countable T]
