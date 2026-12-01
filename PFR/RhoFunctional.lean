@@ -1166,15 +1166,6 @@ lemma le_rdist_of_phiMinimizes (h_min : phiMinimizes X₁ X₂ η A ℙ)
   simp only [phi, I, J, K] at this
   linarith
 
-lemma le_rdist_of_phiMinimizes' (h_min : phiMinimizes X₁ X₂ η A ℙ)
-    {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
-    [MeasurableSpace Ω₂] {μ₁ : Measure Ω₁} {μ₂ : Measure Ω₂}
-    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
-    {X₁' : Ω₁ → G} {X₂' : Ω₂ → G} (hX₁' : Measurable X₁') (hX₂' : Measurable X₂') :
-    d[X₁ # X₂] ≤ d[X₁' ; μ₁ # X₂' ; μ₂] +
-      η * (ρ[X₁' ; μ₁ # A] - ρ[X₁ # A]) + η * (ρ[X₂' ; μ₂ # A] - ρ[X₂ # A]) := by
-  linarith [le_rdist_of_phiMinimizes h_min hX₁' hX₂' (μ₁ := μ₁) (μ₂ := μ₂)]
-
 variable [IsProbabilityMeasure (ℙ : Measure Ω)]
 
 lemma condRho_le_condRuzsaDist_of_phiMinimizes {S T : Type*}
@@ -1414,7 +1405,7 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
       · simp [h't]
       have : IsProbabilityMeasure (ℙ[|T₃ ← t]) := cond_isProbabilityMeasure_of_real h't
       gcongr
-      exact le_rdist_of_phiMinimizes' h_min hT₁ hT₂
+      linarith [le_rdist_of_phiMinimizes h_min hT₁ hT₂ (μ₁ := ℙ[|T₃ ← t]) (μ₂ := ℙ[|T₃ ← t])]
     have : k ≤ ∑ x : G, (Measure.real ℙ (T₃ ⁻¹' {x})) * d[T₁ ; ℙ[|T₃ ← x] # T₂ ; ℙ[|T₃ ← x]] +
         η * (ρ[T₁ | T₃ # A] - ρ[X₁ # A]) + η * (ρ[T₂ | T₃ # A] - ρ[X₂ # A]) := by
       have S : ∑ i : G, (Measure.real ℙ (T₃ ⁻¹' {i})) = 1 := by
