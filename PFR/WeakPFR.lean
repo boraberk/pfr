@@ -792,48 +792,6 @@ lemma dimension_of_shift {G : Type*} [AddCommGroup G] {H : AddSubgroup G}
     _ = AffineSpace.finrank ℤ A :=
       (Submodule.equivMapOfInjective _ Subtype.val_injective _).symm.finrank_eq
 
-omit [Module.Finite ℤ G] [Module.Free ℤ G] in
-lemma conclusion_transfers {A B : Set G} (G' : AddSubgroup G) (A' B' : Set (G' : Set G))
-    (hA : IsShift A A') (hB : IsShift B B') [Finite A'] [Finite B']
-    (hA' : A'.Nonempty) (hB' : B'.Nonempty)
-    (h : WeakPFRAsymmConclusion A' B') : WeakPFRAsymmConclusion A B := by
-  have : Nonempty A' := hA'.to_subtype
-  have : Nonempty B' := hB'.to_subtype
-  rcases h with ⟨A'', B'', hA'', hB'', hA''_non, hB''_non, hcard_ineq, hdim_ineq⟩
-  rcases hA with ⟨x, hA⟩
-  set f : G' → G := fun a ↦ (a : G) + x
-  have hf : Injective f := by simp [Injective, f]
-  have hA' : A = f '' A' := by
-    simp_rw [hA, ← Set.image_vadd, Set.image_image, vadd_eq_add, f, add_comm]; rfl
-  rcases hB with ⟨y, hB⟩
-  set g : G' → G := fun a ↦ (a : G) + y
-  have hg : Injective g := by simp [Injective, g]
-  have hB' : B = g '' B' := by
-    simp_rw [hB, ← Set.image_vadd, Set.image_image, vadd_eq_add, g, add_comm]; rfl
-  use f '' A'', g '' B''
-  have : dᵤ[A # B] = dᵤ[A' # B'] := by
-    rw [← setRuzsaDist_of_inj _ _ (φ := G'.subtype) Subtype.val_injective,
-      ← setRuzsaDist_add_const (G'.subtype '' A') (G'.subtype '' B') x y]
-    congr
-    · aesop
-    · aesop
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [hA', hf, hA'']
-  · simp [hB', hg, hB'']
-  · simp [hA''_non]
-  · simp [hB''_non]
-  · convert hcard_ineq using 2
-    · congr 3
-      · rw [hA', Nat.card_image_of_injective hf]
-      · rw [hB', Nat.card_image_of_injective hg]
-      · rw [Nat.card_image_of_injective hf]
-      rw [Nat.card_image_of_injective hg]
-  · convert! LE.le.trans _ hdim_ineq using 2
-    norm_cast
-    apply max_le_max
-    · exact (dimension_of_shift A'' x).le
-    · exact (dimension_of_shift B'' y).le
-
 /-- If $A,B\subseteq \mathbb{Z}^d$ are finite non-empty sets then there exist non-empty
 $A'\subseteq A$ and $B'\subseteq B$ such that
 \[\log\frac{\lvert A\rvert\lvert B\rvert}{\lvert A'\rvert\lvert B'\rvert}\leq 34 d[U_A;U_B]\]
@@ -877,7 +835,40 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
     obtain ⟨hB'_non, hB'_fin⟩ := hB'_nonfin
     replace this := H G' _ hG'_free hG'_fin (by infer_instance) (by infer_instance)
       (by infer_instance) A' B' hA'_fin hB'_fin hA'_non hB'_non hM.ge hnot'
-    exact conclusion_transfers G' A' B' hAA' hBB' hA'_non hB'_non this
+    rcases this with ⟨A'', B'', hA'', hB'', hA''_non, hB''_non, hcard_ineq, hdim_ineq⟩
+    have : Nonempty A' := hA'_non.to_subtype
+    have : Nonempty B' := hB'_non.to_subtype
+    rcases hAA' with ⟨x, hA⟩
+    set f : G' → G := fun a ↦ (a : G) + x
+    have hf : Injective f := by simp [Injective, f]
+    have hA' : A = f '' A' := by
+      simp_rw [hA, ← Set.image_vadd, Set.image_image, vadd_eq_add, f, add_comm]; rfl
+    rcases hBB' with ⟨y, hB⟩
+    set g : G' → G := fun a ↦ (a : G) + y
+    have hg : Injective g := by simp [Injective, g]
+    have hB' : B = g '' B' := by
+      simp_rw [hB, ← Set.image_vadd, Set.image_image, vadd_eq_add, g, add_comm]; rfl
+    use f '' A'', g '' B''
+    have : dᵤ[A # B] = dᵤ[A' # B'] := by
+      rw [← setRuzsaDist_of_inj _ _ (φ := G'.subtype) Subtype.val_injective,
+        ← setRuzsaDist_add_const (G'.subtype '' A') (G'.subtype '' B') x y]
+      congr
+      · aesop
+      · aesop
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp [hA', hf, hA'']
+    · simp [hB', hg, hB'']
+    · simp [hA''_non]
+    · simp [hB''_non]
+    · convert hcard_ineq using 2
+      · congr 3
+        · rw [Nat.card_image_of_injective hf]
+        rw [Nat.card_image_of_injective hg]
+    · convert! LE.le.trans _ hdim_ineq using 2
+      norm_cast
+      apply max_le_max
+      · exact (dimension_of_shift A'' x).le
+      · exact (dimension_of_shift B'' y).le
   intro G hG_comm hG_free hG_fin hG_count hG_mes hG_sing A B hA_fin hB_fin hA_non hB_non hM hnot
   obtain ⟨N, x, y, Ax, By, hAx_non, hBy_non, hAx_fin, hBy_fin, hAx, hBy, hdim, hcard⟩ :=
     weak_PFR_asymm_prelim A B hA_non hB_non
