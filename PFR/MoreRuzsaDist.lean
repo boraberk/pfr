@@ -416,17 +416,6 @@ private theorem entropy_kvm_step {Ω G : Type*} [MeasurableSpace Ω] {μ : Measu
   · fun_prop
   fun_prop
 
-private theorem entropy_sum_le_entropy_neg_add {I : Type*} {s t : Finset I} (hdisj : Disjoint s t)
-  (X : I → Ω → G) (hX : ∀ i, Measurable (X i)) [∀ i, FiniteRange (X i)]
-  (hindep : iIndepFun X μ)
-  (W_meas : Measurable (∑ i ∈ s, X i)) (U_meas : Measurable (∑ i ∈ t, X i)) :
-  H[∑ i ∈ t, X i ; μ] ≤ H[-(∑ i ∈ s, X i) + ∑ i ∈ t, X i ; μ] := by
-  have : IsProbabilityMeasure μ := hindep.isProbabilityMeasure
-  rw [neg_add_eq_sub]
-  apply le_trans (le_max_left H[∑ i ∈ t, X i ; μ] H[∑ i ∈ s, X i ; μ])
-  apply ProbabilityTheory.max_entropy_le_entropy_sub U_meas W_meas
-    <| IndepFun.finsetSum hindep hX hdisj.symm
-
 private theorem kvm_decomposition_indep_helper {Ω G : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [MeasurableSpace G] [MeasurableSingletonClass G] [AddCommGroup G] [Countable G]
     {I : Type*} {s t : Finset I} (hdisj : Disjoint s t) (X : I → Ω → G)
@@ -524,7 +513,12 @@ lemma ent_of_sum_le_ent_of_sum {I : Type*} {s t : Finset I} (hdisj : Disjoint s 
     simp only [hW, Finset.sum_apply]
   calc
     --We have `H[U] ≤ H[-W + U]`
-    _ ≤ H[-W + U ; μ ] := entropy_sum_le_entropy_neg_add hdisj X hX hindep W_meas U_meas
+    _ ≤ H[-W + U ; μ ] := by
+      have : IsProbabilityMeasure μ := hindep.isProbabilityMeasure
+      rw [neg_add_eq_sub]
+      apply le_trans (le_max_left H[∑ i ∈ t, X i ; μ] H[∑ i ∈ s, X i ; μ])
+      apply ProbabilityTheory.max_entropy_le_entropy_sub U_meas W_meas
+        <| IndepFun.finsetSum hindep hX hdisj.symm
       -- `≤ H[-W] + ∑_{j=1}^l (H[-W + Y_j] - H[-W])`
     _ ≤ H[-W ; μ] + ∑ i ∈ t, (H[-W + X i ; μ] - H[-W ; μ]) := by
       apply entropy_kvm_decomposition hdisj

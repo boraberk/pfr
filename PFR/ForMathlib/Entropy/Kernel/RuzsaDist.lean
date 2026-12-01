@@ -95,17 +95,6 @@ lemma ruzsa_triangle_aux {T : Type*} [MeasurableSpace T] (κ : Kernel T (G × G)
     prod_apply' _ _ _ .of_discrete, prod_apply' _ _ _ .of_discrete, lintegral_snd _ _ .of_discrete]
   congr
 
-lemma abs_sub_entropy_le_rdist {κ : Kernel T G} {η : Kernel T' G}
-    [IsMarkovKernel κ] [IsMarkovKernel η]
-    {μ : Measure T} {ν : Measure T'} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    [FiniteSupport μ] [FiniteSupport ν]
-    (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η ν) :
-    |Hk[κ, μ] - Hk[η, ν]| ≤ 2 * dk[κ ; μ # η ; ν] := by
-  have h := max_entropy_le_entropy_sub_prod (prodMkRight T' κ) (prodMkLeft T η) (μ.prod ν)
-    (hκ.prodMkRight ν) (hη.prodMkLeft μ)
-  rw [entropy_prodMkRight', entropy_prodMkLeft] at h
-  grind [rdist_eq']
-
 lemma rdist_nonneg {κ : Kernel T G} {η : Kernel T' G}
     [IsMarkovKernel κ] [IsMarkovKernel η]
     {μ : Measure T} {ν : Measure T'} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -114,7 +103,11 @@ lemma rdist_nonneg {κ : Kernel T G} {η : Kernel T' G}
     0 ≤ dk[κ ; μ # η ; ν] := by
   suffices 0 ≤ 2 * dk[κ ; μ # η ; ν] by linarith
   calc 0 ≤ |Hk[κ, μ] - Hk[η, ν]| := abs_nonneg _
-  _ ≤ 2 * dk[κ ; μ # η ; ν] := abs_sub_entropy_le_rdist hκ hη
+  _ ≤ 2 * dk[κ ; μ # η ; ν] := by
+    have h := max_entropy_le_entropy_sub_prod (prodMkRight T' κ) (prodMkLeft T η) (μ.prod ν)
+      (hκ.prodMkRight ν) (hη.prodMkLeft μ)
+    rw [entropy_prodMkRight', entropy_prodMkLeft] at h
+    grind [rdist_eq']
 
 -- Kernel equivalent of `H[X - Y; μ] ≤ H[X - Z; μ] + H[Z - Y; μ] - H[Z; μ]`
 -- `κ` is `⟨X,Y⟩`, `η` is `Z`. Independence is expressed through the product `×ₖ`.
