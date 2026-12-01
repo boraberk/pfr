@@ -426,103 +426,98 @@ lemma exists_card_inter_add_eq_sSup (H : AddSubgroup G) {A : Set G} (hA : A.None
     exact le_csSup bddAbove_card_inter_add hn
   tauto
 
-private lemma le_rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
-    {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U) :
-    log (Nat.card A) -
-      log (sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} : ℕ) ≤ ρ⁻[U ; μ # A] := by
-  cases nonempty_fintype G
-  apply le_csInf (nonempty_rhoMinusSet hA)
-  rintro - ⟨μ', hμ', habs, rfl⟩
-  let T : G × G → G := Prod.fst
-  have hT : Measurable T := measurable_fst
-  let UA : G × G → G := Prod.snd
-  have hUA : Measurable UA := measurable_snd
-  let : MeasureSpace (G × G) := ⟨μ'.prod (uniformOn (A : Set G))⟩
-  have hprod : (ℙ : Measure (G × G)) = μ'.prod (uniformOn (A : Set G)) := rfl
-  have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
-    isProbabilityMeasure_uniformOn A.finite_toSet hA
-  have : IsProbabilityMeasure (Measure.map T ℙ) := by rw [hprod, Measure.map_fst_prod]; simp [hμ']
-  have h_indep : IndepFun T UA := ProbabilityTheory.indepFun_fst_snd
-  have hUA_unif : IsUniform A UA := by
-    have : IsUniform A id (uniformOn (A : Set G)) := isUniform_uniformOn
-    apply IsUniform.of_identDistrib this ?_ A.measurableSet
-    exact measurePreserving_snd.identDistrib aemeasurable_id
-  have : IsProbabilityMeasure (ℙ : Measure (G × G)) := by rw [hprod]; infer_instance
-  let H' : Finset G := Set.Finite.toFinset (toFinite H)
-  have hunif' : IsUniform H' U μ := by convert hunif; simp [H']
-  have I₁ : KL[U ; μ # T + UA ; ℙ] =
-      ∑ h ∈ H',
-        1/(H : Set G).ncard * log ((1/(H : Set G).ncard) / (volume.map (T + UA)).real {h}) := by
-    rw [KLDiv_eq_sum, ← Finset.sum_subset (Finset.subset_univ H')]; swap
-    · intro x _ hH
-      rw [map_measureReal_apply hU (measurableSet_singleton x), hunif.measureReal_preimage_of_nmem]
-      · simp
-      aesop
-    apply Finset.sum_congr rfl (fun i hi ↦ ?_)
-    rw [hunif'.measureReal_preimage_of_mem' hU hi]
-    congr <;> simp [H', ← Set.ncard_eq_toFinset_card]
-  have I₂ : (∑ h ∈ H', 1/(H : Set G).ncard : ℝ) * log ((∑ h ∈ H', 1/(H : Set G).ncard : ℝ)
-      / (∑ h ∈ H', (volume.map (T + UA)).real {h})) ≤ KL[U ; μ # T + UA ; ℙ] := by
-    rw [I₁]
-    apply Real.sum_mul_log_div_leq (by simp) (by simp) (fun i hi h'i ↦ ?_)
-    have : (μ.map U).real {i} = 0 := by
-      simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h'i ⊢
-      simp [habs i h'i]
-    simp [hunif'.measureReal_preimage_of_mem' hU hi, H']
-      at this
-  have : (∑ h ∈ H', 1/(H : Set G).ncard : ℝ) = 1 := by
-    simp only [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
-    rw [div_eq_one_iff_eq]
-    · grind [Set.ncard_eq_toFinset_card]
-    · simp [Set.toFinite]
-  simp only [this, one_mul] at I₂
-  simp only [sum_measureReal_singleton, one_div, log_inv] at I₂
-  apply le_trans _ I₂
-  have I₃ : ((Measure.map (T + UA) ℙ).real ↑H')
-      ≤ 1 * ((sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G}) / Nat.card A) := by
-    have : ∑ x : G, ((Measure.map T ℙ).real {x}) = 1 := by simp
-    rw [← this, add_comm, h_indep.symm.real_map_add_eq_sum hUA hT, Finset.sum_mul]
-    simp_rw [
-     map_measureReal_apply hUA (DiscreteMeasurableSpace.forall_measurableSet _),
-      hUA_unif.measureReal_preimage hUA]
-    simp only [probReal_univ, singleton_add, image_add_left, neg_neg, one_mul,
-      Nat.card_eq_fintype_card, Fintype.card_coe, ge_iff_le, H']
-    apply Finset.sum_le_sum (fun i _ ↦ ?_)
-    gcongr
-    apply le_csSup bddAbove_card_inter_add
-    rw [inter_comm]
-    refine ⟨-i, ?_⟩
-    congr
-    ext j
-    simp [mem_vadd_set_iff_neg_vadd_mem]
-  rw [one_mul] at I₃
-  have : - log ((sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G}) / Nat.card A) ≤
-      - log ((Measure.map (T + UA) ℙ).real ↑H') := by
-    apply neg_le_neg
-    apply log_le_log _ I₃
-    apply lt_of_le_of_ne (by simp) (fun h ↦ ?_)
-    rw [Eq.comm] at h
-    simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h
-    have : Measure.map (T + UA) ℙ ({(0 : G)} : Set G) = 0 := measure_mono_null (by aesop) h
-    have Z := habs _ this
-    rw [Measure.map_apply hU (measurableSet_singleton 0),
-      hunif'.measure_preimage_of_mem hU (by aesop)] at Z
-    simp at Z
-  convert! this using 1
-  rw [log_div]
-  · abel
-  · norm_cast
-    rcases exists_mem_card_inter_add H hA with ⟨k, k_pos, hk⟩
-    exact (lt_of_lt_of_le k_pos (le_csSup bddAbove_card_inter_add hk)).ne'
-  simp_all
-
 /-- If $H$ is a finite subgroup of $G$, then
 $\rho^-(U_H) = \log |A| - \log \max_t |A \cap (H+t)|$. -/
 lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
     {U : Ω → G} (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U) :
     ρ⁻[U ; μ # A] = log (Nat.card A) -
       log (sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} : ℕ) := by
-  apply le_antisymm _ (le_rhoMinus_of_subgroup hunif hA hU)
+  apply le_antisymm _ (by
+      cases nonempty_fintype G
+      apply le_csInf (nonempty_rhoMinusSet hA)
+      rintro - ⟨μ', hμ', habs, rfl⟩
+      let T : G × G → G := Prod.fst
+      have hT : Measurable T := measurable_fst
+      let UA : G × G → G := Prod.snd
+      have hUA : Measurable UA := measurable_snd
+      let : MeasureSpace (G × G) := ⟨μ'.prod (uniformOn (A : Set G))⟩
+      have hprod : (ℙ : Measure (G × G)) = μ'.prod (uniformOn (A : Set G)) := rfl
+      have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
+        isProbabilityMeasure_uniformOn A.finite_toSet hA
+      have : IsProbabilityMeasure (Measure.map T ℙ) := by rw [hprod, Measure.map_fst_prod]; simp [hμ']
+      have h_indep : IndepFun T UA := ProbabilityTheory.indepFun_fst_snd
+      have hUA_unif : IsUniform A UA := by
+        have : IsUniform A id (uniformOn (A : Set G)) := isUniform_uniformOn
+        apply IsUniform.of_identDistrib this ?_ A.measurableSet
+        exact measurePreserving_snd.identDistrib aemeasurable_id
+      have : IsProbabilityMeasure (ℙ : Measure (G × G)) := by rw [hprod]; infer_instance
+      let H' : Finset G := Set.Finite.toFinset (toFinite H)
+      have hunif' : IsUniform H' U μ := by convert hunif; simp [H']
+      have I₁ : KL[U ; μ # T + UA ; ℙ] =
+          ∑ h ∈ H',
+            1/(H : Set G).ncard * log ((1/(H : Set G).ncard) / (volume.map (T + UA)).real {h}) := by
+        rw [KLDiv_eq_sum, ← Finset.sum_subset (Finset.subset_univ H')]; swap
+        · intro x _ hH
+          rw [map_measureReal_apply hU (measurableSet_singleton x), hunif.measureReal_preimage_of_nmem]
+          · simp
+          aesop
+        apply Finset.sum_congr rfl (fun i hi ↦ ?_)
+        rw [hunif'.measureReal_preimage_of_mem' hU hi]
+        congr <;> simp [H', ← Set.ncard_eq_toFinset_card]
+      have I₂ : (∑ h ∈ H', 1/(H : Set G).ncard : ℝ) * log ((∑ h ∈ H', 1/(H : Set G).ncard : ℝ)
+          / (∑ h ∈ H', (volume.map (T + UA)).real {h})) ≤ KL[U ; μ # T + UA ; ℙ] := by
+        rw [I₁]
+        apply Real.sum_mul_log_div_leq (by simp) (by simp) (fun i hi h'i ↦ ?_)
+        have : (μ.map U).real {i} = 0 := by
+          simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h'i ⊢
+          simp [habs i h'i]
+        simp [hunif'.measureReal_preimage_of_mem' hU hi, H']
+          at this
+      have : (∑ h ∈ H', 1/(H : Set G).ncard : ℝ) = 1 := by
+        simp only [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one]
+        rw [div_eq_one_iff_eq]
+        · grind [Set.ncard_eq_toFinset_card]
+        · simp [Set.toFinite]
+      simp only [this, one_mul] at I₂
+      simp only [sum_measureReal_singleton, one_div, log_inv] at I₂
+      apply le_trans _ I₂
+      have I₃ : ((Measure.map (T + UA) ℙ).real ↑H')
+          ≤ 1 * ((sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G}) / Nat.card A) := by
+        have : ∑ x : G, ((Measure.map T ℙ).real {x}) = 1 := by simp
+        rw [← this, add_comm, h_indep.symm.real_map_add_eq_sum hUA hT, Finset.sum_mul]
+        simp_rw [
+         map_measureReal_apply hUA (DiscreteMeasurableSpace.forall_measurableSet _),
+          hUA_unif.measureReal_preimage hUA]
+        simp only [probReal_univ, singleton_add, image_add_left, neg_neg, one_mul,
+          Nat.card_eq_fintype_card, Fintype.card_coe, ge_iff_le, H']
+        apply Finset.sum_le_sum (fun i _ ↦ ?_)
+        gcongr
+        apply le_csSup bddAbove_card_inter_add
+        rw [inter_comm]
+        refine ⟨-i, ?_⟩
+        congr
+        ext j
+        simp [mem_vadd_set_iff_neg_vadd_mem]
+      rw [one_mul] at I₃
+      have : - log ((sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G}) / Nat.card A) ≤
+          - log ((Measure.map (T + UA) ℙ).real ↑H') := by
+        apply neg_le_neg
+        apply log_le_log _ I₃
+        apply lt_of_le_of_ne (by simp) (fun h ↦ ?_)
+        rw [Eq.comm] at h
+        simp only [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff] at h
+        have : Measure.map (T + UA) ℙ ({(0 : G)} : Set G) = 0 := measure_mono_null (by aesop) h
+        have Z := habs _ this
+        rw [Measure.map_apply hU (measurableSet_singleton 0),
+          hunif'.measure_preimage_of_mem hU (by aesop)] at Z
+        simp at Z
+      convert! this using 1
+      rw [log_div]
+      · abel
+      · norm_cast
+        rcases exists_mem_card_inter_add H hA with ⟨k, k_pos, hk⟩
+        exact (lt_of_lt_of_le k_pos (le_csSup bddAbove_card_inter_add hk)).ne'
+      simp_all)
   rcases exists_card_inter_add_eq_sSup (A := A) H hA with ⟨t, ht, hpos⟩
   rw [← ht]
   have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) :=  (Nat.card_pos_iff.1 hpos).1
