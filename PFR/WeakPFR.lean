@@ -283,12 +283,6 @@ variable [MeasurableSpace Ω] [MeasurableSpace Ω'] (X : Ω → G) (Y : Ω' → 
   (μ : Measure Ω) (μ' : Measure Ω')
   [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
 
-lemma app_ent_PFR (α : ℝ) (hent : 20 * d[X; μ # Y; μ'] < α * (H[X; μ] + H[Y; μ']))
-    (hX : Measurable X) (hY : Measurable Y) :
-    ∃ H : Submodule (ZMod 2) G, log (Nat.card H) < (1 + α) / 2 * (H[X; μ] + H[Y;μ']) ∧
-    H[H.mkQ ∘ X; μ] + H[H.mkQ ∘ Y; μ'] < α * (H[X; μ] + H[Y; μ']) :=
-  app_ent_PFR' (mΩ := .mk μ) (mΩ' := .mk μ') X Y hent hX hY
-
 set_option linter.flexible false in
 /-- If $G=\mathbb{F}_2^d$ and `X, Y` are `G`-valued random variables and $\alpha < 1$ then there is
 a subgroup $H\leq \mathbb{F}_2^d$ such that
@@ -313,8 +307,9 @@ lemma PFR_projection'
     set G' := G ⧸ H
     set ψ : G →ₗ[ZMod 2] G' := H.mkQ
     have surj : Function.Surjective ψ := Submodule.Quotient.mk_surjective H
-    obtain ⟨H', hlog', hup'⟩ := app_ent_PFR _ _ _ _ α hent (.comp .of_discrete hX)
+    obtain ⟨H', hlog', hup'⟩ := app_ent_PFR' (mΩ := .mk μ) (mΩ' := .mk μ') _ _ hent (.comp .of_discrete hX)
       (.comp .of_discrete hY)
+    dsimp only at hlog' hup'
     have H_ne_bot : H' ≠ ⊥ := by
       by_contra
       rcases this with rfl
