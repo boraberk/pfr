@@ -490,7 +490,7 @@ lemma condRuzsaDist_eq_sum' {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : �
   congr 1
   simp only [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top μ, or_false,
     measure_ne_top] at hz hw
-  simp_all [rdist_eq_rdistm, condDistrib_apply, hX, hZ, hz, hY]
+  simp_all [rdist_eq_rdistm, condDistrib_apply]
 
 /-- Explicit formula for conditional Ruzsa distance $d[X|Z; Y|W]$. -/
 lemma condRuzsaDist_eq_sum {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω' → T}
@@ -522,7 +522,7 @@ lemma condRuzsaDist_eq_sum {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω
   congr 1
   simp only [Measure.real, ENNReal.toReal_eq_zero_iff, measure_ne_top μ, or_false,
     measure_ne_top] at hz hw
-  simp_all [rdist_eq_rdistm, condDistrib_apply, hX, hZ, hz, hY]
+  simp_all [rdist_eq_rdistm, condDistrib_apply]
 
 variable [Countable S]
 
@@ -539,7 +539,7 @@ lemma condRuzsaDist_nonneg [Countable T] {X : Ω → G} (hX : Measurable X) [Fin
     {W : Ω' → T} (hW : Measurable W) [FiniteRange W]
     [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] :
     0 ≤ d[X | Z ; μ # Y | W ; μ'] := by
-  simp_all [condRuzsaDist_def, Kernel.rdist_nonneg, Kernel.aefiniteKernelSupport_condDistrib, hX, hZ, hY]
+  simp_all [condRuzsaDist_def, Kernel.rdist_nonneg, Kernel.aefiniteKernelSupport_condDistrib]
 
 /-- The conditional Ruzsa distance `d[X ; Y|W]`. -/
 noncomputable
@@ -1208,7 +1208,7 @@ lemma condRuzsaDist_le' [Countable T] {X : Ω → G} {Y : Ω' → G} {W : Ω' �
     d[X ; μ # Y|W ; μ'] ≤ d[X ; μ # Y ; μ'] + I[Y : W ; μ']/2 := by
   rw [← condRuzsaDist_of_const hX _ _ (0 : Fin 1)]
   refine (condRuzsaDist_le μ μ' hX measurable_const hY hW).trans ?_
-  simp [mutualInfo_const, hX, Fin]
+  simp [mutualInfo_const, hX]
 
 variable (μ μ') in
 lemma condRuzsaDist_le'_prod [Countable T] {X : Ω → G} {Y : Ω' → G} {W Z : Ω' → T}

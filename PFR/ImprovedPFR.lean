@@ -158,7 +158,7 @@ lemma gen_ineq_00 : d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩] - d[Y # Z₁] �
                 (hZ₁.prodMk hZ₃)
             exact this.comp measurable_fst measurable_add
           · rw [cond_apply, J.measure_inter_preimage_eq_mul _ _ (.singleton x) (.singleton y)]
-            · simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
+            · simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
             measurability
         have B : IdentDistrib Z₂ Z₂ (ℙ[|(Z₁ + Z₃) ⁻¹' {x} ∩ (Z₂ + Z₄) ⁻¹' {y}])
             (ℙ[|(Z₂ + Z₄) ⁻¹' {y}]) := by
@@ -172,7 +172,7 @@ lemma gen_ineq_00 : d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩] - d[Y # Z₁] �
             exact this.comp measurable_fst measurable_add
           · rw [cond_apply (hZ₂.add hZ₄ (.singleton y)),
               J.symm.measure_inter_preimage_eq_mul _ _ (.singleton _) (.singleton _)]
-            simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
+            simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
         exact A.rdist_congr B
       · have I1 : H[Z₂ | Z₂ + Z₄] = H[Z₂ | ⟨Z₂ + Z₄, Z₁ + Z₃⟩] := by
           apply (condEntropy_prod_eq_of_indepFun hZ₂ (by fun_prop) (by fun_prop) _).symm

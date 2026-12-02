@@ -322,7 +322,7 @@ lemma swap_condDistrib_ae_eq (hX : Measurable X) (hY : Measurable Y) (hZ : Measu
     rw [← Prod.eta x, Prod.swap_prod_mk, Prod.mk_inj, Prod.mk_inj, and_comm]
   rw [condDistrib_apply' hY (hX.prodMk hZ) _ _ _ hA]
   swap; · rwa [Measure.map_apply (hZ.prodMk hX) (.singleton _), ← h_swap] at hx
-  simp_all [condDistrib_apply', hY, hZ.prodMk, hX, hA, Measure.map_apply]
+  simp_all [condDistrib_apply', hZ.prodMk, Measure.map_apply]
 
 lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
@@ -586,7 +586,7 @@ lemma AEFiniteKernelSupport.ae_eq_mk
     ext s
     simp [Set.eq_empty_of_isEmpty]
   filter_upwards [hκ] with t ht
-  simp_all [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply, ite_eq_left]
+  simp_all [AEFiniteKernelSupport.mk_eq, Kernel.piecewise_apply]
 
 instance AEFiniteKernelSupport.isMarkovKernel_mk
     {κ : Kernel T S} [IsMarkovKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
@@ -756,7 +756,7 @@ lemma AEFiniteKernelSupport.prod {κ : Kernel T S} {η : Kernel T U}
     AEFiniteKernelSupport (κ ×ₖ η) μ := by
   filter_upwards [hκ, hη] with x ⟨A, hκA⟩ ⟨B, hηB⟩
   use A ×ˢ B
-  simp_all [Finset.coe_product, Set.compl_prod_eq_union, prod_apply, measure_union_null_iff, Measure.prod_prod, hκA]
+  simp_all [Finset.coe_product, Set.compl_prod_eq_union, prod_apply, measure_union_null_iff, Measure.prod_prod]
 
 /-- Composition-product preserves finite kernel support -/
 lemma FiniteKernelSupport.compProd [MeasurableSingletonClass S] [MeasurableSingletonClass U]

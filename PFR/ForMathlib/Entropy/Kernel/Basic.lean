@@ -279,7 +279,7 @@ lemma entropy_compProd [Countable S] [MeasurableSingletonClass S]
   have h_ent2 : Hk[hκ.mk, μ] = Hk[κ, μ] := entropy_congr hκ.ae_eq_mk.symm
   have h_ent3 : Hk[hη.mk, μ ⊗ₘ hκ.mk] = Hk[η, μ ⊗ₘ κ] := by
     rw [h_meas_eq, entropy_congr hη.ae_eq_mk]
-  simp_all [h_ent1, h_ent2, h_ent3, entropy_compProd', hκ.finiteKernelSupport_mk, hη.finiteKernelSupport_mk]
+  simp_all [entropy_compProd', hκ.finiteKernelSupport_mk, hη.finiteKernelSupport_mk]
 
 
 

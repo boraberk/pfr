@@ -131,7 +131,7 @@ lemma IsUniform.measure_preimage_of_mem
       simp
   rcases Nat.eq_zero_or_pos (Nat.card H) with hH|hH
   · simp_all
-  simp_all [eq_comm, ENNReal.eq_div_iff, B]
+  simp_all [ENNReal.eq_div_iff]
 
 /-- A "unit test" for the definition of uniform distribution. -/
 lemma IsUniform.measureReal_preimage_of_mem {A : Finset S} [IsProbabilityMeasure μ]

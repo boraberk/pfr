@@ -87,7 +87,7 @@ lemma IndepFun.cond (hi : IndepFun A B μ) {s : Set α} {t : Set β}
     have : μ (B ⁻¹' t) * ((μ (A ⁻¹' s))⁻¹ * (μ (B ⁻¹' t))⁻¹ * (μ (A ⁻¹' s) * μ (B ⁻¹' (t ∩ v))))
       = (μ (B ⁻¹' t) * (μ (B ⁻¹' t))⁻¹) * ((μ (A ⁻¹' s))⁻¹ * μ (A ⁻¹' s)) * μ (B ⁻¹' (t ∩ v)) := by
         ring
-    simp_all [this, ENNReal.inv_mul_cancel, h', h, ENNReal.mul_inv_cancel, one_mul]
+    simp_all [ENNReal.inv_mul_cancel, ENNReal.mul_inv_cancel, one_mul]
 
 end
 

@@ -387,4 +387,4 @@ lemma tendsto_KLDiv_id_left [TopologicalSpace G] [DiscreteTopology G] [Finite G]
   apply tendsto_finsetSum _ (fun g hg ↦ ?_)
   apply Tendsto.const_mul
   apply continuous_negMulLog.continuousAt.tendsto.comp
-  simp_all [Tendsto.div_const, Measure.map_id, measureReal_def, ENNReal.tendsto_toReal_iff, ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal, h]
+  simp_all [Tendsto.div_const, Measure.map_id, measureReal_def, ENNReal.tendsto_toReal_iff, ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal]

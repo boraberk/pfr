@@ -898,7 +898,7 @@ lemma weak_PFR_asymm (A B : Set G) (hA : A.Finite) (hB : B.Finite) (hA₀ : A.No
     have : (A-A) ∪ (B-B) ⊆ N := by
       rw [← hAx_eq, ← hBy_eq, hAx, hBy]
       intro z hz
-      simp only [mk'_apply, mem_union, mem_sub, mem_ofPred_eq] at hz
+      simp only [mem_union, mem_sub] at hz
       refine (QuotientAddGroup.eq_zero_iff z).mp ?_
       rcases hz with ⟨a, ⟨-, ha⟩, a', ⟨-, ha'⟩, haa'⟩ | ⟨b, ⟨-, hb⟩, b', ⟨-,hb'⟩, hbb'⟩
       · rw [← haa']; simp [φ'] at ha ha'; simp [ha, ha']

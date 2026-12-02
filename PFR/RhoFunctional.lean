@@ -292,7 +292,7 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
     · ring
     · omega
     · contrapose h
-      simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h]
+      simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
   have M g (hg : μ.toMeasure.real {g} ≠ 0) : |log (m.real {g})| ≤ C := by
     rw [le_div_iff₀' (by positivity)]
     calc
@@ -325,7 +325,7 @@ private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasur
     · ring
     · omega
     · contrapose h
-      simp_all [measureReal_def, ENNReal.toReal_eq_zero_iff, measure_ne_top, or_false, h]
+      simp_all [measureReal_def, ENNReal.toReal_eq_zero_iff, measure_ne_top, or_false]
   _ ≤ - H[id ; (μ : Measure G)] - ∑ g ∈ {g | μ.toMeasure.real {g} ≠ 0},
         μ.toMeasure.real {g} * log (m.real {g}) := by
     gcongr
@@ -1373,7 +1373,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
             I.cond_left (measurable_add (.singleton x)) (hY₁.prodMk hY₃)
           exact this.comp measurable_fst measurable_add
         · rw [cond_apply, J.measure_inter_preimage_eq_mul _ _ (.singleton x) (.singleton y)]
-          · simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
+          · simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
           measurability
       refine A.rdist_congr ?_
       rw [Set.inter_comm, ← cond_cond_eq_cond_inter' (by measurability)
@@ -1385,7 +1385,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
         exact this.comp measurable_fst measurable_add
       · rw [cond_apply (hY₂.add hY₄ (.singleton y)),
           J.symm.measure_inter_preimage_eq_mul _ _ (.singleton _) (.singleton _)]
-        simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff, h1, h2]
+        simp_all [ne_eq, measure_ne_top, not_false_eq_true, measureReal_eq_zero_iff]
     _ = (ρ[Y₁ | T₂ # A] + ρ[Y₂ | T₂' # A] + d[Y₁ | T₂ # Y₂ | T₂']) / 2 := by
       congr 3
       · apply condRho_prod_eq_of_indepFun hY₁ (by fun_prop) (by fun_prop)

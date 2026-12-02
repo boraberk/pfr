@@ -287,7 +287,7 @@ lemma Q_indep {j j' : Fin p.m} (h : j ≠ j') : IndepFun (Q j) (-Q j') ℙ := by
   convert iIndepFun.finsets_comp' _ h_indep (by fun_prop) (show Measurable φ by fun_prop)
     (show Measurable φ' by fun_prop) with ω ω <;> try aesop
   rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'
-  simp [T,T'] at h h'; order
+  simp at h h'; order
 
 include h_mes h_indep hident in
 /-- We have $\bbH[W] \leq (2m-1)k + \frac1m \sum_{i=1}^m \bbH[X_i]$. -/
@@ -930,7 +930,7 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
     refine ⟨H'.map f, ι '' c', toFinite _, ?_, ?_, ?_, fun x hx ↦ ?_⟩
     · simp [toFinite]
     · rwa [Nat.card_image_of_injective ι_inj]
-    · simp_all [hHmap, Set.ncard_image_of_injective, ι_inj, cardA', Nat.card_coe_set_eq, hH'A]
+    · simp_all [Set.ncard_image_of_injective, Nat.card_coe_set_eq]
     · rw [hHmap, ← image_add]
       grind
   have : Finite A := Afin.to_subtype

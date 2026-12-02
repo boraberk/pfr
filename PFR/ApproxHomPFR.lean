@@ -93,7 +93,7 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
   have hH₀_pos : (0 : ℝ) < Nat.card H₀ := Nat.cast_pos.mpr Nat.card_pos
   have h_le_H₁ : (Nat.card H₁ : ℝ) ≤ Nat.card c * Nat.card H / (A' : Set (G × G')).ncard := calc
     _ = (Nat.card H : ℝ) / Nat.card H₀ :=
-      (eq_div_iff <| ne_of_gt <| hH₀_pos).mpr <| by simp_all [mul_comm, Nat.cast_mul, hH₀H₁_card]
+      (eq_div_iff <| ne_of_gt <| hH₀_pos).mpr <| by simp_all [mul_comm, Nat.cast_mul]
     _ ≤ (Nat.card c : ℝ) * Nat.card H / (A' : Set (G × G')).ncard := by
       nth_rewrite 1 [← mul_one (Nat.card H : ℝ), mul_comm (Nat.card c : ℝ)]
       repeat rewrite [mul_div_assoc]

@@ -15,7 +15,7 @@ variable (K V) in
 theorem cardinal_le_aleph0_of_finiteDimensional [h : Countable K] :
     #V ≤ ℵ₀ := by
   rw [← lift_le_aleph0.{v, u}, lift_cardinalMk_eq_lift_cardinalMk_field_pow_lift_rank K V]
-  simp [power_le_aleph0, lift_le_aleph0.mpr, mk_le_aleph0_iff.mpr, h, lift_lt_aleph0.mpr, rank_lt_aleph0]
+  simp [power_le_aleph0, lift_le_aleph0.mpr, mk_le_aleph0_iff.mpr, lift_lt_aleph0.mpr, rank_lt_aleph0]
 
 variable (K V) in
 theorem countable_of_finiteDimensional [h : Countable K] : Countable V := by

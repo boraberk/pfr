@@ -58,7 +58,7 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
     _ = ∑ p ∈ W, (1 / A.card : ℝ) * (1 / B.card) := by
         congr! 1 with i hi
         replace hi : i ∈ A ∧ i ∈ B := by simpa [W] using hi
-        simp_all [Uunif.measureReal_preimage_of_mem, hi, Vunif.measureReal_preimage_of_mem]
+        simp_all [Uunif.measureReal_preimage_of_mem, Vunif.measureReal_preimage_of_mem]
     _ = (W.card : ℝ) / (A.card * B.card) := by simp [div_eq_inv_mul]; ring
 
 /-- Given two independent random variables `U` and `V` uniformly distributed respectively on `A`

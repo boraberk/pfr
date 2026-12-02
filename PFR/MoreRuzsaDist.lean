@@ -334,7 +334,7 @@ lemma kvm_ineq_III_aux' {X Y Z : Ω → G} [FiniteRange X] [FiniteRange Y]
       aemeasurable_snd := by fun_prop
       map_eq := by
         replace h_indep' : IndepFun Y' Z' μ' := h_indep'.indepFun (show 1 ≠ 2 by simp)
-        simp_all [indepFun_iff_map_prod_eq_prod_map_map, h_indep, h_indep', hident_Y.map_eq, hident_Z.map_eq]
+        simp_all [indepFun_iff_map_prod_eq_prod_map_map, hident_Y.map_eq, hident_Z.map_eq]
     }
     replace hident_YZ : IdentDistrib (Y' + Z') (Y + Z) μ' μ := by
       convert! hident_YZ.comp measurable_add
@@ -601,7 +601,7 @@ lemma ent_sub_zsmul_sub_ent_le {Y : Ω → G} [IsProbabilityMeasure μ] [Finite 
             refine ent_of_diff_le _ _ _ (hX₁'.sub hY') (hY'.const_smul a) hX₂' ?_
             exact iXY_X'.comp (φ := fun (x, y) ↦ (x - y, a • y)) .of_discrete measurable_id
           _ = _ := by
-            simp [idX₁X₂'.entropy_congr, add_comm, sub_left_inj, _root_.add_left_inj, hident'.entropy_congr]
+            simp [idX₁X₂'.entropy_congr, add_comm, hident'.entropy_congr]
       _ ≤ H[X₁' - a • Y'; μ'] + 4 * d[X₁' ; μ' # Y' ; μ'] := by
         linarith
   have h4' (a : ℤ) : H[X - (a - 1) • Y; μ] ≤ H[X₁' - a • Y'; μ'] + 4 * d[X₁' ; μ' # Y' ; μ'] := by
