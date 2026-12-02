@@ -285,7 +285,7 @@ lemma Q_indep {j j' : Fin p.m} (h : j ≠ j') : IndepFun (Q j) (-Q j') ℙ := by
   let φ : (T → G) → G := fun f ↦ ∑ i, f ⟨(i,j), by grind⟩
   let φ' : (T' → G) → G := fun f ↦ -∑ i, f ⟨(i,j'), by grind⟩
   convert iIndepFun.finsets_comp' _ h_indep (by fun_prop) (show Measurable φ by fun_prop)
-    (show Measurable φ' by fun_prop) with ω ω <;> try aesop
+    (show Measurable φ' by fun_prop) with ω ω <;> aesop
   rw [Finset.disjoint_left]; rintro ⟨_, _⟩ h h'
   simp at h h'; order
 

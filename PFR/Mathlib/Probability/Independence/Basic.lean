@@ -162,8 +162,6 @@ lemma IndepFun.comp_right {i : Ω' → Ω} (hi : MeasurableEmbedding i) (hi' : �
   | exact hi.injective
   | exact hi.measurableSet_image'
   | measurability
-  | measurability
-  | measurability
 
 -- Same as `iIndepFun_iff` except that the function `f'` returns measurable sets even on junk values
 

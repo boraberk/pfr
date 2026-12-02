@@ -288,7 +288,7 @@ lemma kvm_ineq_I {I : Type*} {i₀ : I} {s : Finset I} (hs : ¬ i₀ ∈ s)
     have h_dis : Set.univ.PairwiseDisjoint S := by
       intro j _ k _ hjk
       change Disjoint (S j) (S k)
-      fin_cases j <;> fin_cases k <;> try simp_all
+      fin_cases j <;> fin_cases k <;> simp_all
       all_goals
         aesop
     let φ : (j : J) → ((_ : S j) → G) → G
@@ -356,7 +356,7 @@ lemma kvm_ineq_III {I : Type*} {i₀ i₁ : I} {s : Finset I}
   have h_dis : Set.univ.PairwiseDisjoint S := by
     intro j _ k _ hjk
     change Disjoint (S j) (S k)
-    fin_cases j <;> fin_cases k <;> try simp_all
+    fin_cases j <;> fin_cases k <;> simp_all
     all_goals
       aesop
   let φ : (j : J) → ((_ : S j) → G) → G
