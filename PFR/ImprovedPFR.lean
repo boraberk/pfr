@@ -648,16 +648,6 @@ lemma dist_diff_bound_2 :
   linarith
 
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep h_min in
-lemma averaged_final : k ≤ (6 * p.η * k - (1 - 5 * p.η) / (1 - p.η) * (2 * p.η * k - I₁))
-    + p.η / 6 * (8 * k + 2 * (d[X₁ # X₁] + d[X₂ # X₂])) := by
-  apply (averaged_construct_good hX₁ hX₂ hX₁' hX₂' h_min).trans
-  have : 0 ≤ p.η := p.hη.le
-  have := sum_condMutual_le p X₁ X₂ X₁' X₂' hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep.reindex_four_abdc h_min
-  gcongr ?_ + (p.η / 6) * ?_
-  linarith [dist_diff_bound_1 p hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep,
-    dist_diff_bound_2 p hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep]
-
-include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep h_min in
 /-- Suppose $0 < \eta < 1/8$. Let $X_1, X_2$ be tau-minimizers. Then $d[X_1;X_2] = 0$. The proof
 of this lemma uses copies `X₁', X₂'` already in the context. For a version that does not assume
 these are given and constructs them instead, use `tau_strictly_decreases'`.
@@ -666,8 +656,13 @@ theorem tau_strictly_decreases_aux' (hp : 8 * p.η < 1) : d[X₁ # X₂] = 0 := 
   have : 0 < p.η := p.hη
   have : k ≤ 8 * p.η * k := by calc
     k ≤ (6 * p.η * k - (1 - 5 * p.η) / (1 - p.η) * (2 * p.η * k - I₁))
-        + p.η / 6 * (8 * k + 2 * (d[X₁ # X₁] + d[X₂ # X₂])) :=
-      averaged_final p hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep h_min
+        + p.η / 6 * (8 * k + 2 * (d[X₁ # X₁] + d[X₂ # X₂])) := by
+          apply (averaged_construct_good hX₁ hX₂ hX₁' hX₂' h_min).trans
+          have : 0 ≤ p.η := p.hη.le
+          have := sum_condMutual_le p X₁ X₂ X₁' X₂' hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep.reindex_four_abdc h_min
+          gcongr ?_ + (p.η / 6) * ?_
+          linarith [dist_diff_bound_1 p hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep,
+            dist_diff_bound_2 p hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep]
     _ ≤ 6 * p.η * k - (1 - 5 * p.η) / (1 - p.η) * (2 * p.η * k - I₁) +
         p.η / 6 * (8 * k + 2 * (2 * (k + (2 * p.η * k - I₁) / (1 - p.η)))) := by
       gcongr

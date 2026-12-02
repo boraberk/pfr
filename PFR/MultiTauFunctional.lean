@@ -92,31 +92,6 @@ lemma multiTauMinimizes_of_ident {G Ω₀ : Type u} [MeasurableFinGroup G] [Meas
   convert hmin Ω' hΩ' hprob X' hX' using 1
   grind [multiTau_of_ident]
 
-/-- If $G$ is finite, then $\tau$ is continuous. -/
-lemma multiTau_continuous {G Ω₀ : Type u} [MeasurableFinGroup G] [TopologicalSpace G]
-    [DiscreteTopology G] [BorelSpace G] [MeasureSpace Ω₀] (p : multiRefPackage G Ω₀) :
-    Continuous (fun (μ : Fin p.m → ProbabilityMeasure G) ↦
-      multiTau p (fun _ ↦ G) (fun i ↦ ⟨μ i⟩) (fun _ ↦ id)) := by
-  simp only [multiTau, multiDist, Measure.map_id]
-  apply Continuous.add (Continuous.sub ?_ ?_) ?_
-  · let f : (Fin p.m → G) → G := fun x ↦ ∑ i, x i
-    have fcont : Continuous f := by fun_prop
-    change Continuous fun (x : Fin p.m → ProbabilityMeasure G) ↦
-      Hm[(ProbabilityMeasure.map (ProbabilityMeasure.pi x) f : Measure G)]
-    apply continuous_measureEntropy_probabilityMeasure.comp
-    fun_prop
-  · apply Continuous.mul continuous_const
-    refine continuous_finsetSum Finset.univ ?_
-    intro i hi
-    apply continuous_entropy_restrict_probabilityMeasure.comp
-    fun_prop
-  · apply Continuous.mul continuous_const
-    refine continuous_finsetSum Finset.univ ?_
-    intro i hi
-    have := p.hprob
-    apply (continuous_rdist_restrict_probabilityMeasure₁_left p.X₀ volume p.hmeas).comp
-    fun_prop
-
 /-- If $G$ is finite, then a $\tau$-minimizer exists. -/
 lemma multiTau_min_exists_measure {G Ω₀ : Type u} [MeasurableFinGroup G] [MeasureSpace Ω₀]
     (p : multiRefPackage G Ω₀) :
@@ -128,7 +103,26 @@ lemma multiTau_min_exists_measure {G Ω₀ : Type u} [MeasurableFinGroup G] [Mea
   have : DiscreteTopology G := ⟨rfl⟩
   let T : (Π (i : Fin p.m), ProbabilityMeasure G) → ℝ := -- restrict τ to the compact subspace
     fun μ ↦ multiTau p (fun _ ↦ G) (fun i ↦ ⟨μ i⟩) (fun _ ↦ id)
-  have T_cont : Continuous T := multiTau_continuous p
+  have T_cont : Continuous T := by
+    simp only [T, multiTau, multiDist, Measure.map_id]
+    apply Continuous.add (Continuous.sub ?_ ?_) ?_
+    · let f : (Fin p.m → G) → G := fun x ↦ ∑ i, x i
+      have fcont : Continuous f := by fun_prop
+      change Continuous fun (x : Fin p.m → ProbabilityMeasure G) ↦
+        Hm[(ProbabilityMeasure.map (ProbabilityMeasure.pi x) f : Measure G)]
+      apply continuous_measureEntropy_probabilityMeasure.comp
+      fun_prop
+    · apply Continuous.mul continuous_const
+      refine continuous_finsetSum Finset.univ ?_
+      intro i hi
+      apply continuous_entropy_restrict_probabilityMeasure.comp
+      fun_prop
+    · apply Continuous.mul continuous_const
+      refine continuous_finsetSum Finset.univ ?_
+      intro i hi
+      have := p.hprob
+      apply (continuous_rdist_restrict_probabilityMeasure₁_left p.X₀ volume p.hmeas).comp
+      fun_prop
   have : Inhabited G := ⟨0⟩ -- Need to record this so that probability measures exist.
   obtain ⟨μ, _, hμ⟩ := IsCompact.exists_isMinOn isCompact_univ (by simp) T_cont.continuousOn
   refine ⟨fun i ↦ μ i, (by infer_instance), fun ν hν ↦ ?_⟩

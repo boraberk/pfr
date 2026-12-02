@@ -617,19 +617,6 @@ lemma rho_eq_of_identDistrib {Ω' : Type*} [MeasurableSpace Ω'] {X' : Ω' → G
     (h : IdentDistrib X X' μ μ') : ρ[X ; μ # A] = ρ[X' ; μ' # A] := by
   simp [rho, rhoMinus_eq_of_identDistrib h, rhoPlus_eq_of_identDistrib h]
 
-/-- We have $\rho(U_A) = 0$. -/
-lemma rho_of_uniform [IsProbabilityMeasure μ]
-    {U : Ω → G} {A : Finset G} (hunif : IsUniform A U μ) (hU : Measurable U)
-    (hA : A.Nonempty) : ρ[U ; μ # A] = 0 := by
-  have : H[U ; μ] = log (Nat.card A) := hunif.entropy_eq' (toFinite _) hU
-  simp only [rho, rhoPlus, this, Nat.card_eq_fintype_card, Fintype.card_coe, add_sub_cancel_right,
-    add_self_div_two]
-  apply le_antisymm _ rhoMinus_nonneg
-  have Z := rhoMinus_le hA (X := U) (T := fun _ ↦ 0) hunif measurable_const hU
-    (indepFun_const 0).symm (μ := μ)
-  have : (fun x ↦ 0) + U = U := by ext y; simp
-  simp_all
-
 /-- \rho(X)$ depends continuously on the distribution of $X$. -/
 lemma rho_continuous [TopologicalSpace G] [DiscreteTopology G] [BorelSpace G]
     {A : Finset G} (hA : A.Nonempty) :
@@ -1006,15 +993,6 @@ def phiMinimizes {Ω : Type*} [MeasurableSpace Ω] (X Y : Ω → G) (η : ℝ) (
   ∀ (Ω' : Type uG) (_ : MeasureSpace Ω') (X' Y' : Ω' → G),
     IsProbabilityMeasure (ℙ : Measure Ω') → Measurable X' → Measurable Y' →
     phi X Y η A μ ≤ phi X' Y' η A ℙ
-
-lemma phiMinimizes_of_identDistrib {Ω' : Type*} [MeasureSpace Ω']
-    {X Y : Ω → G} {X' Y' : Ω' → G} {η : ℝ} {A : Finset G}
-    (h_min : phiMinimizes X Y η A ℙ) (h₁ : IdentDistrib X X') (h₂ : IdentDistrib Y Y') :
-    phiMinimizes X' Y' η A ℙ := by
-  have : phi X Y η A ℙ = phi X' Y' η A ℙ := by
-    simp only [phi]
-    rw [h₁.rdist_congr h₂, rho_eq_of_identDistrib h₁, rho_eq_of_identDistrib h₂]
-  grind [phiMinimizes]
 
 lemma phiMinimizes_comm [IsProbabilityMeasure (ℙ : Measure Ω)] {X Y : Ω → G} {η : ℝ} {A : Finset G}
     (h_min : phiMinimizes X Y η A ℙ) : phiMinimizes Y X η A ℙ := by
@@ -1626,7 +1604,12 @@ theorem dist_of_min_eq_zero (hA : A.Nonempty) (hη' : η < 1 / 8) : d[X₁ # X�
   rw [← h_id1.rdist_congr h_id2]
   let : MeasureSpace Ω' := ⟨μ⟩
   have : IsProbabilityMeasure (ℙ : Measure Ω') := hμ
-  have h'_min : phiMinimizes Y₁ Y₂ η A ℙ := phiMinimizes_of_identDistrib h_min h_id1.symm h_id2.symm
+  have h'_min : phiMinimizes Y₁ Y₂ η A ℙ := by
+    have : phi X₁ X₂ η A ℙ = phi Y₁ Y₂ η A ℙ := by
+      simp only [phi]
+      rw [h_id1.symm.rdist_congr h_id2.symm, rho_eq_of_identDistrib h_id1.symm, rho_eq_of_identDistrib h_id2.symm]
+      rfl
+    grind [phiMinimizes]
   exact dist_of_min_eq_zero' hη h'_min (h_id1.trans h_id1'.symm) (h_id2.trans h_id2'.symm)
      h_indep hY₁ hY₂ hY₁' hY₂'  hA hη'
 
@@ -1759,7 +1742,15 @@ lemma better_PFR_conjecture_aux0 {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
     with ⟨H, Ω₁, mΩ₁, UH, hP₁, UHmeas, UHunif, hUH⟩
   have ineq : ρ[UH # A'] ≤ 4 * log K := by
     rw [← hAA'] at UAunif
-    have : ρ[UA # A'] = 0 := rho_of_uniform UAunif UAmeas h₀A'
+    have : ρ[UA # A'] = 0 := by
+      have : H[UA ; ℙ] = log (Nat.card A') := UAunif.entropy_eq' (toFinite _) UAmeas
+      simp only [rho, rhoPlus, this, Nat.card_eq_fintype_card, Fintype.card_coe, add_sub_cancel_right,
+        add_self_div_two]
+      apply le_antisymm _ rhoMinus_nonneg
+      have Z := rhoMinus_le h₀A' (X := UA) (T := fun _ ↦ 0) UAunif measurable_const UAmeas
+        (indepFun_const 0).symm (μ := ℙ)
+      have : (fun x ↦ 0) + UA = UA := by ext y; simp
+      simp_all
     linarith
   set r := 4 * log K with hr
   have J : K ^ (-4 : ℤ) = exp (-r) := by
