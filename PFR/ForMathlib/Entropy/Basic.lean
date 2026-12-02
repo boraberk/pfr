@@ -372,11 +372,6 @@ end
 lemma condEntropy_zero_measure (X : Ω → S) (Y : Ω → T) : H[X | Y ; (0 : Measure Ω)] = 0 :=
   by simp [condEntropy]
 
-/-- Conditional entropy is non-negative. -/
-lemma condEntropy_nonneg (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) : 0 ≤ H[X | Y ; μ] :=
-  integral_nonneg (fun _ ↦ measureEntropy_nonneg _)
-
-
 /-- `H[X|Y] = ∑_y P[Y=y] H[X|Y=y]`. -/
 lemma condEntropy_eq_sum [MeasurableSingletonClass T] (X : Ω → S) (Y : Ω → T) (μ : Measure Ω)
     [IsFiniteMeasure μ] (hY : Measurable Y) [FiniteRange Y] :
@@ -579,7 +574,7 @@ lemma entropy_comp_le (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
     exact hxy.1
   rw [this, chain_rule _ hX hfX]
   simp only [le_add_iff_nonneg_right]
-  exact condEntropy_nonneg X (f ∘ X) μ
+  exact integral_nonneg (fun _ ↦ measureEntropy_nonneg _)
 
 /-- A Schroder-Bernstein type theorem for entropy : if two random variables are functions of each
   other, then they have the same entropy. Can be used as a substitute for
