@@ -755,43 +755,6 @@ lemma dist_of_X_U_H_le {G : Type u} [AddCommGroup G] [Finite G] [MeasurableSpace
 
 open Real
 
-/-- A uniform distribution on a set with doubling constant `K` has self Rusza distance
-at most `log K`. -/
-theorem rdist_le_of_isUniform_of_card_add_le' {G : Type*} [AddCommGroup G] {A : Set G}
-    {K : ℝ} [Countable G] [A_fin : Finite A] [MeasurableSpace G]
-    [MeasurableSingletonClass G]
-    (h₀A : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncard)
-    {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ : Measure Ω)] {U₀ : Ω → G}
-    (U₀unif : IsUniform A U₀) (U₀meas : Measurable U₀) : d[U₀ # -U₀] ≤ log K := by
-  obtain ⟨A_pos, AA_pos, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < (A + A).ncard ∧ 0 < K :=
-    PFR_conjecture_pos_aux' A_fin h₀A hA
-  rcases independent_copies_two U₀meas U₀meas with ⟨Ω, mΩ, U, U', hP, hU, hU', UU'_indep, idU, idU'⟩
-  have Uunif : IsUniform A U := U₀unif.of_identDistrib idU.symm .of_discrete
-  have U'unif : IsUniform A U' := U₀unif.of_identDistrib idU'.symm .of_discrete
-  have IU : d[U # -U'] ≤ log K := by
-    have I : H[U - (-U')] ≤ log (A + A).ncard := by
-      simp only [sub_neg_eq_add]
-      apply entropy_le_log_card_of_mem_finite (Set.Finite.add A_fin A_fin) (hU.add hU')
-      filter_upwards [Uunif.ae_mem, U'unif.ae_mem] with ω h1 h2
-      exact Set.add_mem_add h1 h2
-    have J : log (A + A).ncard ≤ log K + log A.ncard := by
-      apply (log_le_log AA_pos hA).trans (le_of_eq _)
-      rw [log_mul K_pos.ne' A_pos.ne']
-    have A_fin_neg : Finite (-A: Set G) := Set.Finite.neg A_fin
-    replace UU'_indep : IndepFun U (-U') ℙ := UU'_indep.neg_right
-    replace U'unif : IsUniform (-A) (-U') := by
-      let A' := A.toFinite.toFinset
-      have hAA' : A' = A := by aesop
-      rw [←hAA'] at U'unif
-      classical
-      simpa [hAA', Function.comp_def, Pi.neg_def] using IsUniform.comp U'unif neg_injective
-    rw [UU'_indep.rdist_eq hU hU'.neg, Uunif.entropy_eq' A_fin hU,
-      U'unif.entropy_eq' A_fin_neg hU'.neg]
-    have : log (-A).ncard = log A.ncard := by congr 2; simp
-    linarith
-  replace idU' : IdentDistrib (-U') (-U₀) ℙ ℙ := idU'.comp (u := fun x ↦ -x) (by fun_prop)
-  grind [idU.rdist_congr]
-
 /-- Suppose that $G$ is a finite abelian group of torsion $m$. If $A \subset G$ is non-empty and
 $|A+A| \leq K|A|$, then $A$ can be covered by at most $K^{128 m^3+1}
 |A|^{1/2}/|H|^{1/2}$ translates of a subspace $H$ of $G$ with
@@ -813,7 +776,35 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
   rcases exists_isUniform_measureSpace A' h₀A' with ⟨Ω₀, mΩ₀, UA, hP₀, UAmeas, UAunif, -, -⟩
   rw [hAA'] at UAunif
   -- without 2-torsion one only gets d[U_A; -U_A] ≤ log K, hence d[U_A; U_A] ≤ 2 log K
-  have : d[UA # -UA] ≤ log K := rdist_le_of_isUniform_of_card_add_le' h₀A hA UAunif UAmeas
+  have : d[UA # -UA] ≤ log K := by
+    obtain ⟨A_pos, AA_pos, K_pos⟩ : (0 : ℝ) < A.ncard ∧ (0 : ℝ) < (A + A).ncard ∧ 0 < K :=
+      PFR_conjecture_pos_aux' A_fin h₀A hA
+    rcases independent_copies_two UAmeas UAmeas with ⟨Ω, mΩ, U, U', hP, hU, hU', UU'_indep, idU, idU'⟩
+    have Uunif : IsUniform A U := UAunif.of_identDistrib idU.symm .of_discrete
+    have U'unif : IsUniform A U' := UAunif.of_identDistrib idU'.symm .of_discrete
+    have IU : d[U # -U'] ≤ log K := by
+      have I : H[U - (-U')] ≤ log (A + A).ncard := by
+        simp only [sub_neg_eq_add]
+        apply entropy_le_log_card_of_mem_finite (Set.Finite.add A_fin A_fin) (hU.add hU')
+        filter_upwards [Uunif.ae_mem, U'unif.ae_mem] with ω h1 h2
+        exact Set.add_mem_add h1 h2
+      have J : log (A + A).ncard ≤ log K + log A.ncard := by
+        apply (log_le_log AA_pos hA).trans (le_of_eq _)
+        rw [log_mul K_pos.ne' A_pos.ne']
+      have A_fin_neg : Finite (-A: Set G) := Set.Finite.neg A_fin
+      replace UU'_indep : IndepFun U (-U') ℙ := UU'_indep.neg_right
+      replace U'unif : IsUniform (-A) (-U') := by
+        let A' := A.toFinite.toFinset
+        have hAA' : A' = A := by aesop
+        rw [←hAA'] at U'unif
+        classical
+        simpa [hAA', Function.comp_def, Pi.neg_def] using IsUniform.comp U'unif neg_injective
+      rw [UU'_indep.rdist_eq hU hU'.neg, Uunif.entropy_eq' A_fin hU,
+        U'unif.entropy_eq' A_fin_neg hU'.neg]
+      have : log (-A).ncard = log A.ncard := by congr 2; simp
+      linarith
+    replace idU' : IdentDistrib (-U') (-UA) ℙ ℙ := idU'.comp (u := fun x ↦ -x) (by fun_prop)
+    grind [idU.rdist_congr]
   replace : d[UA # UA] ≤ 2 * log K := calc
     _ ≤ d[UA # -UA] + d[-UA # UA] := rdist_triangle UAmeas UAmeas.neg UAmeas
     _ ≤ log K + log K := by grind [rdist_symm]
