@@ -1354,13 +1354,13 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
   linarith
 
 
-lemma new_gen_ineq_aux1 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
+lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
     (hY₁ : Measurable Y₁) (hY₂ : Measurable Y₂) (hY₃ : Measurable Y₃) (hY₄ : Measurable Y₄)
     (h_indep : iIndepFun ![Y₁, Y₂, Y₃, Y₄]) (hA : A.Nonempty) :
     ρ[Y₁ + Y₂ | ⟨Y₁ + Y₃, Y₁ + Y₂ + Y₃ + Y₄⟩ # A] ≤
       (ρ[Y₁ # A] + ρ[Y₂ # A] + ρ[Y₃ # A] + ρ[Y₄ # A]) / 4
-        + (d[Y₁ # Y₂] + d[Y₃ # Y₄]) / 4 + (d[Y₁ + Y₂ # Y₃ + Y₄]
-          + I[Y₁ + Y₂ : Y₁ + Y₃ | Y₁ + Y₂ + Y₃ + Y₄]) / 2 := by
+        + (d[Y₁ # Y₂] + d[Y₃ # Y₄] + d[Y₁ # Y₃] + d[Y₂ # Y₄]) / 8 + (d[Y₁ + Y₂ # Y₃ + Y₄]
+          + I[Y₁ + Y₂ : Y₁ + Y₃ | Y₁ + Y₂ + Y₃ + Y₄] + d[Y₁ | Y₁ + Y₃ # Y₂ | Y₂ + Y₄]) / 4 := by
   set S := Y₁ + Y₂ + Y₃ + Y₄
   set T₁ := Y₁ + Y₂
   set T₂ := Y₁ + Y₃
@@ -1379,29 +1379,14 @@ lemma new_gen_ineq_aux1 {Y₁ Y₂ Y₃ Y₄ : Ω → G}
     rho_of_sum_le hY₁ hY₂ hA (h_indep.indepFun (i := 0) (j := 1) (by decide))
   have : ρ[T₁' # A] ≤ (ρ[Y₃ # A] + ρ[Y₄ # A] + d[Y₃ # Y₄]) / 2 :=
     rho_of_sum_le hY₃ hY₄ hA (h_indep.indepFun (i := 2) (j := 3) (by decide))
-  linarith
-
-lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
-    (hY₁ : Measurable Y₁) (hY₂ : Measurable Y₂) (hY₃ : Measurable Y₃) (hY₄ : Measurable Y₄)
-    (h_indep : iIndepFun ![Y₁, Y₂, Y₃, Y₄]) (hA : A.Nonempty) :
-    ρ[Y₁ + Y₂ | ⟨Y₁ + Y₃, Y₁ + Y₂ + Y₃ + Y₄⟩ # A] ≤
-      (ρ[Y₁ # A] + ρ[Y₂ # A] + ρ[Y₃ # A] + ρ[Y₄ # A]) / 4
-        + (d[Y₁ # Y₂] + d[Y₃ # Y₄] + d[Y₁ # Y₃] + d[Y₂ # Y₄]) / 8 + (d[Y₁ + Y₂ # Y₃ + Y₄]
-          + I[Y₁ + Y₂ : Y₁ + Y₃ | Y₁ + Y₂ + Y₃ + Y₄] + d[Y₁ | Y₁ + Y₃ # Y₂ | Y₂ + Y₄]) / 4 := by
-  have := new_gen_ineq_aux1 hY₁ hY₂ hY₃ hY₄ h_indep hA
   have := by
     cases nonempty_fintype G
-    set S := Y₁ + Y₂ + Y₃ + Y₄
-    set T₁ := Y₁ + Y₂
-    set T₂ := Y₁ + Y₃
-    set T₁' := Y₃ + Y₄
-    set T₂' := Y₂ + Y₄
     have I : IndepFun (⟨Y₁, Y₃⟩) (⟨Y₂, Y₄⟩) := by
       refine (h_indep.indepFun_prodMk_prodMk ?_ 0 2 1 3
         (by decide) (by decide) (by decide) (by decide))
       intro i; fin_cases i <;> assumption
     calc
-    ρ[Y₁ + Y₂ | ⟨T₂, S⟩ # A]
+    ρ[T₁ | ⟨T₂, S⟩ # A]
       = ρ[Y₁ + Y₂ | ⟨T₂, T₂'⟩ # A] := by
         have : S = T₂ + T₂' := by simp only [S, T₂, T₂']; abel
         rw [this]
@@ -1481,7 +1466,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
       · exact condRho_of_sum_le hY₁ hY₃ hA (h_indep.indepFun (i := 0) (j := 2) (by decide))
       · exact condRho_of_sum_le hY₂ hY₄ hA (h_indep.indepFun (i := 1) (j := 3) (by decide))
     _ = (ρ[Y₁ # A] + ρ[Y₂ # A] + ρ[Y₃ # A] + ρ[Y₄ # A]) / 4
-          + (d[Y₁ # Y₃] + d[Y₂ # Y₄]) / 4 + d[Y₁ | Y₁ + Y₃ # Y₂ | Y₂ + Y₄] / 2 := by ring
+          + (d[Y₁ # Y₃] + d[Y₂ # Y₄]) / 4 + d[Y₁ | T₂ # Y₂ | T₂'] / 2 := by ring
   linarith
 
 /-- For independent random variables $Y_1,Y_2,Y_3,Y_4$ over $G$, define
