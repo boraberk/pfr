@@ -680,19 +680,6 @@ lemma rho_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G} {U : Ω → 
     have := exp_monotone this
     rwa [exp_log Hpos, exp_add, exp_log Apos] at this
 
-/-- If $H$ is a finite subgroup of $G$, and $\rho(U_H) \leq r$, then there exists $t$ such
-that $|A \cap (H+t)| \geq e^{-r} \sqrt{|A||H|}$, and $|H|/|A| \in [e^{-2r}, e^{2r}]$. -/
-lemma rho_of_submodule [IsProbabilityMeasure μ] [Module (ZMod 2) G]
-    {H : Submodule (ZMod 2) G} {U : Ω → G}
-    (hunif : IsUniform H U μ) {A : Finset G} (hA : A.Nonempty) (hU : Measurable U)
-    (r : ℝ) (hr : ρ[U ; μ # A] ≤ r) :
-    ∃ t : G,
-      exp (-r) * Nat.card A ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (1 / 2 : ℝ) ≤
-        Nat.card ↑(↑A ∩ (t +ᵥ (H : Set G)))
-      ∧ Nat.card A ≤ exp (2 * r) * (H : Set G).ncard
-      ∧ (H : Set G).ncard ≤ exp (2 * r) * Nat.card A :=
-  rho_of_subgroup (H := H.toAddSubgroup) hunif hA hU r hr
-
 /-- \rho(X)$ depends continuously on the distribution of $X$. -/
 lemma rho_continuous [TopologicalSpace G] [DiscreteTopology G] [BorelSpace G]
     {A : Finset G} (hA : A.Nonempty) :
@@ -1849,7 +1836,7 @@ lemma better_PFR_conjecture_aux0 {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
     norm_cast
   rw [J, J']
   refine ⟨H, ?_⟩
-  have Z := rho_of_submodule UHunif h₀A' UHmeas r ineq
+  have Z := rho_of_subgroup (H := H.toAddSubgroup) UHunif h₀A' UHmeas r ineq
   have : Nat.card A = Nat.card A' := by simp [← hAA']
   have I t : t +ᵥ (H : Set G) = (H : Set G) + {t} := by
     ext z; simp [mem_vadd_set_iff_neg_vadd_mem, add_comm]
