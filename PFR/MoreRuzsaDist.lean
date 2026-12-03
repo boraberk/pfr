@@ -1797,17 +1797,6 @@ theorem multiDist_of_hom' {G G' : Type*} [MeasurableSpace G] [MeasurableSingleto
   apply entropy_comp_of_injective _ (hX i) (fun x ↦ ι x + a i) _
   intro x y hxy; simp only [_root_.add_left_inj] at hxy; exact hι hxy
 
-theorem multiDist_of_hom {G G' : Type*}
-    [MeasurableSpace G] [MeasurableSingletonClass G] [AddCommGroup G] [Finite G]
-    [MeasurableSpace G'] [MeasurableSingletonClass G'] [AddCommGroup G'] [Finite G']
-    {ι : G →+ G'} (hι : Function.Injective ⇑ι)
-    {Ω : Type*} (hΩ : MeasureSpace Ω) [IsProbabilityMeasure (ℙ : Measure Ω)]
-    {m : ℕ} {X : Fin m → Ω → G} (hX : ∀ i, Measurable (X i)) :
-    D[fun i ω ↦ ι (X i ω); fun _ ↦ hΩ] = D[X; fun _ ↦ hΩ] := by
-  cases nonempty_fintype G
-  cases nonempty_fintype G'
-  convert multiDist_of_hom' hι (fun _ ↦ hΩ) hX (fun _ ↦ 0); simp
-
 theorem multiDist_congr {G : Type*} [MeasurableSpace G] [AddCommGroup G]
     {m : ℕ} {Ω : Fin m → Type*} (hΩ : ∀ i, MeasureSpace (Ω i))
     {X X' : ∀ i, Ω i → G} (hae : ∀ i, X i =ᵐ[ℙ] X' i) : D[X; hΩ] = D[X'; hΩ] := by
@@ -1985,7 +1974,7 @@ lemma cor_multiDist_chainRule [Fintype G] {m : ℕ} {Ω : Type*} (hΩ : MeasureS
             simp only [Fin.succ_zero_eq_one, Fin.coe_ofNat_eq_mod, AddMonoidHom.coe_mk,
               ZeroHom.coe_mk, ι'] at hxy
             exact congr($hxy ⟨0, by simp⟩)
-          convert (multiDist_of_hom this hΩ _).symm with i ω
+          convert (multiDist_of_hom' this (fun _ ↦ hΩ) _ (fun _ ↦ 0)).symm with i ω
           · aesop
           fun_prop
         convert (condMultiDist_of_const (fun _ ↦ Fin.elim0) _).symm with i ω <;> try infer_instance
