@@ -1319,26 +1319,6 @@ theorem condMultiDist_of_const {G : Type*} [hG : MeasurableSpace G] [AddCommGrou
     simp_all
   simp
 
-/-- Conditional multidistance is nonnegative. -/
-theorem condMultiDist_nonneg [Finite G] {m : ℕ} {Ω : Fin m → Type*} (hΩ : ∀ i, MeasureSpace (Ω i))
-    (hprob : ∀ i, IsProbabilityMeasure (ℙ : Measure (Ω i))) {S : Type*} [Fintype S]
-    (X : ∀ i, Ω i → G) (Y : ∀ i, Ω i → S) (hX : ∀ i, Measurable (X i)) : 0 ≤ D[X | Y; hΩ] := by
-  dsimp [condMultiDist]
-  apply Finset.sum_nonneg
-  intro y _
-  by_cases h: ∀ i : Fin m, ℙ (Y i ⁻¹' {y i}) ≠ 0
-  · apply mul_nonneg
-    · positivity
-    exact multiDist_nonneg (fun i => ⟨ℙ[|Y i ⁻¹' {y i}]⟩)
-      (fun i => cond_isProbabilityMeasure (h i)) X hX
-  simp only [ne_eq, not_forall, Decidable.not_not] at h
-  obtain ⟨i, hi⟩ := h
-  apply le_of_eq
-  symm
-  convert zero_mul ?_
-  apply Finset.prod_eq_zero (Finset.mem_univ i)
-  simp [Measure.real, hi, ENNReal.toReal_zero]
-
 /-- A technical lemma: can push a constant into a product at a specific term -/
 private lemma Finset.prod_mul {α β : Type*} [Fintype α] [DecidableEq α] [CommMonoid β] (f : α → β)
     (c : β) (i₀ : α) : (∏ i, f i) * c = ∏ i, if i = i₀ then f i * c else f i := calc
@@ -1740,7 +1720,22 @@ lemma iter_multiDist_chainRule' {m : ℕ} (hm : m > 0)
       (D[fun i ↦ π (d + 1) ∘ X i | fun i ↦ π d ∘ X i ; fun _ ↦ hΩ] +
         I[∑ i, X i : fun ω i ↦ π (d + 1) (X i ω)|
           ⟨π (d + 1) ∘ ∑ i, X i, fun ω i ↦ (π d) (X i ω)⟩]) := by
-      apply le_add_of_nonneg_left (condMultiDist_nonneg _ (by simp_all) X _ hX)
+      apply le_add_of_nonneg_left
+      dsimp [condMultiDist]
+      apply Finset.sum_nonneg
+      intro y _
+      by_cases h: ∀ i : Fin m, ℙ ((π ⊤ ∘ X i) ⁻¹' {y i}) ≠ 0
+      · apply mul_nonneg
+        · positivity
+        exact multiDist_nonneg (fun i => ⟨ℙ[|(π ⊤ ∘ X i) ⁻¹' {y i}]⟩)
+          (fun i => cond_isProbabilityMeasure (h i)) X hX
+      simp only [ne_eq, not_forall, Decidable.not_not] at h
+      obtain ⟨i, hi⟩ := h
+      apply le_of_eq
+      symm
+      convert zero_mul ?_
+      apply Finset.prod_eq_zero (Finset.mem_univ i)
+      simp [Measure.real, hi, ENNReal.toReal_zero]
   _ = ∑ d : Fin m,
       (D[fun i ↦ π d.succ ∘ X i | fun i ↦ π d.castSucc ∘ X i ; fun _ ↦ hΩ] +
         I[∑ i : Fin m, X i : fun ω i ↦ π d.succ (X i ω)|
