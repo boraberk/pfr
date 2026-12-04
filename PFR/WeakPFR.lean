@@ -215,7 +215,11 @@ lemma torsion_dist_shrinking {H : Type*} [FiniteRange X] [FiniteRange Y] (hX : M
     H[φ ∘ X; μ] = 2 * d[φ ∘ X; μ # φ ∘ (Y + Y); μ'] := by
       rw [map_comp_add, ZModModule.add_self, Pi.zero_def, rdist_zero_eq_half_ent, mul_div_cancel₀]
       exact two_ne_zero
-    _ ≤ 2 * d[X; μ # Y + Y; μ'] := by gcongr; exact rdist_of_hom_le φ hX (hY.add hY)
+    _ ≤ 2 * d[X; μ # Y + Y; μ'] := by
+      gcongr
+      apply le_trans _ (rdist_le_sum_fibre φ hX (hY.add hY))
+      rw [le_add_iff_nonneg_right]
+      apply Kernel.rdist_nonneg <;> apply Kernel.aefiniteKernelSupport_condDistrib <;> fun_prop
     _ ≤ 2 * (5 * d[X; μ # Y; μ']) := by grind [torsion_free_doubling]
     _ = 10 * d[X; μ # Y; μ'] := by ring
 
