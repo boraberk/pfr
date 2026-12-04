@@ -102,23 +102,18 @@ lemma entropy_eq_sum (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] :
   rw [entropy_def, measureEntropy_of_isProbabilityMeasure]
 
 
-lemma entropy_eq_sum_finset {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
-    {A : Finset S} (hA : (μ.map X) Aᶜ = 0) :
-    entropy X μ = ∑ x ∈ A, negMulLog ((μ.map X).real {x}) := by
-  rw [entropy_eq_sum]
-  convert tsum_eq_sum ?_
-  · tauto
-  intro s hs
-  convert negMulLog_zero
-  rw [Measure.real]
-  convert ENNReal.toReal_zero
-  convert measure_mono_null ?_ hA
-  simp_all
-
 lemma entropy_eq_sum_finset' {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
     {A : Finset S} (hA : (μ.map X) Aᶜ = 0) :
-    entropy X μ = ∑ x ∈ A, negMulLog ((μ.map X).real {x}) :=
-  entropy_eq_sum_finset hA
+    entropy X μ = ∑ x ∈ A, negMulLog ((μ.map X).real {x}) := by
+      rw [entropy_eq_sum]
+      convert tsum_eq_sum ?_
+      · tauto
+      intro s hs
+      convert negMulLog_zero
+      rw [Measure.real]
+      convert ENNReal.toReal_zero
+      convert measure_mono_null ?_ hA
+      simp_all
 
 
 
