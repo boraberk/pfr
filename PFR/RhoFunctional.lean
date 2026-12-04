@@ -881,27 +881,6 @@ lemma condRho_prod_eq_sum [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace
     rw [A, cond_cond_eq_cond_inter' (by aesop) (by aesop), Set.inter_comm]
     finiteness
 
-/-- $$ \rho(X|Z) \leq \rho(X) + \frac{1}{2}( \bbH[X] - \bbH[X|Z])$$, conditional version -/
-lemma condRho_prod_le [IsProbabilityMeasure μ] {S : Type*} [MeasurableSpace S]
-    [Finite S] [MeasurableSingletonClass S]
-    {Z T : Ω → S} (hX : Measurable X) (hZ : Measurable Z) (hT : Measurable T) (hA : A.Nonempty) :
-    ρ[X | ⟨Z, T⟩ ; μ # A] ≤ ρ[X | T ; μ # A] + (H[X | T ; μ] - H[X | ⟨Z, T⟩ ; μ]) / 2 := by
-  cases nonempty_fintype S
-  rw [condRho_prod_eq_sum hZ hT]
-  have : ∑ g : S, μ.real (T ⁻¹' {g}) * ρ[ X | Z ; μ[|T ⁻¹' {g}] # A] ≤
-    ∑ g : S, μ.real (T ⁻¹' {g}) *
-      (ρ[X ; μ[|T ⁻¹' {g}] # A] + (H[X ; μ[|T ⁻¹' {g}]] - H[X | Z ; μ[|T ⁻¹' {g}]]) / 2) := by
-    apply Finset.sum_le_sum (fun g hg ↦ ?_)
-    rcases eq_or_ne (μ.real (T ⁻¹' {g})) 0 with hpg | hpg
-    · simp_all
-    gcongr
-    have hμ : IsProbabilityMeasure (μ[|T ⁻¹' {g}]) := cond_isProbabilityMeasure_of_real hpg
-    exact condRho_le hX hZ hA
-  apply this.trans_eq
-  simp_rw [mul_add, mul_div, mul_sub, Finset.sum_add_distrib, ← Finset.sum_div,
-    Finset.sum_sub_distrib, condRho, tsum_fintype, condEntropy_eq_sum_fintype X T μ hT,
-    condEntropy_prod_eq_sum μ hZ hT]
-
 lemma condRho_prod_eq_of_indepFun [IsProbabilityMeasure μ]
     {X : Ω → G} {S : Type*} [Finite S] [MeasurableSpace S] [MeasurableSingletonClass S]
     {W W' : Ω → S} (hX : Measurable X) (hW : Measurable W)
@@ -1309,7 +1288,23 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
   set T₂' := Y₂ + Y₄
   have : ρ[T₁ | ⟨T₂, S⟩ # A] ≤ ρ[T₁ | S # A] + I[T₁ : T₂ | S] / 2 := by
     rw [condMutualInfo_eq' (by fun_prop) (by fun_prop) (by fun_prop)]
-    exact condRho_prod_le (by fun_prop) (by fun_prop) (by fun_prop) hA
+    cases nonempty_fintype G
+    have hZ : Measurable T₂ := by fun_prop
+    have hT : Measurable S := by fun_prop
+    rw [condRho_prod_eq_sum hZ hT]
+    have : ∑ g : G, volume.real (S ⁻¹' {g}) * ρ[ T₁ | T₂ ; ℙ[|S ⁻¹' {g}] # A] ≤
+      ∑ g : G, volume.real (S ⁻¹' {g}) *
+        (ρ[T₁ ; ℙ[|S ⁻¹' {g}] # A] + (H[T₁ ; ℙ[|S ⁻¹' {g}]] - H[T₁ | T₂ ; ℙ[|S ⁻¹' {g}]]) / 2) := by
+      apply Finset.sum_le_sum (fun g hg ↦ ?_)
+      rcases eq_or_ne (volume.real (S ⁻¹' {g})) 0 with hpg | hpg
+      · simp_all
+      gcongr
+      have hμ : IsProbabilityMeasure (ℙ[|S ⁻¹' {g}]) := cond_isProbabilityMeasure_of_real hpg
+      exact condRho_le (by fun_prop) hZ hA
+    apply this.trans_eq
+    simp_rw [mul_add, mul_div, mul_sub, Finset.sum_add_distrib, ← Finset.sum_div,
+      Finset.sum_sub_distrib, condRho, tsum_fintype, condEntropy_eq_sum_fintype T₁ S ℙ hT,
+      condEntropy_prod_eq_sum ℙ hZ hT]
   have : ρ[T₁ | S # A] ≤ (ρ[T₁ # A] + ρ[T₁' # A] + d[T₁ # T₁']) / 2 := by
     have S_eq : S = T₁ + T₁' := by simp only [S, T₁, T₁']; abel
     rw [S_eq]
