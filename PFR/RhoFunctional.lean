@@ -197,8 +197,14 @@ private lemma rhoMinus_continuous_aux2 (hA : A.Nonempty) {μ : ProbabilityMeasur
     apply rhoMinus_continuous_aux1 hA hr
   have : Tendsto (fun (μ' : ProbabilityMeasure G) ↦
         KL[id ; μ' # Prod.fst + Prod.snd ; ν.prod (uniformOn A)])
-      (𝓝 μ) (𝓝 (KL[id ; μ # Prod.fst + Prod.snd ; ν.prod (uniformOn A)])) :=
-    tendsto_KLDiv_id_left tendsto_id
+      (𝓝 μ) (𝓝 (KL[id ; μ # Prod.fst + Prod.snd ; ν.prod (uniformOn A)])) := by
+        cases nonempty_fintype G
+        simp_rw [KLDiv_eq_sum_negMulLog]
+        apply tendsto_finsetSum _ (fun g hg ↦ ?_)
+        apply Tendsto.const_mul
+        apply continuous_negMulLog.continuousAt.tendsto.comp
+        have := tendsto_id (x := 𝓝 μ)
+        simp_all [Tendsto.div_const, Measure.map_id, measureReal_def, ENNReal.tendsto_toReal_iff, ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal]
   filter_upwards [(tendsto_order.1 this).2 _ hν] with μ' hμ'
   apply lt_of_le_of_lt _ hμ'
   apply rhoMinus_le_def

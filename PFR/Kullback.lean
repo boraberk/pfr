@@ -367,15 +367,3 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
   simp only [measureReal_def]
   rw [ENNReal.tendsto_toReal_iff (by simp) (by simp)]
   exact (ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal _ _).1 h g
-
-lemma tendsto_KLDiv_id_left [TopologicalSpace G] [DiscreteTopology G] [Finite G]
-    [DiscreteMeasurableSpace G] {Y : Ω → G} {μ : Measure Ω}
-    {α : Type*} {l : Filter α} {ν : α → ProbabilityMeasure G} {ν' : ProbabilityMeasure G}
-    (h : Tendsto ν l (𝓝 ν')) :
-    Tendsto (fun n ↦ KL[id ; ν n # Y ; μ]) l (𝓝 (KL[id ; ν' # Y ; μ])) := by
-  cases nonempty_fintype G
-  simp_rw [KLDiv_eq_sum_negMulLog]
-  apply tendsto_finsetSum _ (fun g hg ↦ ?_)
-  apply Tendsto.const_mul
-  apply continuous_negMulLog.continuousAt.tendsto.comp
-  simp_all [Tendsto.div_const, Measure.map_id, measureReal_def, ENNReal.tendsto_toReal_iff, ProbabilityMeasure.tendsto_iff_forall_apply_tendsto_ennreal]
