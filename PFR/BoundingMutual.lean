@@ -175,7 +175,7 @@ lemma mutual_information_le {G Ωₒ : Type u} [MeasurableFinGroup G] [MeasureSp
   have h3 : B ≤ p.η * ∑ i, d[ X' (i, last) # V i ] := by
     obtain ⟨e, he⟩ := hperm last
     simp only [B, hD, V]
-    convert sub_multiDistance_le' inferInstance hX h_min inferInstance (X' := fun i ↦ V i)
+    convert sub_multiDistance_le' inferInstance hX h_min inferInstance (X' := V)
       (by fun_prop) e using 3 with i _
     apply IdentDistrib.rdist_congr_left (by fun_prop); exact IdentDistrib.comp (u := fun x ↦ x i)
       he (by fun_prop)

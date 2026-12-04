@@ -543,7 +543,7 @@ lemma dist_diff_bound_1 :
       (h_indep.indepFun (show 3 ≠ 1 by decide)) (h_indep.indepFun zero_ne_one)
     exact I.comp (measurable_fst.prodMk measurable_add)
   have C30 : H[X₂ | X₁ + X₂] = H[X₁ | X₁ + X₂] := by
-    have := condEntropy_of_injective ℙ hX₁ (hX₁.add hX₂) _ (fun p ↦ add_right_injective p)
+    have := condEntropy_of_injective ℙ hX₁ (hX₁.add hX₂) _ add_right_injective
     convert! this with ω
     simp [add_comm (X₁ ω), add_assoc (X₂ ω), ZModModule.add_self]
   simp only [C1, C2, C3, C4, C5, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19,
@@ -632,7 +632,7 @@ lemma dist_diff_bound_2 :
       (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
     exact I.comp (measurable_fst.prodMk measurable_add)
   have C27 : H[X₂ | X₁ + X₂] = H[X₁ | X₁ + X₂] := by
-    have := condEntropy_of_injective ℙ hX₁ (hX₁.add hX₂) _ (fun p ↦ add_right_injective p)
+    have := condEntropy_of_injective ℙ hX₁ (hX₁.add hX₂) _ add_right_injective
     convert! this with ω
     simp [add_comm (X₁ ω), add_assoc (X₂ ω), ZModModule.add_self]
   have C28 : H[V] = H[U] := by
