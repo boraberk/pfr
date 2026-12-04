@@ -66,8 +66,16 @@ lemma gen_ineq_00 : d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩] - d[Y # Z₁] �
         condMutualInfo_comm (X := Z₁ + Z₃) (Y := Z₁ + Z₂) (by fun_prop) (by fun_prop)] using M
     calc
     d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩]
-      ≤ d[Y # Z₁ + Z₂ | Sum] + I[Z₁ + Z₂ : Z₁ + Z₃ | Sum]/2 :=
-        condRuzsaDist_le'_prod (ℙ : Measure Ω₀) (ℙ : Measure Ω) hY (hZ₁.add hZ₂) (hZ₁.add hZ₃) hS
+      ≤ d[Y # Z₁ + Z₂ | Sum] + I[Z₁ + Z₂ : Z₁ + Z₃ | Sum]/2 := by
+        rw [condRuzsaDist'_prod_eq_sum _ _ (hZ₁.add hZ₂) (hZ₁.add hZ₃) hS, condRuzsaDist'_eq_sum (hZ₁.add hZ₂) hS,
+          condMutualInfo_eq_sum hS, Finset.sum_div, ← Finset.sum_add_distrib]
+        gcongr with z
+        rw [mul_div_assoc, ← mul_add]
+        rcases eq_or_ne ((ℙ : Measure Ω) (Sum ⁻¹' {z})) 0 with hz | hz
+        · simp [measureReal_def, hz]
+        · have : IsProbabilityMeasure ((ℙ : Measure Ω)[|Sum ⁻¹' {z}]) := cond_isProbabilityMeasure hz
+          gcongr
+          grind [condRuzsaDist_le' (ℙ : Measure Ω₀) ((ℙ : Measure Ω)[|Sum ⁻¹' {z}]) hY (hZ₁.add hZ₂) (hZ₁.add hZ₃)]
     _ ≤ d[Y # Z₁ + Z₂] + (d[Z₁ + Z₂ # Z₃ + Z₄] + I[Z₁ + Z₂ : Z₁ + Z₃ | Sum]) / 2
           + (H[Z₁ + Z₂] - H[Z₃ + Z₄]) / 4 := by
         have I : IndepFun (Z₁ + Z₂) (Z₃ + Z₄) := by
