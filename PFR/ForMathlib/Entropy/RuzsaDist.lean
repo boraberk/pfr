@@ -530,8 +530,8 @@ variable [Countable S]
 lemma condRuzsaDist_symm [Countable T]
     {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω' → T} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure μ'] [FiniteRange Z] [FiniteRange W] :
-    d[X | Z ; μ # Y | W ; μ'] = d[Y | W ; μ' # X | Z ; μ] := by
-  exact Kernel.rdist_symm
+    d[X | Z ; μ # Y | W ; μ'] = d[Y | W ; μ' # X | Z ; μ] :=
+  Kernel.rdist_symm
 
 /-- The conditional Ruzsa distance `d[X ; Y|W]`. -/
 noncomputable

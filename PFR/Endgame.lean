@@ -85,8 +85,8 @@ private lemma hmeas2 {G : Type*} [AddCommGroup G] [Finite G] [hG : MeasurableSpa
 include h_indep hX₁ hX₂ hX₁' hX₂' h₁ in
 /-- The quantity `I_3 = I[V:W|S]` is equal to `I_2`. -/
 lemma I₃_eq [IsProbabilityMeasure (ℙ : Measure Ω)] : I[V : W | S] = I₂ := by
-  have h_indep2 : iIndepFun ![X₁', X₂, X₁, X₂'] := by
-    exact h_indep.reindex_four_cbad
+  have h_indep2 : iIndepFun ![X₁', X₂, X₁, X₂'] :=
+    h_indep.reindex_four_cbad
   have hident : IdentDistrib (fun a (i : Fin 4) => ![X₁, X₂, X₁', X₂'] i a)
     (fun a (j : Fin 4) => ![X₁', X₂, X₁, X₂'] j a) := by
     exact { aemeasurable_fst := by

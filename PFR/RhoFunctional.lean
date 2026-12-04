@@ -594,8 +594,8 @@ lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
   rw [mul_inv_cancel₀, one_mul]; swap
   · norm_cast
     exact Nat.card_pos.ne'
-  have C₁ : Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) ≠ 0 := by
-    exact Nat.card_pos.ne'
+  have C₁ : Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) ≠ 0 :=
+    Nat.card_pos.ne'
   have C₃ : (H : Set G).ncard ≠ 0 := Nat.card_pos.ne'
   rw [← log_div (by positivity) (by simp_all)]
   field_simp

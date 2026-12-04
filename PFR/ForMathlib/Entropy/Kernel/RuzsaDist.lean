@@ -165,8 +165,8 @@ lemma ent_of_diff_le (κ : Kernel T (G × G)) (η : Kernel T G) [IsMarkovKernel 
             apply hκη.map
           linarith
   have h3 : Hk[map κ (fun p : G × G ↦ (p.2, p.1 - p.2)), μ]
-      ≤ Hk[κ, μ] := by
-    exact entropy_map_le _ (hκ.aefiniteKernelSupport _)
+      ≤ Hk[κ, μ] :=
+    entropy_map_le _ (hκ.aefiniteKernelSupport _)
   have h4 : Hk[map (κ ×ₖ η) (fun p ↦ (p.1.1 - p.2, (p.1.2, p.1.1 - p.1.2))), μ]
       = Hk[κ ×ₖ η, μ] := by
     refine entropy_of_map_eq_of_map
