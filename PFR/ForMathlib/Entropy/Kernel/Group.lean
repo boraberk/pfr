@@ -47,8 +47,32 @@ variable [Countable T] [MeasurableSingletonClass T]
 lemma entropy_snd_sub_mutualInfo_le_entropy_map_div
     (κ : Kernel T (G × G)) [IsZeroOrMarkovKernel κ] (μ : Measure T) [IsZeroOrProbabilityMeasure μ]
     [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
-    Hk[snd κ, μ] - Ik[κ, μ] ≤ Hk[map κ (fun p ↦ p.1 / p.2), μ] :=
-  entropy_snd_sub_mutualInfo_le_entropy_map_of_injective κ μ _ (fun _ ↦ div_right_injective) hκ
+    Hk[snd κ, μ] - Ik[κ, μ] ≤ Hk[map κ (fun p ↦ p.1 / p.2), μ] := by
+      rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+      · simp
+      rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ'
+      · simp
+      have : Nonempty (G × G) := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ κ
+      inhabit (G × G)
+      have : Nonempty G := by simp_all
+      rw [mutualInfo_eq_snd_sub hκ]
+      have hf : Measurable (fun p : G × G ↦ p.1 / p.2) := .of_discrete
+      ring_nf
+      calc
+        Hk[condKernel κ, μ ⊗ₘ fst κ] = Hk[snd ((condKernel κ) ⊗ₖ
+            (deterministic (fun x : (T × G) × G ↦ x.1.2 / x.2)
+            .of_discrete)), μ ⊗ₘ fst κ] := by
+          symm
+          apply entropy_snd_compProd_deterministic_of_injective _ _ fun t ↦ div_right_injective (b := t.2)
+        _ = Hk[condKernel (map κ (fun p ↦ (p.1, p.1 / p.2))),
+          μ ⊗ₘ fst κ] := entropy_congr (condKernel_map_prodMk_left κ μ (fun p ↦ p.1 / p.2)).symm
+        _ = Hk[condKernel (map κ (fun p ↦ (p.1, p.1 / p.2))),
+          μ ⊗ₘ fst (map κ (fun p ↦ (p.1, p.1 / p.2)))] := by
+            congr 2 with x
+            rw [fst_map_prod _ hf, fst_apply, map_apply _ measurable_fst]
+        _ ≤ Hk[snd (map κ (fun p ↦ (p.1, p.1 / p.2))), μ] :=
+          entropy_condKernel_le_entropy_snd hκ.map
+        _ = Hk[map κ (fun p ↦ p.1 / p.2), μ] := by simp [snd_map_prod]
 
 @[to_additive]
 lemma entropy_fst_sub_mutualInfo_le_entropy_map_div
