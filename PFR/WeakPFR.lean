@@ -102,14 +102,14 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
     _ = H[X; μ] + 2 * H[Y; μ'] := by
       have : IndepFun X' (prod Y'₁ Y'₂) μA := Indep.symm <|
         h_indep.indepFun_prodMk h_meas 1 2 0 (by decide) (by decide)
-      rw [this.entropy_pair_eq_add hX'_meas (by exact Measurable.prod hY'₁_meas hY'₂_meas),
+      rw [this.entropy_pair_eq_add hX'_meas (Measurable.prod hY'₁_meas hY'₂_meas),
         IndepFun.entropy_pair_eq_add hY'₁_meas hY'₂_meas (h_indep.indepFun (show 1 ≠ 2 by decide)),
         hX'_ident.entropy_congr, hY'₁_ident.entropy_congr, hY'₂_ident.entropy_congr, two_mul]
   have : H[⟨X', X' - 2 • Y'₁⟩; μA] = H[X; μ] + H[Y; μ'] := calc
     H[⟨X', X' - 2 • Y'₁⟩; μA] = H[⟨X', Y'₁⟩; μA] := by
       let f : G × G → G × G := fun ⟨x, y₁⟩ ↦ (x, x - 2 • y₁)
       change H[f ∘ ⟨X', Y'₁⟩; μA] = _
-      apply entropy_comp_of_injective μA (by exact Measurable.prod hX'_meas hY'₁_meas) f
+      apply entropy_comp_of_injective μA (Measurable.prod hX'_meas hY'₁_meas) f
       grind [Function.Injective]
     _ = H[X; μ] + H[Y; μ'] := by
       rw [IndepFun.entropy_pair_eq_add hX'_meas hY'₁_meas (h_indep.indepFun (show 0 ≠ 1 by decide)),
@@ -142,14 +142,14 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
     _ = H[X; μ] + 2 * H[Y; μ'] := by
       have : IndepFun Y'₁ (prod Y'₂ X') μA := Indep.symm <|
         h_indep.indepFun_prodMk h_meas 2 0 1 (by decide) (by decide)
-      rw [this.entropy_pair_eq_add hY'₁_meas (by exact Measurable.prod hY'₂_meas hX'_meas),
+      rw [this.entropy_pair_eq_add hY'₁_meas (Measurable.prod hY'₂_meas hX'_meas),
         IndepFun.entropy_pair_eq_add hY'₂_meas hX'_meas (h_indep.indepFun (show 2 ≠ 0 by decide)),
         hX'_ident.entropy_congr, hY'₁_ident.entropy_congr, hY'₂_ident.entropy_congr]
       group
   have : H[⟨Y'₁, X' - Y'₁ - Y'₂⟩; μA] = H[Y; μ'] + H[X' - Y'₂; μA] := calc
     H[⟨Y'₁, X' - Y'₁ - Y'₂⟩; μA] = H[f ∘ ⟨Y'₁, X' - Y'₂⟩; μA] := by rw [sub_right_comm]; rfl
     _ = H[⟨Y'₁, X' - Y'₂⟩; μA] := entropy_comp_of_injective μA
-      (by exact Measurable.prod hY'₁_meas <| Measurable.sub hX'_meas hY'₂_meas) f hf
+      (Measurable.prod hY'₁_meas <| Measurable.sub hX'_meas hY'₂_meas) f hf
     _ = H[Y; μ'] + H[X' - Y'₂; μA] := by
       have : FiniteRange (X' - Y'₂) := FiniteRange.sub X' Y'₂
       convert! IndepFun.entropy_pair_eq_add hY'₁_meas (hX'_meas.sub hY'₂_meas)
@@ -158,7 +158,7 @@ lemma torsion_free_doubling [FiniteRange X] [FiniteRange Y] (hX : Measurable X) 
   have : H[⟨Y'₂, X' - Y'₁ - Y'₂⟩; μA] = H[Y; μ'] + H[X' - Y'₁; μA] := calc
     H[⟨Y'₂, X' - Y'₁ - Y'₂⟩; μA] = H[f ∘ ⟨Y'₂, X' - Y'₁⟩; μA] := rfl
     _ = H[⟨Y'₂, X' - Y'₁⟩; μA] := entropy_comp_of_injective μA
-      (by exact Measurable.prod hY'₂_meas <| Measurable.sub hX'_meas hY'₁_meas) f hf
+      (Measurable.prod hY'₂_meas <| Measurable.sub hX'_meas hY'₁_meas) f hf
     _ = H[Y; μ'] + H[X' - Y'₁; μA] := by
       have : FiniteRange (X' - Y'₁) := FiniteRange.sub X' Y'₁
       convert! IndepFun.entropy_pair_eq_add hY'₂_meas (hX'_meas.sub hY'₁_meas)

@@ -1357,7 +1357,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
       have : (⟨T₂, T₂'⟩) ⁻¹' {(x, y)} = (Y₁ + Y₃) ⁻¹' {x} ∩ (Y₂ + Y₄) ⁻¹' {y} := by
         ext p; simp [T₂, T₂']
       rw [this]
-      have J : IndepFun (Y₁ + Y₃) (Y₂ + Y₄) := by exact I.comp measurable_add measurable_add
+      have J : IndepFun (Y₁ + Y₃) (Y₂ + Y₄) := I.comp measurable_add measurable_add
       rw [J.measureReal_inter_preimage_eq_mul (.singleton x) (.singleton y)]
       rcases eq_or_ne (Measure.real ℙ ((Y₁ + Y₃) ⁻¹' {x})) 0 with h1|h1
       · grind

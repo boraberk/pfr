@@ -105,7 +105,7 @@ lemma second_estimate : I₂ ≤ 2 * p.η * k + (2 * p.η * (2 * p.η * k - I₁
   have hX₂_indep : IndepFun X₂ X₂' (μ := ℙ) := h_indep.indepFun (show 1 ≠ 3 by decide)
   let Y : Fin 4 → Ω → G := ![X₂, X₁, X₂', X₁']
   have hY : ∀ i, Measurable (Y i) := fun i => by fin_cases i <;> assumption
-  have hY_indep : iIndepFun Y := by exact h_indep.reindex_four_badc
+  have hY_indep : iIndepFun Y := h_indep.reindex_four_badc
   have h := sum_of_rdist_eq_char_2 Y hY_indep hY
   rw [show Y 0 = X₂ by rfl, show Y 1 = X₁ by rfl, show Y 2 = X₂' by rfl, show Y 3 = X₁' by rfl] at h
   rw [← h₂.rdist_congr h₁, rdist_symm, rdist_symm (X := X₂ + X₂'),
