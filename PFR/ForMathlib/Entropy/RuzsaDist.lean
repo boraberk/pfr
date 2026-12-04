@@ -533,14 +533,6 @@ lemma condRuzsaDist_symm [Countable T]
     d[X | Z ; μ # Y | W ; μ'] = d[Y | W ; μ' # X | Z ; μ] := by
   exact Kernel.rdist_symm
 
-lemma condRuzsaDist_nonneg [Countable T] {X : Ω → G} (hX : Measurable X) [FiniteRange X]
-    {Z : Ω → S} (hZ : Measurable Z) [FiniteRange Z]
-    {Y : Ω' → G} (hY : Measurable Y) [FiniteRange Y]
-    {W : Ω' → T} (hW : Measurable W) [FiniteRange W]
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] :
-    0 ≤ d[X | Z ; μ # Y | W ; μ'] := by
-  simp_all [condRuzsaDist_def, Kernel.rdist_nonneg, Kernel.aefiniteKernelSupport_condDistrib]
-
 /-- The conditional Ruzsa distance `d[X ; Y|W]`. -/
 noncomputable
 def condRuzsaDist' (X : Ω → G) (Y : Ω' → G) (W : Ω' → T)

@@ -82,7 +82,7 @@ lemma rdist_of_hom_le {Z_1 : Ω → H} {Z_2 : Ω' → H}
     d[π ∘ Z_1; μ # π ∘ Z_2; μ'] ≤ d[Z_1; μ # Z_2; μ'] := by
   apply le_trans _ (rdist_le_sum_fibre π h1 h2 (μ := μ) (μ' := μ'))
   rw [le_add_iff_nonneg_right]
-  exact condRuzsaDist_nonneg h1 (by fun_prop) h2 (by fun_prop)
+  apply Kernel.rdist_nonneg <;> apply Kernel.aefiniteKernelSupport_condDistrib <;> fun_prop
 
 end GeneralFibring
 
