@@ -120,42 +120,6 @@ lemma KLDiv_of_convex [Finite G]
   rw [Finset.sum_comm]
   simp [mul_assoc, Finset.mul_sum, KLDiv_eq_sum]
 
-/-- If $f:G \to H$ is an injection, then $D_{KL}(f(X)\Vert f(Y)) = D_{KL}(X\Vert Y)$. -/
-lemma KLDiv_of_comp_inj {H : Type*} [MeasurableSpace H] [DiscreteMeasurableSpace G]
-    [MeasurableSingletonClass H] {f : G → H}
-    (hf : Function.Injective f) (hX : Measurable X) (hY : Measurable Y) :
-    KL[f ∘ X ; μ # f ∘ Y ; μ'] = KL[X ; μ # Y ; μ'] := by
-  simp only [KLDiv]
-  rw [← hf.tsum_eq]
-  · symm
-    congr with x
-    have A : (Measure.map X μ) {x} = (Measure.map (f ∘ X) μ) {f x} := by
-      rw [Measure.map_apply, Measure.map_apply]
-      · rw [Set.preimage_comp, ← Set.image_singleton, Set.preimage_image_eq _ hf]
-      · fun_prop
-      · simp
-      · omega
-      · simp
-    have B : (Measure.map Y μ') {x} = (Measure.map (f ∘ Y) μ') {f x} := by
-      rw [Measure.map_apply, Measure.map_apply]
-      · congr
-        grind
-      · fun_prop
-      · simp
-      · omega
-      · simp
-    grind [measureReal_def]
-  · intro y hy
-    have : (μ.map (f ∘ X)).real {y} ≠ 0 := by
-      intro h
-      simp [h] at hy
-    rw [map_measureReal_apply (.comp .of_discrete hX) (.singleton y)] at this
-    have : f ∘ X ⁻¹' {y} ≠ ∅ := by
-      intro h
-      simp [h] at this
-    grind
-
-
 open Set
 
 open scoped Pointwise
@@ -283,8 +247,35 @@ lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurabl
     · intro s _ x
       simpa [AX', AY', measureReal_eq_zero_iff] using habs _
   apply this.trans_eq
-  have C s : KL[X' s ; μ # Y' s ; μ] = KL[X ; μ # Y ; μ] :=
-    KLDiv_of_comp_inj (add_left_injective s) hX hY
+  have C s : KL[X' s ; μ # Y' s ; μ] = KL[X ; μ # Y ; μ] := by
+    simp only [KLDiv, hX', hY']
+    rw [← (add_left_injective s).tsum_eq]
+    · symm
+      congr with x
+      have A : (Measure.map X μ) {x} = (Measure.map ((· + s) ∘ X) μ) {(· + s) x} := by
+        rw [Measure.map_apply, Measure.map_apply]
+        · congr 1; ext; simp
+        · fun_prop
+        · simp
+        · omega
+        · simp
+      have B : (Measure.map Y μ) {x} = (Measure.map ((· + s) ∘ Y) μ) {(· + s) x} := by
+        rw [Measure.map_apply, Measure.map_apply]
+        · congr 1; ext; simp
+        · fun_prop
+        · simp
+        · omega
+        · simp
+      grind [measureReal_def]
+    · intro y hy
+      have : (μ.map ((· + s) ∘ X)).real {y} ≠ 0 := by
+        intro h
+        simp [h] at hy
+      rw [map_measureReal_apply (.comp .of_discrete hX) (.singleton y)] at this
+      have : (· + s) ∘ X ⁻¹' {y} ≠ ∅ := by
+        intro h
+        simp [h] at this
+      grind
   simp_rw [C, ← Finset.sum_mul, sum_w, one_mul]
 
 /-- If $X,Y,Z$ are random variables, with $X,Z$ defined on the same sample space, we define
