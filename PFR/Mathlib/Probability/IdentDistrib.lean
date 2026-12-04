@@ -23,13 +23,10 @@ variable {μ : Measure α} {ν : Measure β} {f f' : α → γ} {g g' : β → �
 
 attribute [mk_iff] IdentDistrib
 
-lemma identDistrib_id_left {X : α → β} (hX : AEMeasurable X μ) : IdentDistrib id X (μ.map X) μ where
-  aemeasurable_fst := aemeasurable_id
-  aemeasurable_snd := hX
+lemma identDistrib_id_right {X : α → β} (hX : AEMeasurable X μ) : IdentDistrib X id μ (μ.map X) where
+  aemeasurable_fst := hX
+  aemeasurable_snd := aemeasurable_id
   map_eq := by simp
-
-lemma identDistrib_id_right {X : α → β} (hX : AEMeasurable X μ) : IdentDistrib X id μ (μ.map X) :=
-  (identDistrib_id_left hX).symm
 
 
 /-- The first projection in a product space with measure `μ.prod ν` is distributed like `μ`. -/
@@ -71,22 +68,14 @@ protected lemma IdentDistrib.cond (hs : MeasurableSet s) (hf' : Measurable f') (
         map_apply₀ hfg.aemeasurable_snd (ht.prod hs).nullMeasurableSet]
         using! congr_fun (congr_arg (⇑) hfg.map_eq) (t ×ˢ s)
 
-/-- A function is identically distributed to itself composed with a measurable embedding of conull
-range. -/
-lemma identDistrib_comp_left {i : δ → α} (hi : MeasurableEmbedding i) (hi' : ∀ᵐ a ∂μ, a ∈ range i)
-    (hf : Measurable f) : IdentDistrib (f ∘ i) f (μ.comap i) μ where
-  aemeasurable_fst := (hf.comp hi.measurable).aemeasurable
-  aemeasurable_snd := hf.aemeasurable
-  map_eq := by rw [← Measure.map_map hf hi.measurable, hi.map_comap, restrict_eq_self_of_ae_mem hi']
-
-
 -- TODO: Can we get rid of the measurability assumption in the following two?
 -- https://leanprover.zulipchat.com/#narrow/stream/217875-Is-there-code-for-X.3F/topic/docs.23MeasureTheory.2EMeasure.2Emap_map
 /-- Composing identically distributed functions with a measurable embedding of conull range
 gives identically distributed functions. -/
 lemma IdentDistrib.comp_left {i : δ → α} (hi : MeasurableEmbedding i) (hi' : ∀ᵐ a ∂μ, a ∈ range i)
     (hf : Measurable f) (hfg : IdentDistrib f g μ ν) : IdentDistrib (f ∘ i) g (μ.comap i) ν :=
-  (identDistrib_comp_left hi hi' hf).trans hfg
+  .trans ⟨(hf.comp hi.measurable).aemeasurable, hf.aemeasurable,
+    by rw [← Measure.map_map hf hi.measurable, hi.map_comap, restrict_eq_self_of_ae_mem hi']⟩ hfg
 
 
 lemma _root_.MeasureTheory.MeasurePreserving.identDistrib {α β γ : Type*} {X : β → γ} {f : α → β}
