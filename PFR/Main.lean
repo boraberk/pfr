@@ -5,7 +5,6 @@ public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Combinatorics.Additive.RuzsaCovering
 public import Mathlib.GroupTheory.Complement
 public import PFR.EntropyPFR
-public import PFR.Tactic.RPowSimp
 
 import PFR.Mathlib.Data.ZMod.Basic
 
@@ -209,8 +208,7 @@ lemma PFR_conjecture_aux (hA₀ : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncar
     convert! this using 1
     · rw [exp_add, exp_add, ← rpow_def_of_pos K_pos, ← rpow_def_of_pos A_pos,
         ← rpow_def_of_pos H_pos]
-      rpow_ring
-      norm_num
+      refine log_injOn_pos (mem_Ioi.2 (by positivity)) (mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [log_mul, log_rpow]; ring
     · simp [← Set.ncard_coe_finset, hAA', hHH', -add_singleton]
   have Hne : (A ∩ (H + {x₀} : Set G)).Nonempty := by
     by_contra h'
@@ -231,7 +229,7 @@ lemma PFR_conjecture_aux (hA₀ : A.Nonempty) (hA : (A + A).ncard ≤ K * A.ncar
       _ ≤ K * A.ncard := hA
       _ = (K ^ (13/2 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
           (K ^ (-11/2 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (1/2 : ℝ)) := by
-        rpow_ring; norm_num
+        refine log_injOn_pos (mem_Ioi.2 (by positivity)) (mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [log_mul, log_rpow]; ring
       _ ≤ (K ^ (13/2 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         (A ∩ (↑H + {x₀})).ncard := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
@@ -287,7 +285,7 @@ theorem PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     Nat.card c ≤ K ^ (13/2 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ) := hc
     _ ≤ K ^ (13/2 : ℝ) * (K ^ 11 * (H : Set G).ncard) ^ (1/2) * (H : Set G).ncard ^ (-1/2 : ℝ) := by
       gcongr
-    _ = K ^ 12 := by rpow_ring; norm_num
+    _ = K ^ 12 := by refine log_injOn_pos (mem_Ioi.2 (by positivity)) (mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [log_mul, log_rpow]; ring
     _ < 2 * K ^ 12 := by simp_all
   -- otherwise, we decompose `H` into cosets of one of its subgroups `H'`, chosen so that
   -- `#A / 2 < #H' ≤ #A`. This `H'` satisfies the desired conclusion.
@@ -317,10 +315,8 @@ theorem PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
         gcongr
     _ = 2 * K ^ (13/2) * A.ncard ^ (-1/2) * (H : Set G).ncard ^ (1/2) := by
         field_simp
-        rpow_ring
-        norm_num
+        refine log_injOn_pos (mem_Ioi.2 (by positivity)) (mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [log_mul, log_rpow]; ring
     _ ≤ 2 * K ^ (13/2) * A.ncard ^ (-1/2) * (K ^ 11 * A.ncard) ^ (1/2) := by
         gcongr
     _ = 2 * K ^ 12 := by
-        rpow_ring
-        norm_num
+        refine log_injOn_pos (mem_Ioi.2 (by positivity)) (mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [log_mul, log_rpow]; ring

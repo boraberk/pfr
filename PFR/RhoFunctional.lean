@@ -1844,7 +1844,7 @@ lemma better_PFR_conjecture_aux {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
       _ ≤ K * Nat.card A := hA
       _ = (K ^ 5 * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
           (K ^ (-4 : ℤ) * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (1/2 : ℝ)) := by
-        simp_rw [← rpow_natCast, ← rpow_intCast]; rpow_ring; norm_num
+        simp_rw [← rpow_natCast, ← rpow_intCast]; refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_pow]; push_cast; ring
       _ ≤ (K ^ 5 * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         Nat.card ↑(A ∩ (↑H + {x₀})) := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
@@ -1901,7 +1901,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     Nat.card c ≤ K ^ 5 * Nat.card A ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ) := hc
     _ ≤ K ^ 5 * (K ^ 8 * (H : Set G).ncard) ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ) := by
       gcongr
-    _ = K ^ 9 := by simp_rw [← rpow_natCast]; rpow_ring; norm_num
+    _ = K ^ 9 := by simp_rw [← rpow_natCast]; refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
     _ < 2 * K ^ 9 := by simp_all
   -- otherwise, we decompose `H` into cosets of one of its subgroups `H'`, chosen so that
   -- `#A / 2 < #H' ≤ #A`. This `H'` satisfies the desired conclusion.
@@ -1933,13 +1933,13 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
           * ((H : Set G).ncard * (Nat.card A : ℝ)⁻¹ * 2) := by
         field_simp
     _ = 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (H : Set G).ncard ^ (1 / 2 : ℝ) := by
-        rpow_ring
-        linarith
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_inv]; push_cast; ring
     _ ≤ 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (K ^ 8 * Nat.card A) ^ (1 / 2 : ℝ) := by
         gcongr
     _ = 2 * K ^ 9 := by
         simp_rw [← rpow_natCast]
-        rpow_ring
-        norm_num
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_pow]; push_cast; ring
 
 end PFR

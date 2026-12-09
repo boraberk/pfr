@@ -865,8 +865,8 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
     convert! this using 1
     · rw [exp_add, exp_add, ← rpow_def_of_pos K_pos, ← rpow_def_of_pos A_pos,
         ← rpow_def_of_pos H_pos]
-      rpow_ring
-      norm_num
+      refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+      simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
     · simp [← Set.ncard_coe_finset, hAA', hHH', -add_singleton]
   have Hne : (A ∩ (H + {x₀} : Set G)).Nonempty := by
     by_contra h'
@@ -887,7 +887,8 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
       _ ≤ K * A.ncard := hA
       _ = (K ^ (128*m^3+1 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
           (K ^ (-128*m^3 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (1/2 : ℝ)) := by
-        rpow_ring; norm_num
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
       _ ≤ (K ^ (128*m^3+1 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         (A ∩ (H + {x₀})).ncard := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
@@ -951,10 +952,8 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
       _ ≤ K ^ (128 * m ^ 3 + 1) * (K ^ (256 * m ^ 3) * (H : Set G).ncard) ^ (1 / 2 : ℝ) *
             (H : Set G).ncard ^ (-1 / 2 : ℝ) := by gcongr
       _ = K ^ (256 * m ^ 3 + 1) := by
-        rpow_ring; norm_num
-        simp_rw [← Real.rpow_natCast]
-        rw [← Real.rpow_mul (by positivity), ← Real.rpow_add (by positivity)]
-        grind
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
       _ < m * K ^ (256 * m ^ 3 + 1) := by
         aesop
   · obtain ⟨H', IH'A, IAH', H'H⟩ : ∃ H' : AddSubgroup G, (H' : Set G).ncard ≤ A.ncard
@@ -1020,14 +1019,10 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
           ((H : Set G).ncard * (A.ncard : ℝ)⁻¹ * m) := by field_simp
       _ = m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (H : Set G).ncard ^ (1 / 2 : ℝ) := by
-            rpow_ring
-            linarith
+            refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+            simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
       _ ≤ m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (K ^ (256 * m ^ 3) * A.ncard) ^ (1 / 2 : ℝ) := by gcongr
       _ = m * K ^ (256 * m ^ 3 + 1) := by
-        rpow_ring
-        norm_num
-        left
-        simp_rw [← Real.rpow_natCast]
-        rw [← Real.rpow_mul (by positivity), ← Real.rpow_add (by positivity)]
-        grind
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring

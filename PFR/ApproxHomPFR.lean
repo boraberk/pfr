@@ -167,7 +167,10 @@ theorem approx_hom_pfr (f : G → G') (K : ℝ) (hK : K > 0)
     _ ≤ ((2 ^ 14 * K ^ 12) ^ 5 * (A' : Set (G × G')).ncard ^ (1 / 2 : ℝ) *
       Nat.card H ^ (-1 / 2 : ℝ)) ^ 2 * Nat.card H / (A' : Set (G × G')).ncard := by
       bound
-    _ = 2 ^ 140 * K ^ 120 := by rpow_simp; simp [-Nat.card_eq_fintype_card]; field_simp; norm_num
+    _ = 2 ^ 140 * K ^ 120 := by
+      rw [mul_pow, mul_pow, ← Real.rpow_mul_natCast (by positivity),
+        ← Real.rpow_mul_natCast (by positivity)]
+      norm_num [-Nat.card_eq_fintype_card, Real.rpow_neg_one]; field_simp; norm_num
 
 /-- Non canonical isomorphism between a finite 2-torsion group and its dual into `ZMod 2`. -/
 noncomputable def dual_iso : G ≃+ (G →+ ZMod 2) := by

@@ -153,8 +153,8 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         have : 0 < Nat.card A := hA_nonempty.natCard_pos A.toFinite
         have : 0 < Nat.card H := H.nonempty.natCard_pos <| toFinite _
         simp_rw [← Real.rpow_natCast]
-        rpow_ring
-        norm_num
+        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_inv]; push_cast; ring
     exact_mod_cast this
   · intro g
     specialize this (by tauto)
