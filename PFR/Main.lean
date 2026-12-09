@@ -4,7 +4,8 @@ public import Mathlib.Algebra.Group.Pointwise.Set.Card
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Combinatorics.Additive.RuzsaCovering
 public import Mathlib.GroupTheory.Complement
-public import PFR.EntropyPFR
+public import PFR.Endgame
+public import PFR.HundredPercent
 
 import PFR.Mathlib.Data.ZMod.Basic
 
