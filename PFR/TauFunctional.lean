@@ -140,21 +140,6 @@ lemma tau_min_exists_measure [MeasurableSingletonClass G] :
   let ν : ProbabilityMeasure G × ProbabilityMeasure G := ⟨⟨ν₁, Pν₁⟩, ν₂, Pν₂⟩
   exact hμ ν
 
-/-- A pair of random variables minimizing $τ$ exists. -/
-lemma tau_minimizer_exists [MeasurableSingletonClass G] :
-    ∃ (Ω : Type uG) (_ : MeasureSpace Ω) (X₁ : Ω → G) (X₂ : Ω → G),
-    Measurable X₁ ∧ Measurable X₂ ∧ IsProbabilityMeasure (ℙ : Measure Ω) ∧
-    TauMinimizes p X₁ X₂ := by
-  let μ := (tau_min_exists_measure p).choose
-  have : IsProbabilityMeasure μ.1 := by grind
-  have : IsProbabilityMeasure μ.2 := (tau_min_exists_measure p).choose_spec.2.1
-  have P : IsProbabilityMeasure (μ.1.prod μ.2) := by infer_instance
-  let M : MeasureSpace (G × G) := ⟨μ.1.prod μ.2⟩
-  refine ⟨G × G, M, Prod.fst, Prod.snd, measurable_fst, measurable_snd, P, ?_⟩
-  intro ν₁ h₁ ν₂ h₂
-  have A : τ[@Prod.fst G G # @Prod.snd G G | p] = τ[id ; μ.1 # id ; μ.2 | p] :=
-    ProbabilityTheory.IdentDistrib.tau_eq p IdentDistrib.fst_id IdentDistrib.snd_id
-  grind
 
 variable [MeasureSpace Ω] [hΩ₁ : MeasureSpace Ω'₁] [hΩ₂ : MeasureSpace Ω'₂]
   [IsProbabilityMeasure (ℙ : Measure Ω)]

@@ -27,8 +27,15 @@ theorem pfr_conjecture {G : Type*} [AddCommGroup G] (h2 : ∀ x : G, 2 • x = 0
     ∃ (H : AddSubgroup G) (c : Set G), c.Finite ∧ (H : Set G).Finite ∧
       Nat.card c < 2 * K ^ 12 ∧ Nat.card H ≤ Nat.card A ∧ A ⊆ c + H := by
   letI := AddCommGroup.zmodModule h2
-  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := PFR_conjecture hA₀ hA hAK
-  exact ⟨H.toAddSubgroup, c, hc, hH, by simp_all, hHA, hsub⟩
+  obtain ⟨H, c, hc, hH, hcard, hHA, hsub⟩ := better_PFR_conjecture hA₀ hA hAK
+  obtain ⟨a, ha⟩ := hA₀
+  have h1 : Nat.card A ≤ Nat.card (A + A) :=
+    (natCard_vadd_set a A).symm.trans_le (Nat.card_mono (hA.add hA) (vadd_set_subset_add ha))
+  have : 0 < Nat.card A := Nat.card_pos_iff.2 ⟨⟨a, ha⟩, hA⟩
+  refine ⟨H.toAddSubgroup, c, hc, hH, hcard.trans_le ?_, hHA, hsub⟩
+  gcongr
+  · exact (le_mul_iff_one_le_left (by positivity)).1 ((Nat.cast_le.2 h1).trans hAK)
+  · norm_num
 
 theorem pfr_conjecture_nine {G : Type*} [AddCommGroup G] (h2 : ∀ x : G, 2 • x = 0) {A : Set G}
     (hA : A.Finite) (hA₀ : A.Nonempty) {K : ℝ} (hAK : Nat.card (A + A) ≤ K * Nat.card A) :

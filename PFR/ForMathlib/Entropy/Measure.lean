@@ -99,10 +99,6 @@ lemma ae_mem_support (μ : Measure S) [FiniteSupport μ] : ∀ᵐ x ∂μ, x ∈
 instance finiteSupport_zero : FiniteSupport (0 : Measure S) where
   finite := ⟨(∅ : Finset S), by simp⟩
 
-/-- TODO: replace FiniteSupport hypotheses ∈ these files with FiniteEntropy hypotheses. -/
-noncomputable def FiniteEntropy (μ : Measure S := by volume_tac) : Prop :=
-  Summable (fun s ↦ negMulLog (((μ Set.univ)⁻¹ • μ) {s}).toReal) ∧
-  ∃ A : Set S, Countable A ∧ μ Aᶜ = 0
 
 instance finiteSupport_of_fintype {μ : Measure S} [Finite S] : FiniteSupport μ := by
   cases nonempty_fintype S
@@ -116,13 +112,6 @@ section
 
 variable [MeasurableSingletonClass S]
 
-lemma finiteSupport_of_comp
-    {μ : Measure Ω} [FiniteSupport μ] {X : Ω → S} (hX : Measurable X) :
-    FiniteSupport (μ.map X) := by
-  classical
-  use Finset.image X μ.support
-  rw [ae_map_iff hX.aemeasurable (by exact (Finset.finite_toSet _).measurableSet)]
-  filter_upwards [ae_mem_support _] using fun _ ↦ Finset.mem_image_of_mem _
 
 instance finiteSupport_of_dirac (x : S) : FiniteSupport (Measure.dirac x) := ⟨{x}, by simp⟩
 
@@ -241,9 +230,6 @@ lemma measureEntropy_of_isProbabilityMeasure (μ : Measure S) [IsZeroOrProbabili
   · simp [measureEntropy]
   · simp [measureEntropy]
 
-lemma measureEntropy_of_isProbabilityMeasure' (μ : Measure S) [IsZeroOrProbabilityMeasure μ] :
-    Hm[μ] = ∑' s, negMulLog (μ.real {s}) :=
-  measureEntropy_of_isProbabilityMeasure μ
 
 lemma measureEntropy_of_isProbabilityMeasure_finite {μ : Measure S} {A : Finset S} (hA : μ Aᶜ = 0)
     [IsZeroOrProbabilityMeasure μ] :
@@ -314,34 +300,7 @@ lemma measureEntropy_le_card_aux {μ : Measure S} [IsProbabilityMeasure μ]
   _ = N * negMulLog ((N : ℝ)⁻¹) := by simp [← Finset.mul_sum]; simp [μA, Measure.real]
   _ = log A.card := by simp [negMulLog, ← mul_assoc, mul_inv_cancel₀ N_pos.ne', N]
 
-lemma measureEntropy_eq_card_iff_measureReal_eq_aux [Fintype S]
-    (μ : Measure S) [IsProbabilityMeasure μ] :
-    Hm[μ] = log (Fintype.card S) ↔ ∀ s, μ.real {s} = (Fintype.card S : ℝ)⁻¹ := by
-  cases isEmpty_or_nonempty S
-  · simp [Fintype.card_eq_zero, Subsingleton.elim μ 0]
-  -- multiply LHS equation through by `N⁻¹`
-  set N := Fintype.card S
-  have hN : (N:ℝ)⁻¹ ≠ 0 := by positivity
-  rw [← mul_right_inj' hN]
-  -- setup to use equality case of Jensen
-  let w (_ : S) := (N:ℝ)⁻¹
-  have hw1 : ∀ s ∈ Finset.univ, 0 < w s := by intros; positivity
-  have hw2 : ∑ s : S, w s = 1 := by simp [w, Finset.card_univ, N]
-  let p (s : S) := μ.real {s}
-  have hp : ∀ s ∈ Finset.univ, 0 ≤ p s := by intros; positivity
-  rw [measureEntropy, tsum_fintype, eq_comm]
-  convert strictConcaveOn_negMulLog.map_sum_eq_iff hw1 hw2 hp using 2
-  · simp [w, p, negMulLog, ← Finset.mul_sum]
-  · simp [Finset.mul_sum, w, p]
-  · simp [p, ← Finset.mul_sum, w, p]
 
-lemma measureEntropy_eq_card_iff_measure_eq_aux
-    (μ : Measure S) [Fintype S] [IsProbabilityMeasure μ] :
-    Hm[μ] = log (Fintype.card S) ↔ (∀ s : S, μ {s} = (Fintype.card S : ℝ≥0)⁻¹) := by
-  rw [measureEntropy_eq_card_iff_measureReal_eq_aux]
-  congr! with s
-  rw [measureReal_def, ← ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ {s}) (by simp)]
-  congr!
 
 set_option linter.flexible false in
 lemma measureEntropy_le_log_card_of_mem
@@ -357,17 +316,7 @@ lemma measureEntropy_le_log_card_of_mem
   · rw [measureEntropy_of_not_isFiniteMeasure hμ_fin]
     exact log_natCast_nonneg _
 
-lemma measureEntropy_le_log_card [Fintype S] (μ : Measure S) : Hm[μ] ≤ log (Fintype.card S) :=
-  measureEntropy_le_log_card_of_mem (A := (Finset.univ : Finset S)) μ (by simp)
 
-lemma measureEntropy_eq_card_iff_measureReal_eq [Fintype S] [IsFiniteMeasure μ] [NeZero μ] :
-    Hm[μ] = log (Fintype.card S) ↔ ∀ s : S, μ.real {s} = μ.real Set.univ / Fintype.card S := by
-  rw [← measureEntropy_univ_smul]
-  convert measureEntropy_eq_card_iff_measureReal_eq_aux ((μ Set.univ)⁻¹ • μ) using 2 with s
-  simp only [measureReal_ennreal_smul_apply]
-  rw [ENNReal.toReal_inv, inv_mul_eq_iff_eq_mul₀ (by exact measureReal_univ_ne_zero),
-    div_eq_mul_inv]
-  rfl
 
 /-- The entropy of a uniform measure is the log of the cardinality of its support. -/
 lemma entropy_of_uniformOn (H : Set S) [Nonempty H] [Finite H] :
@@ -391,18 +340,6 @@ lemma entropy_of_uniformOn (H : Set S) [Nonempty H] [Finite H] :
       simp only [ne_eq, Nat.cast_eq_zero, Nat.card_ne_zero]
       exact ⟨‹_›, ‹_›⟩
 
-lemma measureEntropy_eq_card_iff_measure_eq [Fintype S] [IsFiniteMeasure μ] [NeZero μ] :
-    Hm[μ] = log (Fintype.card S) ↔
-    (∀ s : S, μ {s} = μ Set.univ / Fintype.card S) := by
-  obtain h | h := isEmpty_or_nonempty S
-  · have : μ = 0 := Subsingleton.elim _ _
-    simp [Fintype.card_eq_zero, this]
-  rw [div_eq_mul_inv, measureEntropy_eq_card_iff_measureReal_eq]
-  congr! with s
-  rw [measureReal_def, ← ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ {s})]
-  · rw [ENNReal.toReal_mul, ENNReal.toReal_inv]
-    rfl
-  · finiteness
 
 lemma measureEntropy_map_of_injective
     (μ : Measure T) (f : T → S) (hf_m : Measurable f) (hf : Function.Injective f) :
@@ -429,30 +366,7 @@ lemma measureEntropy_map_of_injective
   ext s'
   simpa using hf.eq_iff
 
-lemma measureEntropy_comap (μ : Measure T) (f : S → T) (hf : MeasurableEmbedding f)
-    (hf_range : Set.range f =ᵐ[μ] Set.univ) :
-    Hm[μ.comap f] = Hm[μ] := by
-  simp_rw [measureEntropy, Measure.ennreal_smul_real_apply,
-    Measure.comap_real_apply hf.injective hf.measurableSet_image' _ (.singleton _),
-    Measure.comap_apply f hf.injective hf.measurableSet_image' _ MeasurableSet.univ]
-  simp only [Set.image_univ, Set.image_singleton, smul_eq_mul]
-  classical
-  rw [← tsum_range (f := fun x ↦ negMulLog ((μ (Set.range f))⁻¹.toReal * μ.real {x})) (g := f)
-    hf.injective, measure_congr hf_range ]
-  let F (x : T) : ℝ := negMulLog ((μ .univ)⁻¹.toReal * μ.real {x})
-  change ∑' x : (Set.range f), F x = ∑' x : T, F x
-  apply tsum_subtype_eq_of_support_subset
-  intro x hx
-  contrapose hx
-  suffices μ {x} = 0 by simp [F, Measure.real, this]
-  simp only [ae_eq_univ] at hf_range
-  exact measure_mono_null (by simp [*]) hf_range
 
-lemma measureEntropy_comap_equiv (μ : Measure T) (f : S ≃ᵐ T) : Hm[μ.comap f] = Hm[μ] := by
-  refine measureEntropy_comap μ f f.measurableEmbedding ?_
-  simp only [ae_eq_univ]
-  have : Set.range f = Set.univ := Equiv.range_eq_univ _
-  simp [this]
 
 /-- An ambitious goal would be to replace FiniteSupport with finite entropy. -/
 @[simp]
@@ -542,27 +456,7 @@ lemma measureMutualInfo_univ_smul (μ : Measure (S × U)) : Im[(μ Set.univ)⁻�
 
 variable [MeasurableSingletonClass S] [MeasurableSingletonClass T] [MeasurableSingletonClass U]
 
-lemma measureMutualInfo_swap (μ : Measure (S × T)) :
-    Im[μ.map Prod.swap] = Im[μ] := by
-  rw [measureMutualInfo_def, add_comm, Measure.map_map measurable_snd measurable_swap,
-    Measure.map_map measurable_fst measurable_swap]
-  congr 1
-  simp_rw [measureEntropy, Measure.map_apply measurable_swap MeasurableSet.univ]
-  simp only [Set.preimage_univ, Measure.ennreal_smul_real_apply, smul_eq_mul]
-  simp_rw [map_measureReal_apply measurable_swap (.singleton _)]
-  have : Set.range (Prod.swap : S × T → T × S) = .univ := Set.range_eq_univ.mpr Prod.swap_surjective
-  rw [← tsum_univ, ← this,
-    tsum_range (fun x ↦ negMulLog <| (μ Set.univ)⁻¹.toReal * μ.real (Prod.swap⁻¹' {x}))
-      Prod.swap_injective]
-  congr! with ⟨s, t⟩
-  simpa using Prod.swap_injective.preimage_image {(s, t)}
 
-@[simp]
-lemma measureMutualInfo_prod {μ : Measure S} {ν : Measure T} [FiniteSupport μ] [FiniteSupport ν]
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    Im[μ.prod ν] = 0 := by
-  rw [measureMutualInfo_def, measureEntropy_prod]
-  simp
 
 /-- An ambitious goal would be to replace FiniteSupport with finite entropy. Proof is long and slow;
 needs to be optimized -/
@@ -776,25 +670,3 @@ end measureMutualInfo
 
 end ProbabilityTheory
 
-namespace Mathlib.Meta.Positivity
-open Lean Meta Qq Function ProbabilityTheory
-
-/-- Extension for `measureMutualInfo`. -/
-@[positivity measureMutualInfo _]
-meta def evalMeasureMutualInfo : PositivityExt where eval {u α} _
-  | none, _ => pure .none
-  | some _, e => do
-  match u, α, e with
-  | 0, ~q(ℝ), ~q(@measureMutualInfo $S $T $measS $measT $μ) =>
-    assertInstancesCommute
-    let _ ← synthInstanceQ q(MeasurableSingletonClass $S)
-    let _ ← synthInstanceQ q(MeasurableSingletonClass $T)
-    let _ ← synthInstanceQ q(FiniteSupport $μ)
-    pure <| .nonnegative q(measureMutualInfo_nonneg (μ := $μ))
-  | _, _, _ => throwError "failed to match ProbabilityTheory.measureMutualInfo"
-
-example {S T : Type*} [MeasurableSpace S] [MeasurableSpace T] [MeasurableSingletonClass S]
-    [MeasurableSingletonClass T] {μ : Measure (S × T)} [FiniteSupport μ] : 0 ≤ Im[μ] := by
-  positivity
-
-end Mathlib.Meta.Positivity
