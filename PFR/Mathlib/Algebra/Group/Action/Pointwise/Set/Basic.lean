@@ -1,8 +1,6 @@
-module
+import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 
-public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
-
-public section
+section
 
 open scoped Pointwise
 

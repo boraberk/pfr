@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Data.FunLike.Fintype
-public import Mathlib.Data.Int.Lemmas
-public import PFR.HomPFR
-public import PFR.Mathlib.Data.ZMod.Basic
+import Mathlib.Data.FunLike.Fintype
+import Mathlib.Data.Int.Lemmas
+import PFR.HomPFR
+import PFR.Mathlib.Data.ZMod.Basic
 
 import AddCombi.BSG
 
@@ -21,7 +19,7 @@ is true for a positive proportion of x,y.
   and a constant $c$ such that $f(x)=\phi(x)+c$ for a substantial set of values.
 -/
 
-public section
+section
 
 open Finset Module
 open scoped Pointwise Combinatorics.Additive'

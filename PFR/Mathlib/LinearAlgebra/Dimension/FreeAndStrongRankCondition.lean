@@ -1,8 +1,6 @@
-module
+import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 
-public import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
-
-public section
+section
 
 open Cardinal Module Module Set Submodule
 

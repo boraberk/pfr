@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Algebra.Module.ZMod
-public import PFR.TauFunctional
-public import PFR.HundredPercent
-public import PFR.Endgame
+import Mathlib.Algebra.Module.ZMod
+import PFR.TauFunctional
+import PFR.HundredPercent
+import PFR.Endgame
 
 /-!
 # Entropic version of polynomial Freiman-Ruzsa conjecture
@@ -18,7 +16,7 @@ Here we prove the entropic version of the polynomial Freiman-Ruzsa conjecture.
 
 -/
 
-public section
+section
 
 open MeasureTheory ProbabilityTheory
 universe uG

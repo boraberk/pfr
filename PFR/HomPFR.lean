@@ -1,9 +1,7 @@
-module
-
-public import Mathlib.Algebra.Field.ZMod
-public import Mathlib.Data.Set.Card
-public import PFR.Mathlib.LinearAlgebra.Basis.VectorSpace
-public import PFR.RhoFunctional
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Data.Set.Card
+import PFR.Mathlib.LinearAlgebra.Basis.VectorSpace
+import PFR.RhoFunctional
 
 /-!
 # The homomorphism form of PFR
@@ -21,7 +19,7 @@ few values.
   such that $f(x)-\phi(x)$ takes at most $K^{10}$ values.
 -/
 
-public section
+section
 
 open Set
 open scoped Pointwise

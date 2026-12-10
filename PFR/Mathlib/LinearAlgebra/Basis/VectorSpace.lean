@@ -1,9 +1,7 @@
-module
+import Mathlib.Algebra.Module.Projective
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 
-public import Mathlib.Algebra.Module.Projective
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-
-public section
+section
 
 namespace Submodule
 variable {B F R : Type*} [DivisionRing R] [AddCommGroup B] [AddCommGroup F]

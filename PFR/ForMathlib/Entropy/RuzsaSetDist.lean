@@ -1,8 +1,6 @@
-module
+import PFR.ForMathlib.Entropy.RuzsaDist
 
-public import PFR.ForMathlib.Entropy.RuzsaDist
-
-public section
+section
 
 open MeasureTheory Pointwise Real
 
