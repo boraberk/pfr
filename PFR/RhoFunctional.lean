@@ -10,6 +10,9 @@ public import PFR.Main
 Definition of the rho functional and basic facts
 -/
 
+set_option hygiene false in
+macro "pka" : tactic => `(tactic| (obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K := PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA))
+
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set Function Measure Filter
@@ -1719,8 +1722,7 @@ lemma better_PFR_conjecture_aux0 {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
   classical
   let mG : MeasurableSpace G := ⊤
   have : MeasurableSingletonClass G := by infer_instance
-  obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
-    PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA
+  pka
   let A' := A.toFinite.toFinset
   have h₀A' : Finset.Nonempty A' := by simpa [A', Finset.Nonempty]
   have hAA' : A' = A := by aesop
@@ -1816,8 +1818,7 @@ lemma better_PFR_conjecture_aux {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
       Nat.card c ≤ K ^ 5 * Nat.card A ^ (1 / 2 : ℝ) * ((H : Set G).ncard : ℝ) ^ (-1 / 2 : ℝ)
       ∧ (H : Set G).ncard ≤ K ^ 8 * Nat.card A
       ∧ Nat.card A ≤ K ^ 8 * (H : Set G).ncard ∧ A ⊆ c + H := by
-  obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
-    PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA
+  pka
   rcases better_PFR_conjecture_aux0 h₀A hA with ⟨H, x₀, J, IAH, IHA⟩
   have H_pos : (0 : ℝ) < (H : Set G).ncard := by
     have : 0 < (H : Set G).ncard := Nat.card_pos
@@ -1882,8 +1883,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     · simpa [Set.ncard_image_of_injective _ ι_inj, ← cardA']
     · erw [← image_add]
       grind
-  obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K :=
-    PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA
+  pka
   -- consider the subgroup `H` given by Lemma `PFR_conjecture_aux`.
   obtain ⟨H, c, hc, IHA, IAH, A_subs_cH⟩ : ∃ (H : Submodule (ZMod 2) G) (c : Set G),
     Nat.card c ≤ K ^ 5 * Nat.card A ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ)
