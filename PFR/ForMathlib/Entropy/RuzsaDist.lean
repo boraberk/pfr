@@ -362,7 +362,7 @@ lemma ent_of_proj_le {UH : Ω' → G} [FiniteRange UH]
 lemma rdist_add_const [IsZeroOrProbabilityMeasure μ] [IsZeroOrProbabilityMeasure μ']
     (hX : Measurable X) (hY : Measurable Y) {c} :
     d[X ; μ # Y + fun _ ↦ c; μ'] = d[X ; μ # Y ; μ'] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp [rdist_def, entropy_add_const hY]
   rcases eq_zero_or_isProbabilityMeasure μ' with rfl | hμ'
   · simp [rdist_def]

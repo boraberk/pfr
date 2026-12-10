@@ -1809,7 +1809,7 @@ theorem condMultiDist_of_hom {G G' S : Type*} [Fintype S]
     {m : ℕ} {X : Fin m → Ω → G} (hX : ∀ i, Measurable (X i))
     {Y : Fin m → Ω → S} (hY : ∀ i, Measurable (Y i)) (a : Fin m → S → G') :
     D[fun i ω ↦ ι (X i ω) + a i (Y i ω) | Y; fun _ ↦ hΩ] = D[X | Y; fun _ ↦ hΩ] := by
-  cases nonempty_fintype G
+  nfG
   cases nonempty_fintype G'
   unfold condMultiDist
   apply Finset.sum_congr rfl; intro y _

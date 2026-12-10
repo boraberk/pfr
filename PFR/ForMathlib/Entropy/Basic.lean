@@ -141,7 +141,7 @@ lemma entropy_comp_of_injective [MeasurableSpace T] [Countable S] [MeasurableSin
 /-- The entropy of any constant is zero. -/
 @[simp] lemma entropy_const [MeasurableSingletonClass S] [IsZeroOrProbabilityMeasure μ] (c : S) :
     H[fun _ ↦ c ; μ] = 0 := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ <;>
+  zpm <;>
   simp [entropy, Measure.map_const]
 
 open Set
@@ -468,7 +468,7 @@ variable [Countable S] [MeasurableSingletonClass S]
 lemma chain_rule' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
     (hX : Measurable X) (hY : Measurable Y) [FiniteRange X] [FiniteRange Y] :
     H[⟨X, Y⟩ ; μ] = H[X ; μ] + H[Y | X ; μ] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty T := Nonempty.map Y (μ.nonempty_of_neZero)
   rw [entropy_eq_kernel_entropy, Kernel.chain_rule]
@@ -538,7 +538,7 @@ lemma cond_chain_rule' (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     [FiniteRange X] [FiniteRange Y] [FiniteRange Z] :
     H[⟨X, Y⟩ | Z ; μ] = H[X | Z ; μ] + H[Y | ⟨X, Z⟩ ; μ] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty S := Nonempty.map X (μ.nonempty_of_neZero)
   have : Nonempty T := Nonempty.map Y (μ.nonempty_of_neZero)
@@ -854,7 +854,7 @@ lemma condMutualInfo_eq [Countable U]
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     (μ : Measure Ω) [IsZeroOrProbabilityMeasure μ] [FiniteRange Z] :
     I[X : Y | Z ; μ] = H[X | Z ; μ] + H[Y | Z; μ] - H[⟨X, Y⟩ | Z ; μ] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty S := Nonempty.map X (μ.nonempty_of_neZero)
   have : Nonempty T := Nonempty.map Y (μ.nonempty_of_neZero)
@@ -924,7 +924,7 @@ lemma condEntropy_prod_eq_of_indepFun [Finite T] [Finite U] [IsZeroOrProbability
     (h : IndepFun (⟨X, Y⟩) Z μ) :
     H[X | ⟨Y, Z⟩ ; μ] = H[X | Y ; μ] := by
   cases nonempty_fintype U
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   rw [condEntropy_prod_eq_sum _ hY hZ]
   have : H[X | Y ; μ] = ∑ z, (μ.real (Z ⁻¹' {z})) * H[X | Y ; μ] := by
@@ -995,7 +995,7 @@ lemma condEntropy_le_entropy (hX : Measurable X) (hY : Measurable Y) [FiniteRang
 lemma entropy_submodular (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     [FiniteRange X] [FiniteRange Y] [FiniteRange Z] :
     H[X | ⟨Y, Z⟩ ; μ] ≤ H[X | Z ; μ] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty S := Nonempty.map X (μ.nonempty_of_neZero)
   have : Nonempty T := Nonempty.map Y (μ.nonempty_of_neZero)

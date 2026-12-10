@@ -64,7 +64,7 @@ Then there exists a homomorphism $\phi: G \to G'$ such that
 $$ |\{f(x) - \phi(x)\}| \leq |S|^{10}. $$ -/
 theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) - (f x) - (f y) ∈ S) :
     ∃ (φ : G →+ G') (T : Set G'), Nat.card T ≤ Nat.card S ^ 10 ∧ ∀ x : G, (f x) - (φ x) ∈ T := by
-  cases nonempty_fintype G
+  nfG
   cases nonempty_fintype G'
   classical
   have : 0 < Nat.card G := Nat.card_pos
@@ -153,7 +153,7 @@ theorem homomorphism_pfr (f : G → G') (S : Set G') (hS : ∀ x y : G, f (x+y) 
         have : 0 < Nat.card A := hA_nonempty.natCard_pos A.toFinite
         have : 0 < Nat.card H := H.nonempty.natCard_pos <| toFinite _
         simp_rw [← Real.rpow_natCast]
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        lg
         simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_inv]; push_cast; ring
     exact_mod_cast this
   · intro g

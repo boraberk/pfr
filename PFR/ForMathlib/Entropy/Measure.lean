@@ -226,7 +226,7 @@ lemma measureEntropy_of_not_isFiniteMeasure (h : ¬ IsFiniteMeasure μ) : Hm[μ]
 
 lemma measureEntropy_of_isProbabilityMeasure (μ : Measure S) [IsZeroOrProbabilityMeasure μ] :
     Hm[μ] = ∑' s, negMulLog (μ.real {s}) := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp [measureEntropy]
   · simp [measureEntropy]
 
@@ -235,7 +235,7 @@ lemma measureEntropy_of_isProbabilityMeasure_finite {μ : Measure S} {A : Finset
     [IsZeroOrProbabilityMeasure μ] :
     Hm[μ] = ∑ s ∈ A, negMulLog (μ.real {s}) := by
   rw [measureEntropy_eq_sum hA]
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ <;> simp
+  zpm <;> simp
 
 lemma measureEntropy_of_isProbabilityMeasure_finite' {μ : Measure S} {A : Finset S} (hA : μ Aᶜ = 0)
     [IsZeroOrProbabilityMeasure μ] :
@@ -464,7 +464,7 @@ lemma measureMutualInfo_nonneg_aux {μ : Measure (S × U)} [FiniteSupport μ]
     [IsZeroOrProbabilityMeasure μ] :
     0 ≤ Im[μ] ∧
     (Im[μ] = 0 ↔ ∀ p, μ.real {p} = (μ.map Prod.fst).real {p.1} * (μ.map Prod.snd).real {p.2}) := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   let E := μ.support
   have hE := measure_compl_support μ

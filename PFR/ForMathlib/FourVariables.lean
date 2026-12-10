@@ -25,8 +25,8 @@ lemma reindex_four_abdc :
     invFun := ![0, 1, 3, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -37,8 +37,8 @@ lemma reindex_four_acbd :
     invFun := ![0, 2, 1, 3]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -49,8 +49,8 @@ lemma reindex_four_acdb :
     invFun := ![0, 3, 1, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -61,8 +61,8 @@ lemma reindex_four_adbc :
     invFun := ![0, 2, 3, 1]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -73,8 +73,8 @@ lemma reindex_four_adcb :
     invFun := ![0, 3, 2, 1]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -85,8 +85,8 @@ lemma reindex_four_bacd :
     invFun := ![1, 0, 2, 3]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -97,8 +97,8 @@ lemma reindex_four_badc :
     invFun := ![1, 0, 3, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -109,8 +109,8 @@ lemma reindex_four_bcad :
     invFun := ![2, 0, 1, 3]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -121,8 +121,8 @@ lemma reindex_four_bcda :
     invFun := ![3, 0, 1, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -133,8 +133,8 @@ lemma reindex_four_bdac :
     invFun := ![2, 0, 3, 1]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -145,8 +145,8 @@ lemma reindex_four_bdca :
     invFun := ![3, 0, 2, 1]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -157,8 +157,8 @@ lemma reindex_four_cadb :
     invFun := ![1, 3, 0, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -169,8 +169,8 @@ lemma reindex_four_cabd :
     invFun := ![1, 2, 0, 3]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -181,8 +181,8 @@ lemma reindex_four_cbad :
     invFun := ![2, 1, 0, 3]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 
@@ -194,8 +194,8 @@ lemma reindex_four_dacb :
     invFun := ![1, 3, 2, 0]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 

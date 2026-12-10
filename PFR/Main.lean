@@ -11,6 +11,8 @@ import PFR.Mathlib.Data.ZMod.Basic
 
 /- In this file the power notation will always mean the base and exponent are real numbers. -/
 local macro_rules | `($x ^ $y) => `(HPow.hPow ($x : ℝ) ($y : ℝ))
+macro "lg" : tactic => `(tactic| refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_)
+macro "lgr" : tactic => `(tactic| (lg; simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring))
 
 /-!
 # Polynomial Freiman-Ruzsa conjecture
@@ -36,7 +38,7 @@ lemma IsUniform.measureReal_preimage_sub_zero [DecidableEq G] (Uunif : IsUniform
     (Umeas : Measurable U) (Vunif : IsUniform B V) (Vmeas : Measurable V) (h_indep : IndepFun U V) :
     (ℙ : Measure Ω).real ((U - V) ⁻¹' {0})
       = (A ∩ B).card / (A.card * B.card) := by
-  cases nonempty_fintype G
+  nfG
   have : (U - V) ⁻¹' {0} = ⋃ (g : G), (U ⁻¹' {g} ∩ V⁻¹' {g}) := by
     ext ω; simp [sub_eq_zero, eq_comm]
   rw [this, measureReal_iUnion_fintype _ (by measurability)]

@@ -92,7 +92,7 @@ lemma gen_ineq_00 : d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩] - d[Y # Z₁] �
   have I2 : d[Y # Z₁ + Z₂ | ⟨Z₁ + Z₃, Sum⟩] ≤ d[Y # Z₁]
       + (d[Z₁ # Z₃] + d[Z₁ | Z₁ + Z₃ # Z₂ | Z₂ + Z₄]) / 2
       + (H[Z₂ | Z₂ + Z₄] - H[Z₁ | Z₁ + Z₃] + H[Z₁] - H[Z₃]) / 4 := by
-    cases nonempty_fintype G
+    nfG
     have I : IndepFun (⟨Z₁, Z₃⟩) (⟨Z₂, Z₄⟩) := by
       refine (h_indep.indepFun_prodMk_prodMk ?_ 0 2 1 3
         (by decide) (by decide) (by decide) (by decide))
@@ -432,7 +432,7 @@ lemma averaged_construct_good :
       + (d[p.X₀₂ # V | ⟨U, S⟩] - d[p.X₀₂ # X₂]) + (d[p.X₀₂ # V | ⟨W, S⟩] - d[p.X₀₂ # X₂])
       + (d[p.X₀₂ # W | ⟨U, S⟩] - d[p.X₀₂ # X₂]) + (d[p.X₀₂ # W | ⟨V, S⟩] - d[p.X₀₂ # X₂])))
     := by
-  cases nonempty_fintype G
+  nfG
   have hS : Measurable S := by fun_prop
   have hU : Measurable U := by fun_prop
   have hV : Measurable V := by fun_prop

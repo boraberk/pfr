@@ -37,7 +37,7 @@ noncomputable def rhoMinusSet
 lemma map_prod_uniformOn_ne_zero {y : G} (hA : A.Nonempty)
     {μ : Measure G} [IsProbabilityMeasure μ] (hμ : ∀ x, μ {x} ≠ 0) :
     (μ.prod (uniformOn A)).map (Prod.fst + Prod.snd) {y} ≠ 0 := by
-  cases nonempty_fintype G
+  nfG
   intro h
   obtain ⟨a, ha⟩ : ∃ x, x ∈ A := by simpa
   let ν := uniformOn (A : Set G)
@@ -107,7 +107,7 @@ lemma rhoMinus_le [IsZeroOrProbabilityMeasure μ]
     (hU : Measurable U) (h_indep : IndepFun T U μ')
     (habs : ∀ y, (μ'.map (T + U)) {y} = 0 → μ.map X {y} = 0) :
     ρ⁻[X ; μ # A] ≤ KL[X ; μ # T + U ; μ'] := by
-  cases nonempty_fintype G
+  nfG
   have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
     isProbabilityMeasure_uniformOn A.finite_toSet hA
   have E : μ'.map U = uniformOn (A : Set G) := hunif.map_eq_uniformOn hU A.finite_toSet hA
@@ -198,7 +198,7 @@ private lemma rhoMinus_continuous_aux2 (hA : A.Nonempty) {μ : ProbabilityMeasur
   have : Tendsto (fun (μ' : ProbabilityMeasure G) ↦
         KL[id ; μ' # Prod.fst + Prod.snd ; ν.prod (uniformOn A)])
       (𝓝 μ) (𝓝 (KL[id ; μ # Prod.fst + Prod.snd ; ν.prod (uniformOn A)])) := by
-        cases nonempty_fintype G
+        nfG
         simp_rw [KLDiv_eq_sum_negMulLog]
         apply tendsto_finsetSum _ (fun g hg ↦ ?_)
         apply Tendsto.const_mul
@@ -213,7 +213,7 @@ private lemma rhoMinus_continuous_aux2 (hA : A.Nonempty) {μ : ProbabilityMeasur
 private lemma rhoMinus_continuous_aux3 (hA : A.Nonempty) {μ : ProbabilityMeasure G}
     {ε : ℝ} (hε : 0 < ε) [TopologicalSpace G] [DiscreteTopology G] :
     ∀ᶠ (μ' : ProbabilityMeasure G) in 𝓝 μ, ρ⁻[id ; μ # A] < ρ⁻[id ; μ' # A] + ε := by
-  cases nonempty_fintype G
+  nfG
   obtain ⟨c, c_pos, hc⟩ : ∃ c > 0, ∀ g,
       μ.toMeasure.real {g} ≠ 0 → c ≤ μ.toMeasure.real {g} := by
     let B := {g | μ.toMeasure.real {g} ≠ 0}
@@ -439,7 +439,7 @@ lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
     ρ⁻[U ; μ # A] = log (Nat.card A) -
       log (sSup {Nat.card (A ∩ (t +ᵥ (H : Set G)) : Set G) | t : G} : ℕ) := by
   apply le_antisymm _ (by
-      cases nonempty_fintype G
+      nfG
       apply le_csInf (nonempty_rhoMinusSet hA)
       rintro - ⟨μ', hμ', habs, rfl⟩
       let T : G × G → G := Prod.fst
@@ -527,7 +527,7 @@ lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
   rcases exists_card_inter_add_eq_sSup (A := A) H hA with ⟨t, ht, hpos⟩
   rw [← ht]
   have : Nonempty (A ∩ (t +ᵥ (H : Set G)) : Set G) :=  (Nat.card_pos_iff.1 hpos).1
-  cases nonempty_fintype G
+  nfG
   classical
   have mapU : .map U μ = uniformOn (H : Set G) :=
     hunif.map_eq_uniformOn hU (H : Set G).toFinite <| ZeroMemClass.coe_nonempty _
@@ -1154,7 +1154,7 @@ Second estimate
 include hX₁ hX₂ hX₁' hX₂' h₁ h₂ h_indep in
 lemma I_two_aux :
     d[X₁ # X₁] + d[X₂ # X₂] = d[X₁ + X₂' # X₂ + X₁'] + d[X₁ | X₁ + X₂' # X₂ | X₂ + X₁'] + I₂ := by
-  cases nonempty_fintype G
+  nfG
   have Z : d[X₁' # X₁] + d[X₂' # X₂] = d[X₁' + X₂' # X₁ + X₂] + d[X₁' | X₁' + X₂' # X₁ | X₁ + X₂]
       + I[X₁' + X₁ : X₁ + X₂|X₁' + X₁ + X₂' + X₂] :=
     sum_of_rdist_eq_char_2' X₁' X₁ X₂' X₂ h_indep.reindex_four_cadb hX₁' hX₁ hX₂' hX₂
@@ -1224,7 +1224,7 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
     (hS : Measurable S) :
     k ≤ 3 * I[T₁ : T₂ | S] + (2 * H[T₃ | S] - H[T₁ | S] - H[T₂ | S])
       + η * (ρ[T₁ | ⟨T₃, S⟩ # A] + ρ[T₂ | ⟨T₃, S⟩ #  A] - ρ[X₁ # A] - ρ[X₂ # A]) := by
-  cases nonempty_fintype G
+  nfG
   have hw (a : ℝ) : a = ∑ w, (Measure.real ℙ (S ⁻¹' {w})) * a := by
     simp_rw [← Finset.sum_mul, ← map_measureReal_apply hS (MeasurableSet.singleton _),
       sum_measureReal_singleton]
@@ -1240,7 +1240,7 @@ lemma dist_le_of_sum_zero_cond {Ω' : Type*} [MeasureSpace Ω']
   have hμ : IsProbabilityMeasure μ := cond_isProbabilityMeasure_of_real hpg
   have : k ≤ 3 * I[T₁ : T₂ ; μ] + (2 * H[T₃ ; μ] - H[T₁ ; μ] - H[T₂ ; μ])
       + η * (ρ[T₁ | T₃ ; μ # A] + ρ[T₂ | T₃ ; μ #  A] - ρ[X₁ # A] - ρ[X₂ # A]) := by
-    cases nonempty_fintype G
+    nfG
     let : MeasureSpace Ω' := ⟨μ⟩
     have : μ = ℙ := rfl
     simp only [this]
@@ -1288,7 +1288,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
   set T₂' := Y₂ + Y₄
   have : ρ[T₁ | ⟨T₂, S⟩ # A] ≤ ρ[T₁ | S # A] + I[T₁ : T₂ | S] / 2 := by
     rw [condMutualInfo_eq' (by fun_prop) (by fun_prop) (by fun_prop)]
-    cases nonempty_fintype G
+    nfG
     have hZ : Measurable T₂ := by fun_prop
     have hT : Measurable S := by fun_prop
     rw [condRho_prod_eq_sum hZ hT]
@@ -1316,7 +1316,7 @@ lemma new_gen_ineq {Y₁ Y₂ Y₃ Y₄ : Ω → G}
   have : ρ[T₁' # A] ≤ (ρ[Y₃ # A] + ρ[Y₄ # A] + d[Y₃ # Y₄]) / 2 :=
     rho_of_sum_le hY₃ hY₄ hA (h_indep.indepFun (i := 2) (j := 3) (by decide))
   have := by
-    cases nonempty_fintype G
+    nfG
     have I : IndepFun (⟨Y₁, Y₃⟩) (⟨Y₂, Y₄⟩) := by
       refine (h_indep.indepFun_prodMk_prodMk ?_ 0 2 1 3
         (by decide) (by decide) (by decide) (by decide))
@@ -1844,7 +1844,7 @@ lemma better_PFR_conjecture_aux {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
       _ ≤ K * Nat.card A := hA
       _ = (K ^ 5 * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
           (K ^ (-4 : ℤ) * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (1/2 : ℝ)) := by
-        simp_rw [← rpow_natCast, ← rpow_intCast]; refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_pow]; push_cast; ring
+        simp_rw [← rpow_natCast, ← rpow_intCast]; lg; simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_pow]; push_cast; ring
       _ ≤ (K ^ 5 * Nat.card A ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         Nat.card ↑(A ∩ (↑H + {x₀})) := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
@@ -1901,7 +1901,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
     Nat.card c ≤ K ^ 5 * Nat.card A ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ) := hc
     _ ≤ K ^ 5 * (K ^ 8 * (H : Set G).ncard) ^ (1 / 2 : ℝ) * (H : Set G).ncard ^ (-1 / 2 : ℝ) := by
       gcongr
-    _ = K ^ 9 := by simp_rw [← rpow_natCast]; refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_; simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+    _ = K ^ 9 := by simp_rw [← rpow_natCast]; lgr
     _ < 2 * K ^ 9 := by simp_all
   -- otherwise, we decompose `H` into cosets of one of its subgroups `H'`, chosen so that
   -- `#A / 2 < #H' ≤ #A`. This `H'` satisfies the desired conclusion.
@@ -1933,13 +1933,13 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
           * ((H : Set G).ncard * (Nat.card A : ℝ)⁻¹ * 2) := by
         field_simp
     _ = 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (H : Set G).ncard ^ (1 / 2 : ℝ) := by
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        lg
         simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_inv]; push_cast; ring
     _ ≤ 2 * K ^ 5 * Nat.card A ^ (-1 / 2 : ℝ) * (K ^ 8 * Nat.card A) ^ (1 / 2 : ℝ) := by
         gcongr
     _ = 2 * K ^ 9 := by
         simp_rw [← rpow_natCast]
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
+        lg
         simp (disch := positivity) only [Real.log_mul, Real.log_rpow, Real.log_pow]; push_cast; ring
 
 end PFR

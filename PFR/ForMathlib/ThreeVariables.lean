@@ -25,8 +25,8 @@ lemma reindex_three_bac :
     invFun := ![1, 0, 2]
     left_inv i := by fin_cases i <;> rfl
     right_inv i := by fin_cases i <;> rfl }
-  refine .of_precomp σ.symm.surjective ?_
-  convert h_indep using 1
+  ops
+  cvi
   ext i
   fin_cases i <;> rfl
 

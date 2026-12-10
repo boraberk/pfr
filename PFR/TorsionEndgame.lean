@@ -493,7 +493,7 @@ lemma sum_of_conditional_distance_le : ∑ i, d[ X i # Z2 | W] ≤ 4 * (p.m^3 - 
 
 lemma pigeonhole {G : Type*} [MeasureSpace G] [IsProbabilityMeasure (ℙ : Measure G)] [Finite G]
     [MeasurableSingletonClass G] (f : G → ℝ) : ∃ x, f x ≤ ∫ (z : G), f z ∧ ℙ {x} ≠ 0 := by
-  cases nonempty_fintype G
+  nfG
   set I := ∫ (z : G), f z with hI
   simp only [Integrable.of_finite, integral_fintype, smul_eq_mul] at hI
   by_contra!
@@ -707,7 +707,7 @@ lemma dist_of_X_U_H_le {G : Type u} [AddCommGroup G] [Finite G] [MeasurableSpace
     [MeasureSpace Ω] [IsProbabilityMeasure (ℙ:Measure Ω)] {X: Ω → G} (hX: Measurable X) :
     ∃ H : AddSubgroup G, ∃ Ω' : Type u, ∃ mΩ : MeasureSpace Ω', IsProbabilityMeasure mΩ.volume ∧
       ∃ U : Ω' → G, IsUniform H U ∧ Measurable U ∧ d[X # U] ≤ 64 * m^3 * d[X # X] := by
-  cases nonempty_fintype G
+  nfG
   let : MeasurableFinGroup G := {
   }
   let p : multiRefPackage G Ω := {
@@ -865,8 +865,7 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
     convert! this using 1
     · rw [exp_add, exp_add, ← rpow_def_of_pos K_pos, ← rpow_def_of_pos A_pos,
         ← rpow_def_of_pos H_pos]
-      refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-      simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+      lgr
     · simp [← Set.ncard_coe_finset, hAA', hHH', -add_singleton]
   have Hne : (A ∩ (H + {x₀} : Set G)).Nonempty := by
     by_contra h'
@@ -887,8 +886,7 @@ lemma torsion_PFR_conjecture_aux {G : Type*} [AddCommGroup G] [Finite G] {m : �
       _ ≤ K * A.ncard := hA
       _ = (K ^ (128*m^3+1 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
           (K ^ (-128*m^3 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (1/2 : ℝ)) := by
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+        lgr
       _ ≤ (K ^ (128*m^3+1 : ℝ) * A.ncard ^ (1/2 : ℝ) * (H : Set G).ncard ^ (-1/2 : ℝ)) *
         (A ∩ (H + {x₀})).ncard := by gcongr
   obtain ⟨u, huA, hucard, hAu, -⟩ :=
@@ -952,8 +950,7 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
       _ ≤ K ^ (128 * m ^ 3 + 1) * (K ^ (256 * m ^ 3) * (H : Set G).ncard) ^ (1 / 2 : ℝ) *
             (H : Set G).ncard ^ (-1 / 2 : ℝ) := by gcongr
       _ = K ^ (256 * m ^ 3 + 1) := by
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+        lgr
       _ < m * K ^ (256 * m ^ 3 + 1) := by
         aesop
   · obtain ⟨H', IH'A, IAH', H'H⟩ : ∃ H' : AddSubgroup G, (H' : Set G).ncard ≤ A.ncard
@@ -1019,10 +1016,8 @@ theorem torsion_PFR {G : Type*} [AddCommGroup G] {m : ℕ} (hm : m ≥ 2)
           ((H : Set G).ncard * (A.ncard : ℝ)⁻¹ * m) := by field_simp
       _ = m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (H : Set G).ncard ^ (1 / 2 : ℝ) := by
-            refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-            simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+            lgr
       _ ≤ m * K ^ (128 * m ^ 3 + 1) * A.ncard ^ (-1 / 2 : ℝ) *
           (K ^ (256 * m ^ 3) * A.ncard) ^ (1 / 2 : ℝ) := by gcongr
       _ = m * K ^ (256 * m ^ 3 + 1) := by
-        refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-        simp (disch := positivity) [Real.log_mul, Real.log_rpow]; ring
+        lgr

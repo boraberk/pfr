@@ -349,7 +349,7 @@ lemma entropy_prod {κ : Kernel T S} {η : Kernel T U} [IsMarkovKernel κ] [IsMa
     {μ : Measure T} [IsZeroOrProbabilityMeasure μ] [FiniteSupport μ]
     (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η μ) :
     Hk[κ ×ₖ η, μ] = Hk[κ, μ] + Hk[η, μ] := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty U := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ η
   rw [chain_rule (hκ.prod hη), fst_prod,
@@ -362,7 +362,7 @@ lemma entropy_map_le
     Hk[map κ f, μ] ≤ Hk[κ, μ] := by
   rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
   · simp
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   have : Nonempty S := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ κ
   have : Hk[κ, μ] = Hk[map κ (fun x ↦ (x, f x)), μ] := by

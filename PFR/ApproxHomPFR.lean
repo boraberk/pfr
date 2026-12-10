@@ -186,12 +186,12 @@ noncomputable def dual_iso : G ≃+ (G →+ ZMod 2) := by
 
 omit [Fintype G] in
 theorem card_of_dual [Finite G] : Nat.card (G →+ ZMod 2) = Nat.card G := by
-  cases nonempty_fintype G; exact Nat.card_congr dual_iso.toEquiv.symm
+  nfG; exact Nat.card_congr dual_iso.toEquiv.symm
 
 omit [Fintype G] in
 theorem card_of_slice [Finite G] (A : Set G) :
     ∃ φ : G →+ ZMod 2, 2*Nat.card { x | x ∈ A ∧ φ x = 1 } ≥ (Nat.card A-1) := by
-  cases nonempty_fintype G
+  nfG
   classical
   have : Fintype (G →+ ZMod 2) := Fintype.ofEquiv G dual_iso.toEquiv
   have h1 := calc

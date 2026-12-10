@@ -73,9 +73,9 @@ lemma KLDiv_eq_sum_negMulLog [Fintype G] :
 lemma KLDiv_nonneg [Finite G] [MeasurableSingletonClass G] [IsZeroOrProbabilityMeasure μ]
     [IsZeroOrProbabilityMeasure μ']
     (habs : ∀ x, μ'.map Y {x} = 0 → μ.map X {x} = 0) : 0 ≤ KL[X ; μ # Y ; μ'] := by
-  cases nonempty_fintype G
+  nfG
   rw [KLDiv_eq_sum]
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp
   rcases eq_zero_or_isProbabilityMeasure μ' with rfl | hμ'
   · simp
@@ -98,7 +98,7 @@ lemma KLDiv_of_convex [Finite G]
     (hconvex' : ∀ x, (μ'.map Y).real {x} = ∑ s ∈ S, w s * (μ'''.map (Y' s)).real {x})
     (habs : ∀ s ∈ S, ∀ x, (μ'''.map (Y' s)).real {x} = 0 → (μ''.map (X' s)).real {x} = 0) :
     KL[X ; μ # Y ; μ'] ≤ ∑ s ∈ S, w s * KL[X' s ; μ'' # Y' s ; μ'''] := by
-  cases nonempty_fintype G
+  nfG
   conv_lhs => rw [KLDiv_eq_sum]
   have A x : (μ.map X).real {x} * log ((μ.map X).real {x} / ((μ'.map Y).real {x}))
     ≤ ∑ s ∈ S, (w s * (μ''.map (X' s)).real {x}) *
@@ -192,7 +192,7 @@ lemma absolutelyContinuous_add_of_indep [Finite G] [AddCommGroup G] [DiscreteMea
     (hZ : Measurable Z)
     (habs : ∀ x, μ.map Y {x} = 0 → μ.map X {x} = 0) :
     ∀ x, μ.map (Y + Z) {x} = 0 → μ.map (X + Z) {x} = 0 := by
-  cases nonempty_fintype G
+  nfG
   intro x hx
   have IX : IndepFun X Z μ := h_indep.comp (φ := Prod.fst) (ψ := id) measurable_fst measurable_id
   have IY : IndepFun Y Z μ := h_indep.comp (φ := Prod.snd) (ψ := id) measurable_snd measurable_id
@@ -208,8 +208,8 @@ lemma KLDiv_add_le_KLDiv_of_indep [Finite G] [AddCommGroup G] [DiscreteMeasurabl
     (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z)
     (habs : ∀ x, μ.map Y {x} = 0 → μ.map X {x} = 0) :
     KL[X + Z ; μ # Y + Z ; μ] ≤ KL[X ; μ # Y ; μ] := by
-  cases nonempty_fintype G
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  nfG
+  zpm
   · simp [KLDiv]
   set X' : G → Ω → G := fun s ↦ (· + s) ∘ X with hX'
   set Y' : G → Ω → G := fun s ↦ (· + s) ∘ Y with hY'
@@ -299,9 +299,9 @@ lemma condKLDiv_eq {S : Type*} [MeasurableSpace S] [Finite S] [MeasurableSinglet
     (hX : Measurable X) (hZ : Measurable Z)
     (habs : ∀ x, μ'.map Y {x} = 0 → μ.map X {x} = 0) :
     KL[ X | Z ; μ # Y ; μ'] = KL[X ; μ # Y ; μ'] + H[X ; μ] - H[ X | Z ; μ] := by
-  cases nonempty_fintype G
+  nfG
   cases nonempty_fintype S
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp [condKLDiv, tsum_fintype, KLDiv_eq_sum, Finset.mul_sum, entropy_eq_sum]
   simp only [condKLDiv, tsum_fintype, KLDiv_eq_sum, Finset.mul_sum, entropy_eq_sum]
   rw [Finset.sum_comm, condEntropy_eq_sum_sum_fintype hZ, Finset.sum_comm (α := G),
@@ -347,7 +347,7 @@ lemma tendsto_KLDiv_id_right [TopologicalSpace G] [DiscreteTopology G] [Finite G
     {α : Type*} {l : Filter α} {ν : α → ProbabilityMeasure G} {ν' : ProbabilityMeasure G}
     (h : Tendsto ν l (𝓝 ν')) (habs : ∀ x, ν' {x} = 0 → μ.map X {x} = 0) :
     Tendsto (fun n ↦ KL[X ; μ # id ; ν n]) l (𝓝 (KL[X ; μ # id ; ν'])) := by
-  cases nonempty_fintype G
+  nfG
   simp_rw [KLDiv_eq_sum]
   apply tendsto_finsetSum _ (fun g hg ↦ ?_)
   rcases eq_or_ne ((Measure.map X μ).real {g}) 0 with h'g | h'g

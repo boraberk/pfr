@@ -2,6 +2,10 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Prod
 
+set_option hygiene false in
+macro "zpm" : tactic => `(tactic| rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ)
+set_option hygiene false in
+macro "nfG" : tactic => `(tactic| cases nonempty_fintype G)
 public section
 
 open Function
@@ -47,7 +51,7 @@ set_option linter.flexible false in
 instance {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {μ : Measure α}
     [IsZeroOrProbabilityMeasure μ] {ν : Measure β} [IsZeroOrProbabilityMeasure ν] :
     IsZeroOrProbabilityMeasure (μ.prod ν) := by
-  rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ
+  zpm
   · simp; infer_instance
   rcases eq_zero_or_isProbabilityMeasure ν with rfl | hν
   · simp; infer_instance

@@ -4,6 +4,10 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Independence.Basic
 public import PFR.Mathlib.Probability.Independence.Kernel.IndepFun
 
+set_option hygiene false in
+macro "ops" : tactic => `(tactic| refine .of_precomp σ.symm.surjective ?_)
+set_option hygiene false in
+macro "cvi" : tactic => `(tactic| convert h_indep using 1)
 public section
 
 open Function MeasureTheory MeasurableSpace Measure Set
