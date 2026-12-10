@@ -16,71 +16,71 @@ variable {Z₁ Z₂ Z₃ Z₄ : Ω → G} (h_indep : iIndepFun ![Z₁, Z₂, Z�
 include h_indep
 
 set_option hygiene false in
-macro "rx" a:term "," b:term : tactic => `(tactic| (let σ : Fin 4 ≃ Fin 4 := ⟨$a, $b, fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl⟩; ops; cvi; ext i; fin_cases i <;> rfl))
+macro "rx" b:term : tactic => `(tactic| (let σ : Fin 4 ≃ Fin 4 := (Equiv.ofBijective $b (by decide)).symm; ops; cvi; ext i; fin_cases i <;> rfl))
 
 lemma reindex_four_abcd :
     iIndepFun ![Z₁, Z₂, Z₃, Z₄] := h_indep
 
 lemma reindex_four_abdc :
     iIndepFun ![Z₁, Z₂, Z₄, Z₃] := by
-  rx ![0, 1, 3, 2], ![0, 1, 3, 2]
+  rx ![0, 1, 3, 2]
 
 lemma reindex_four_acbd :
     iIndepFun ![Z₁, Z₃, Z₂, Z₄] := by
-  rx ![0, 2, 1, 3], ![0, 2, 1, 3]
+  rx ![0, 2, 1, 3]
 
 lemma reindex_four_acdb :
     iIndepFun ![Z₁, Z₃, Z₄, Z₂] := by
-  rx ![0, 2, 3, 1], ![0, 3, 1, 2]
+  rx ![0, 3, 1, 2]
 
 lemma reindex_four_adbc :
     iIndepFun ![Z₁, Z₄, Z₂, Z₃] := by
-  rx ![0, 3, 1, 2], ![0, 2, 3, 1]
+  rx ![0, 2, 3, 1]
 
 lemma reindex_four_adcb :
     iIndepFun ![Z₁, Z₄, Z₃, Z₂] := by
-  rx ![0, 3, 2, 1], ![0, 3, 2, 1]
+  rx ![0, 3, 2, 1]
 
 lemma reindex_four_bacd :
     iIndepFun ![Z₂, Z₁, Z₃, Z₄] := by
-  rx ![1, 0, 2, 3], ![1, 0, 2, 3]
+  rx ![1, 0, 2, 3]
 
 lemma reindex_four_badc :
     iIndepFun ![Z₂, Z₁, Z₄, Z₃] := by
-  rx ![1, 0, 3, 2], ![1, 0, 3, 2]
+  rx ![1, 0, 3, 2]
 
 lemma reindex_four_bcad :
     iIndepFun ![Z₂, Z₃, Z₁, Z₄] := by
-  rx ![1, 2, 0, 3], ![2, 0, 1, 3]
+  rx ![2, 0, 1, 3]
 
 lemma reindex_four_bcda :
     iIndepFun ![Z₂, Z₃, Z₄, Z₁] := by
-  rx ![1, 2, 3, 0], ![3, 0, 1, 2]
+  rx ![3, 0, 1, 2]
 
 lemma reindex_four_bdac :
     iIndepFun ![Z₂, Z₄, Z₁, Z₃] := by
-  rx ![1, 3, 0, 2], ![2, 0, 3, 1]
+  rx ![2, 0, 3, 1]
 
 lemma reindex_four_bdca :
     iIndepFun ![Z₂, Z₄, Z₃, Z₁] := by
-  rx ![1, 3, 2, 0], ![3, 0, 2, 1]
+  rx ![3, 0, 2, 1]
 
 lemma reindex_four_cadb :
     iIndepFun ![Z₃, Z₁, Z₄, Z₂] := by
-  rx ![2, 0, 3, 1], ![1, 3, 0, 2]
+  rx ![1, 3, 0, 2]
 
 lemma reindex_four_cabd :
     iIndepFun ![Z₃, Z₁, Z₂, Z₄] := by
-  rx ![2, 0, 1, 3], ![1, 2, 0, 3]
+  rx ![1, 2, 0, 3]
 
 lemma reindex_four_cbad :
     iIndepFun ![Z₃, Z₂, Z₁, Z₄] := by
-  rx ![2, 1, 0, 3], ![2, 1, 0, 3]
+  rx ![2, 1, 0, 3]
 
 
 lemma reindex_four_dacb :
     iIndepFun ![Z₄, Z₁, Z₃, Z₂] := by
-  rx ![3, 0, 2, 1], ![1, 3, 2, 0]
+  rx ![1, 3, 2, 0]
 
 
 
