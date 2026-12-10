@@ -24,6 +24,11 @@ set_option hygiene false in
 macro "fic" : tactic => `(tactic| convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω)
 set_option hygiene false in
 macro "lz" : tactic => `(tactic| let zero : Fin p.m := ⟨0, by omega⟩)
+set_option hygiene false in
+macro "sphi" : tactic => `(tactic| (let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}; let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩))
+
+set_option hygiene false in
+macro "hiz" : tactic => `(tactic| exact (hident i zero).symm)
 public section
 
 open MeasureTheory ProbabilityTheory Set
@@ -70,8 +75,7 @@ variable [hΩ' : MeasureSpace Ω'] [hΩ'_prob : IsProbabilityMeasure hΩ'.volume
 include h_mes h_indep in
 omit hΩ'_prob in
 lemma indep_yj (j : Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := by
-  let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-  let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
+  sphi
   fic
   grind [Finset.pairwiseDisjoint_iff]
 
@@ -84,7 +88,7 @@ lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := indep_yj h_mes h_indep j
   have := mutual_information_le (by fun_prop) (hindep_j zero) ?_ h_mes h_indep ?_
   · have k_eq : k = D[fun i ω ↦ Y (i, zero) ω ; fun x ↦ hΩ'] := by
-      apply multiDist_copy; intro i; exact (hident i zero).symm
+      apply multiDist_copy; intro i; hiz
     rw [←k_eq, condMutualInfo_comm] at this
     · refine .trans ?_ this
       convert! condMutual_comp_comp_le _ _ _ _ (fun (x: Fin p.m → G) ↦ ∑ i, i.val • x i)
@@ -99,7 +103,7 @@ lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k
       simp
     all_goals fun_prop
   · apply multiTauMinimizes_of_ident p _ _ _ h_min
-    intro i; exact (hident i zero).symm
+    intro i; hiz
   intro j; use Equiv.refl _
   apply IdentDistrib.iprodMk _ hΩ'_prob hΩ'_prob (hindep_j j) (hindep_j zero)
   intro i
@@ -125,15 +129,14 @@ lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     obtain ⟨⟨rfl, rfl⟩, h1, rfl⟩ := hij
     simpa using h1
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ X' (i, j)) := by
-    let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
+    sphi
     convert iIndepFun.finsets_comp S _ hX'_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
     simp [S] at hij; omega
   have := mutual_information_le (by fun_prop) (indep_yj h_mes h_indep zero) ?_ (by fun_prop)
     hX'_indep ?_
   · have k_eq : k = D[fun i ω ↦ Y (i, zero) ω ; fun x ↦ hΩ'] := by
-      apply multiDist_copy; intro i; exact (hident i zero).symm
+      apply multiDist_copy; intro i; hiz
     rw [←k_eq] at this
     apply LE.le.trans _ this
     convert! condMutual_comp_comp_le _ _ _ _ (fun (x: Fin p.m → G) ↦ ∑ i, i.val • x i)
@@ -167,7 +170,7 @@ lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     convert Equiv.sum_comp (Equiv.subRight i) _ with j _
     simp
   · apply multiTauMinimizes_of_ident p _ _ _ h_min
-    intro i; exact (hident i zero).symm
+    intro i; hiz
   intro j; use Equiv.subRight j
   apply IdentDistrib.iprodMk _ hΩ'_prob hΩ'_prob (hindep_j j)
   · exact iIndepFun.precomp (Equiv.injective (Equiv.subRight j)) (indep_yj h_mes h_indep zero)
@@ -189,15 +192,14 @@ lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     obtain ⟨⟨rfl, rfl⟩, rfl, h2⟩ := hij
     simpa using h2
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ X' (i, j)) := by
-    let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
-    let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
+    sphi
     convert iIndepFun.finsets_comp S _ hX'_indep (by fun_prop) φ (by fun_prop) with i ω
     rw [Finset.pairwiseDisjoint_iff]; rintro _ _ _ _ ⟨⟨_, _⟩, hij⟩
     simp [S] at hij; omega
   have hindep_yj (j: Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := indep_yj h_mes h_indep j
   have := mutual_information_le (by fun_prop) (hindep_yj zero) ?_ (by fun_prop) hX'_indep ?_
   · have k_eq : k = D[fun i ω ↦ Y (i, zero) ω ; fun x ↦ hΩ'] := by
-      apply multiDist_copy; intro i; exact (hident i zero).symm
+      apply multiDist_copy; intro i; hiz
     rw [←k_eq,condMutualInfo_comm (by fun_prop) (by fun_prop)] at this
     refine .trans ?_ this
     convert! condMutual_comp_comp_le _ _ _ _ (fun (x: Fin p.m → G) ↦ ∑ i, i.val • x i)
@@ -227,7 +229,7 @@ lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k
     convert Equiv.sum_comp (Equiv.subRight i) _ with j _
     simp
   · apply multiTauMinimizes_of_ident p _ _ _ h_min
-    intro i; exact (hident i zero).symm
+    intro i; hiz
   intro j; use Equiv.refl _
   apply IdentDistrib.iprodMk _ hΩ'_prob hΩ'_prob (hindep_j j) (hindep_yj zero)
   intro i
