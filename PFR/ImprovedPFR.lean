@@ -18,6 +18,11 @@ set_option hygiene false in
 macro "ic1" : tactic => `(tactic| exact I.comp (measurable_fst.prodMk measurable_add))
 set_option hygiene false in
 macro "ic0" : tactic => `(tactic| exact I.comp measurable_add)
+set_option hygiene false in
+macro "iA" : tactic => `(tactic| (have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) := (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)))
+set_option hygiene false in
+macro "iB" : tactic => `(tactic| (have I : IdentDistrib (⟨X₁', X₂'⟩) (⟨X₁, X₂⟩) := h₁.symm.prodMk h₂.symm (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)))
+
 public section
 
 /- In this file the power notation will always mean the base and exponent are real numbers. -/
@@ -500,16 +505,12 @@ lemma dist_diff_bound_1 :
     ic0
   have C22 : H[X₁ + X₂'] = H[X₁ + X₂] := by
     apply ProbabilityTheory.IdentDistrib.entropy_congr
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) := by
-      apply (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-        (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic0
   have C23 : X₂' + X₂ = X₂ + X₂' := by abel
   have C24 : H[X₁ | X₁ + X₂'] = H[X₁ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₁ (hX₁.add hX₂') hX₁ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) := by
-      exact (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-        (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic1
   have C25 : H[X₂ | V] = H[X₂ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₂ (hX₁'.add hX₂) hX₂ (hX₁.add hX₂)
@@ -520,8 +521,7 @@ lemma dist_diff_bound_1 :
   have C26 : H[X₂' | X₂' + X₁'] = H[X₂ | X₁ + X₂] := by
     rw [add_comm]
     apply IdentDistrib.condEntropy_eq hX₂' (hX₁'.add hX₂') hX₂ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁', X₂'⟩) (⟨X₁, X₂⟩) := h₁.symm.prodMk h₂.symm
-        (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iB
     ic2
   have C27 : H[X₂' | X₂ + X₂'] = H[X₂ | X₂ + X₂'] := by
     conv_lhs => rw [add_comm]
@@ -531,8 +531,7 @@ lemma dist_diff_bound_1 :
     ic1
   have C28 : H[X₁' | X₁' + X₂'] = H[X₁ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₁' (hX₁'.add hX₂') hX₁ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁', X₂'⟩) (⟨X₁, X₂⟩) := h₁.symm.prodMk h₂.symm
-        (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iB
     ic1
   have C29 : H[X₁' | V] = H[X₁ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₁' (hX₁'.add hX₂) hX₁ (hX₁.add hX₂)
@@ -589,9 +588,7 @@ lemma dist_diff_bound_2 :
   have C19 : H[X₂'] = H[X₂] := h₂.symm.entropy_congr
   have C20 : H[X₁ + X₂'] = H[X₁ + X₂] := by
     apply ProbabilityTheory.IdentDistrib.entropy_congr
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) :=
-      (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-      (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic0
   have C21 : H[X₁' | W] = H[X₁ | W] := by
     conv_rhs => rw [add_comm]
@@ -602,15 +599,11 @@ lemma dist_diff_bound_2 :
   have C22 : H[X₂' | X₂' + X₁] = H[X₂ | X₁ + X₂] := by
     rw [add_comm]
     apply IdentDistrib.condEntropy_eq hX₂' (hX₁.add hX₂') hX₂ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) :=
-      (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-      (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic2
   have C23 : H[X₁ | X₁ + X₂'] = H[X₁ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₁ (hX₁.add hX₂') hX₁ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) :=
-      (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-      (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic1
   have C24 : H[X₂ | V] = H[X₂ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₂ (hX₁'.add hX₂) hX₂ (hX₁.add hX₂)
@@ -621,13 +614,11 @@ lemma dist_diff_bound_2 :
   have C25 : H[X₂' | X₂' + X₁'] = H[X₂ | X₁ + X₂] := by
     rw [add_comm]
     apply IdentDistrib.condEntropy_eq hX₂' (hX₁'.add hX₂') hX₂ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁', X₂'⟩) (⟨X₁, X₂⟩) := h₁.symm.prodMk h₂.symm
-        (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iB
     ic2
   have C26 : H[X₁' | X₁' + X₂'] = H[X₁ | X₁ + X₂] := by
     apply IdentDistrib.condEntropy_eq hX₁' (hX₁'.add hX₂') hX₁ (hX₁.add hX₂)
-    have I : IdentDistrib (⟨X₁', X₂'⟩) (⟨X₁, X₂⟩) := h₁.symm.prodMk h₂.symm
-      (h_indep.indepFun (show 3 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iB
     ic1
   have C27 : H[X₂ | X₁ + X₂] = H[X₁ | X₁ + X₂] := by
     have := condEntropy_of_injective ℙ hX₁ (hX₁.add hX₂) _ add_right_injective
@@ -642,9 +633,7 @@ lemma dist_diff_bound_2 :
   have C29 : H[X₂' + X₁] = H[X₁ + X₂] := by
     rw [add_comm]
     apply ProbabilityTheory.IdentDistrib.entropy_congr
-    have I : IdentDistrib (⟨X₁, X₂'⟩) (⟨X₁, X₂⟩) :=
-      (IdentDistrib.refl hX₁.aemeasurable).prodMk h₂.symm
-      (h_indep.indepFun (show 0 ≠ 2 by decide)) (h_indep.indepFun zero_ne_one)
+    iA
     ic0
   have C30 : d[X₁ # X₁'] = d[X₁ # X₁] := h₁.symm.rdist_congr_right hX₁.aemeasurable
   have C31 : d[X₂ # X₂'] = d[X₂ # X₂] := h₂.symm.rdist_congr_right hX₂.aemeasurable
