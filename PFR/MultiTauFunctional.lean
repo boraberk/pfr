@@ -99,8 +99,7 @@ lemma multiTau_min_exists_measure {G Ω₀ : Type u} [MeasurableFinGroup G] [Mea
     ∀ (ν : Fin p.m → Measure G) [∀ i, IsProbabilityMeasure (ν i)],
     multiTau p (fun _ ↦ G) (fun i ↦ ⟨μ i⟩) (fun _ ↦ id) ≤
       multiTau p (fun _ ↦ G) (fun i ↦ ⟨ν i⟩) (fun _ ↦ id) := by
-  let : TopologicalSpace G := (⊥ : TopologicalSpace G) -- Equip G with the discrete topology.
-  have : DiscreteTopology G := ⟨rfl⟩
+  dtop
   let T : (Π (i : Fin p.m), ProbabilityMeasure G) → ℝ := -- restrict τ to the compact subspace
     fun μ ↦ multiTau p (fun _ ↦ G) (fun i ↦ ⟨μ i⟩) (fun _ ↦ id)
   have T_cont : Continuous T := by

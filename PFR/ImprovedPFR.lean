@@ -750,8 +750,7 @@ lemma tau_minimizer_exists_rdist_eq_zero :
   -- measures on `G` (which is a compact space).
   let μ' : ℕ → ProbabilityMeasure G × ProbabilityMeasure G :=
     fun n ↦ (⟨(μ n).1, μ1_prob n⟩, ⟨(μ n).2, μ2_prob n⟩)
-  let : TopologicalSpace G := (⊥ : TopologicalSpace G)
-  have : DiscreteTopology G := ⟨rfl⟩
+  dtop
   -- The limiting pair of measures will be the desired minimizer.
   rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (by simp)
     with ⟨ν, -, φ, φmono, hν⟩

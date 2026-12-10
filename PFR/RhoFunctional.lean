@@ -992,8 +992,7 @@ variable {η : ℝ} (hη : 0 < η)
 /-- There exists a $\phi$-minimizer. -/
 lemma phi_min_exists (hA : A.Nonempty) : ∃ (μ : Measure (G × G)), IsProbabilityMeasure μ ∧
     phiMinimizes Prod.fst Prod.snd η A μ := by
-  let : TopologicalSpace G := (⊥ : TopologicalSpace G)
-  have : DiscreteTopology G := ⟨rfl⟩
+  dtop
   let iG : Inhabited G := ⟨0⟩
   have T : Continuous (fun (μ : ProbabilityMeasure (G × G)) ↦ phi Prod.fst Prod.snd η A μ) := by
     apply continuous_iff_continuousAt.2 (fun μ ↦ ?_)
@@ -1629,8 +1628,7 @@ lemma phiMinimizer_exists_rdist_eq_zero (hA : A.Nonempty) :
   -- extract a converging subsequence of the sequence of minimizers, seen as pairs of probability
   -- measures on `G` (which is a compact space).
   let μ' : ℕ → ProbabilityMeasure (G × G) := fun n ↦ ⟨μ n, μ_prob n⟩
-  let : TopologicalSpace G := (⊥ : TopologicalSpace G)
-  have : DiscreteTopology G := ⟨rfl⟩
+  dtop
   -- The limiting pair of measures will be the desired minimizer.
   rcases IsCompact.tendsto_subseq (x := μ') isCompact_univ (by simp)
     with ⟨ν, -, φ, φmono, hν⟩

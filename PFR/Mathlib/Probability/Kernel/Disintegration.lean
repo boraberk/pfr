@@ -14,6 +14,9 @@ We can write `κ : Kernel S (T × U)` as a composition-product `(fst κ) ⊗ₖ 
 
 -/
 
+set_option hygiene false in
+macro "aec" : tactic => `(tactic| (rw [Filter.EventuallyEq, ae_iff_of_countable]; intro x hx))
+
 @[expose] public section
 
 open Real MeasureTheory Measure ProbabilityTheory
@@ -109,8 +112,7 @@ lemma condKernel_compProd_ae_eq
     (κ : Kernel T S) [IsFiniteKernel κ]
     (η : Kernel (T × S) U) [IsMarkovKernel η] (μ : Measure T) :
     condKernel (κ ⊗ₖ η) =ᵐ[μ ⊗ₘ κ] η := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [condKernel_compProd_apply]
   rw [Measure.compProd_apply (.singleton _), lintegral_eq_tsum] at hx
   simp only [ne_eq, CompleteLattice.summable.tsum_eq_zero_iff, mul_eq_zero, not_forall] at hx
@@ -141,8 +143,7 @@ lemma condKernel_map_prodMk_left {V : Type*} [Nonempty V] [MeasurableSpace V]
     condKernel (map κ (fun p ↦ (p.1, f p)))
       =ᵐ[μ ⊗ₘ fst κ] snd ((condKernel κ) ⊗ₖ (deterministic (fun x : (T × S) × U ↦ f (x.1.2, x.2))
           .of_discrete)) := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [Measure.compProd_apply (.singleton _), lintegral_eq_tsum] at hx
   simp only [ne_eq, CompleteLattice.summable.tsum_eq_zero_iff, mul_eq_zero, not_forall, not_or,
     fst_apply' _ _ (measurable_prodMk_left (.singleton _)), Set.mem_preimage, Set.mem_singleton_iff]
@@ -209,8 +210,7 @@ variable [Countable T]
 lemma condDistrib_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω)
     [IsFiniteMeasure μ] :
     condDistrib X Y μ =ᵐ[μ.map Y] fun x ↦ (μ[|Y ⁻¹' {x}]).map X := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [Measure.map_apply hY (.singleton _)] at hx
   grind [condDistrib_apply]
 
@@ -231,8 +231,7 @@ lemma condDistrib_fst_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
     Kernel.fst (condDistrib (fun a ↦ (X a, Y a)) Z μ)
       =ᵐ[μ.map Z] condDistrib X Z μ := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [condDistrib_fst_of_ne_zero hX hY hZ]
   simp_all
 
@@ -251,8 +250,7 @@ lemma condDistrib_snd_ae_eq [Nonempty S] (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
     Kernel.snd (condDistrib (fun a ↦ (X a, Y a)) Z μ)
       =ᵐ[μ.map Z] condDistrib Y Z μ := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [condDistrib_snd_of_ne_zero hX hY hZ]
   simp_all
 
@@ -261,8 +259,7 @@ lemma condKernel_condDistrib_ae_eq [Nonempty S]
     [IsFiniteMeasure μ] :
   Kernel.condKernel (condDistrib (fun a ↦ (X a, Y a)) Z μ) =ᵐ[μ.map (fun ω ↦ (Z ω, X ω))]
     condDistrib Y (fun ω ↦ (Z ω, X ω)) μ := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [Measure.map_apply (hZ.prodMk hX) (.singleton _)] at hx
   ext A hA
   have hx1 : μ (Z ⁻¹' {x.1}) ≠ 0 := by
@@ -312,8 +309,7 @@ lemma swap_condDistrib_ae_eq (hX : Measurable X) (hY : Measurable Y) (hZ : Measu
     (μ : Measure Ω) [IsFiniteMeasure μ] :
     Kernel.comap (condDistrib Y (fun a ↦ (X a, Z a)) μ) Prod.swap measurable_swap
       =ᵐ[μ.map (fun ω ↦ (Z ω, X ω))] condDistrib Y (fun ω ↦ (Z ω, X ω)) μ := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   ext A hA
   rw [Kernel.comap_apply']
   have h_swap : (fun a ↦ (X a, Z a)) ⁻¹' {Prod.swap x} = (fun a ↦ (Z a, X a)) ⁻¹' {x} := by
@@ -328,8 +324,7 @@ lemma condDistrib_const_unit (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) [IsFiniteMeasure μ] :
     Kernel.condKernel (Kernel.const Unit (μ.map (fun ω ↦ (X ω, Y ω))))
       =ᵐ[μ.map (fun ω ↦ ((), X ω))] Kernel.prodMkLeft Unit (condDistrib Y X μ) := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   have : (fun a ↦ ((), X a)) ⁻¹' {x} = X ⁻¹' {x.2} := by
     ext ω
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
@@ -385,8 +380,7 @@ lemma condDistrib_eq_prod_of_indepFun [Nonempty S]
     condDistrib (fun ω ↦ (X ω, Y ω)) (fun ω ↦ (Z ω, W ω)) μ
       =ᵐ[μ.map (fun ω ↦ (Z ω, W ω))] Kernel.prodMkRight V (condDistrib X Z μ)
         ×ₖ Kernel.prodMkLeft U (condDistrib Y W μ) := by
-  rw [Filter.EventuallyEq, ae_iff_of_countable]
-  intro x hx
+  aec
   rw [Measure.map_apply (hZ.prodMk hW) (.singleton _)] at hx
   ext s hs
   rw [condDistrib_apply (hX.prodMk hY) (hZ.prodMk hW) _ _ hx, Kernel.prod_apply' _ _ _ hs]

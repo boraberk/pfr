@@ -25,6 +25,10 @@ Here we define Ruzsa distance and establish its basic properties.
   $$\sum_{z} P[Z=z] d[(A | Z = z) ; (B | Z = z)] \leq 3 I[A :B] + 2 H[Z] - H[A] - H[B]$$
 -/
 
+set_option hygiene false in
+macro "dtop" : tactic => `(tactic| (let : TopologicalSpace G := (⊥ : TopologicalSpace G); have : DiscreteTopology G := ⟨rfl⟩))
+
+
 @[expose] public section
 
 open Filter Function MeasureTheory Measure ProbabilityTheory
