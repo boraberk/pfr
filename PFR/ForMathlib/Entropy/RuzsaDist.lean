@@ -29,6 +29,9 @@ set_option hygiene false in
 macro "dtop" : tactic => `(tactic| (let : TopologicalSpace G := (⊥ : TopologicalSpace G); have : DiscreteTopology G := ⟨rfl⟩))
 
 
+set_option hygiene false in
+macro "cme" : tactic => `(tactic| (convert measure_empty (μ := μ); simp [← FiniteRange.range]))
+
 @[expose] public section
 
 open Filter Function MeasureTheory Measure ProbabilityTheory
@@ -510,8 +513,7 @@ lemma condRuzsaDist_eq_sum {X : Ω → G} {Z : Ω → S} {Y : Ω' → G} {W : Ω
     apply Measure.prod_of_full_measure_finset
     all_goals {
       rw [Measure.map_apply ‹_›]
-      convert measure_empty (μ := μ)
-      simp [← FiniteRange.range]
+      cme
       measurability
     }
   rw [condRuzsaDist_def, Kernel.rdist, integral_eq_setIntegral this, setIntegral_finset _ .finset]
@@ -571,8 +573,7 @@ lemma condRuzsaDist'_eq_sum {X : Ω → G} {Y : Ω' → G} {W : Ω' → T} (hY :
     apply Measure.prod_of_full_measure_finset
     · simp
     rw [Measure.map_apply ‹_› (by measurability)]
-    convert measure_empty (μ := μ)
-    simp [← FiniteRange.range]
+    cme
   rw [condRuzsaDist'_def, Kernel.rdist, integral_eq_setIntegral this, setIntegral_finset _ .finset]
   simp_rw [Measure.prod_real_singleton, smul_eq_mul, Finset.sum_product]
   simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton]
@@ -724,8 +725,7 @@ lemma condRuzsaDist_of_copy {X : Ω → G} (hX : Measurable X) {Z : Ω → S} (h
     apply Measure.prod_of_full_measure_finset
     all_goals {
       rw [Measure.map_apply ‹_›]
-      convert measure_empty (μ := μ)
-      simp [← FiniteRange.range]
+      cme
       measurability
     }
   have hfull' : ∀ᵐ x ∂Measure.prod (μ''.map Z') (μ'''.map W'), x ∈
@@ -734,8 +734,7 @@ lemma condRuzsaDist_of_copy {X : Ω → G} (hX : Measurable X) {Z : Ω → S} (h
     apply Measure.prod_of_full_measure_finset
     all_goals {
       rw [Measure.map_apply ‹_›]
-      convert measure_empty (μ := μ)
-      simp [← FiniteRange.range]
+      cme
       measurability
     }
   rw [condRuzsaDist_def, condRuzsaDist_def, Kernel.rdist, Kernel.rdist,
@@ -797,16 +796,14 @@ lemma condRuzsaDist'_of_copy (X : Ω → G) {Y : Ω' → G} (hY : Measurable Y)
     · simp
     simp only [A]
     rw [Measure.map_apply ‹_› (by measurability)]
-    convert measure_empty (μ := μ)
-    simp [← FiniteRange.range]
+    cme
   have hfull' : ∀ᵐ x ∂Measure.prod (dirac ()) (μ'''.map W'), x ∈
       ((Finset.univ (α := Unit) ×ˢ A : Finset (Unit × T)) : Set (Unit × T)) := by
     apply Measure.prod_of_full_measure_finset
     · simp
     simp only [A]
     rw [Measure.map_apply ‹_› (by measurability)]
-    convert measure_empty (μ := μ)
-    simp [← FiniteRange.range]
+    cme
   rw [condRuzsaDist'_def, condRuzsaDist'_def, Kernel.rdist, Kernel.rdist,
     integral_eq_setIntegral hfull, integral_eq_setIntegral hfull', setIntegral_finset _ .finset,
     setIntegral_finset _ .finset]

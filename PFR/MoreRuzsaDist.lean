@@ -25,6 +25,9 @@ More facts about Ruzsa distance and related inequalities, for use in the m-torsi
 * `ent_sub_zsmul_sub_ent_le`: Controlling `H[X - aY]` in terms of `H[X]` and `d[X ; Y]`.
 -/
 
+set_option hygiene false in
+macro "dji" : tactic => `(tactic| (rw [Finset.disjoint_iff_ne]; intro (i, b) hb (j, c) hc))
+
 public section
 
 open Filter Function MeasureTheory Measure ProbabilityTheory
@@ -1116,8 +1119,7 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
         | 1 => {(0,a)}
         | 2 => Finset.map (Function.Embedding.sectR (1:Fin 2) (Fin m)) Finset.univ
       have h_disjoint01 : Disjoint (S 0) (S 1) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
+        dji
         simp only [Fin.isValue, Finset.map_erase, Embedding.sectR_apply, Finset.mem_erase, ne_eq,
           Prod.mk.injEq, not_and, Finset.mem_map, Finset.mem_univ, true_and, exists_eq_right,
           Finset.mem_singleton, S] at hb hc ⊢
@@ -1125,13 +1127,11 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
         have := hb.1 (hb.2.symm)
         rwa [hc.2]
       have h_disjoint02 : Disjoint (S 0) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
+        dji
         simp [S] at hb hc ⊢
         simp [←hb.2, ←hc]
       have h_disjoint12 : Disjoint (S 1) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
+        dji
         simp [S] at hb hc ⊢
         simp [hb.1, ←hc]
       have h_disjoint : Set.PairwiseDisjoint Set.univ S := by
@@ -1157,13 +1157,11 @@ lemma multidist_ruzsa_IV {m : ℕ} (hm : m ≥ 2) {Ω : Type u} [MeasureSpace Ω
         | 1 => {(1, b)}
         | 2 => Finset.map (Function.Embedding.sectR (1:Fin 2) (Fin m)) (Finset.univ.erase b)
       have h_disjoint01 : Disjoint (S 0) (S 1) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
+        dji
         simp [S] at hb hc ⊢
         simp [hb.1, hc.1]
       have h_disjoint02 : Disjoint (S 0) (S 2) := by
-        rw [Finset.disjoint_iff_ne]
-        intro (i, b) hb (j, c) hc
+        dji
         simp [S] at hb hc ⊢
         simp [hb.1, ←hc.2]
       have h_disjoint12 : Disjoint (S 1) (S 2) := by
