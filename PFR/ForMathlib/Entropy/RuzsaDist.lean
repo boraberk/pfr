@@ -1202,11 +1202,15 @@ lemma condRuzsaDist_le' [Countable T] {X : Ω → G} {Y : Ω' → G} {W : Ω' �
   refine (condRuzsaDist_le μ μ' hX measurable_const hY hW).trans ?_
   simp [mutualInfo_const, hX]
 
+section
+variable [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
+  {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
+  (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
+  [FiniteRange X] [FiniteRange Z] [FiniteRange Y]
+include μ hX hY hZ h
+
 variable (μ) in
-lemma comparison_of_ruzsa_distances [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma comparison_of_ruzsa_distances :
     d[X ; μ # Y+ Z ; μ'] - d[X ; μ # Y ; μ'] ≤ (H[Y + Z; μ'] - H[Y; μ']) / 2 ∧
     (Module (ZMod 2) G →
       H[Y + Z; μ'] - H[Y; μ'] = d[Y; μ' # Z; μ'] + H[Z; μ'] / 2 - H[Y; μ'] / 2) := by
@@ -1237,47 +1241,33 @@ and
 $$d[X ; Y|Y+ Z] - d[X ; Y] \leq \tfrac{1}{2} \bigl(H[Y+ Z] - H[Z]\bigr)$$
 $$= \tfrac{1}{2} d[Y ; Z] + \tfrac{1}{4} H[Y] - \tfrac{1}{4} H[Z]$$
 -/
-lemma condRuzsaDist_diff_le [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma condRuzsaDist_diff_le :
     d[X ; μ # Y+ Z ; μ'] - d[X ; μ # Y ; μ'] ≤ (H[Y + Z; μ'] - H[Y; μ']) / 2 :=
   (comparison_of_ruzsa_distances μ hX hY hZ h).1
 
 variable (μ) [Module (ZMod 2) G] in
-lemma entropy_sub_entropy_eq_condRuzsaDist_add [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma entropy_sub_entropy_eq_condRuzsaDist_add :
     H[Y + Z; μ'] - H[Y; μ'] = d[Y; μ' # Z; μ'] + H[Z; μ'] / 2 - H[Y; μ'] / 2 :=
   (comparison_of_ruzsa_distances μ hX hY hZ h).2 ‹_›
 
 variable (μ) [Module (ZMod 2) G] in
-lemma condRuzsaDist_diff_le' [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma condRuzsaDist_diff_le' :
     d[X ; μ # Y + Z; μ'] - d[X ; μ # Y; μ'] ≤
     d[Y; μ' # Z; μ'] / 2 + H[Z; μ'] / 4 - H[Y; μ'] / 4 := by
   linarith [condRuzsaDist_diff_le μ hX hY hZ h,
     entropy_sub_entropy_eq_condRuzsaDist_add μ hX hY hZ h]
 
 variable (μ) in
-lemma condRuzsaDist_diff_le'' [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma condRuzsaDist_diff_le'' :
     d[X ; μ # Y|Y+ Z ; μ'] - d[X ; μ # Y ; μ'] ≤ (H[Y+ Z ; μ'] - H[Z ; μ'])/2 := by
   rw [← mutualInfo_add_right hY hZ h]
   linarith [condRuzsaDist_le' (W := Y + Z) μ μ' hX hY (by fun_prop)]
 
 variable (μ) [Module (ZMod 2) G] in
-lemma condRuzsaDist_diff_le''' [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {X : Ω → G} {Y : Ω' → G} {Z : Ω' → G}
-    (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) (h : IndepFun Y Z μ')
-    [FiniteRange X] [FiniteRange Z] [FiniteRange Y] :
+lemma condRuzsaDist_diff_le''' :
     d[X ; μ # Y|Y+ Z ; μ'] - d[X ; μ # Y ; μ'] ≤
     d[Y ; μ' # Z ; μ']/2 + H[Y ; μ']/4 - H[Z ; μ']/4 := by
   linarith [condRuzsaDist_diff_le'' μ hX hY hZ h,
     entropy_sub_entropy_eq_condRuzsaDist_add μ hX hY hZ h]
 
+end
