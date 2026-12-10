@@ -129,7 +129,7 @@ lemma mutualInfo_prod {κ : Kernel T S} {η : Kernel T U}
     (μ : Measure T) [IsZeroOrProbabilityMeasure μ] [FiniteSupport μ]
     (hκ : AEFiniteKernelSupport κ μ) (hη : AEFiniteKernelSupport η μ) :
     Ik[κ ×ₖ η, μ] = 0 := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp
   rcases eq_zero_or_isMarkovKernel η with rfl | hη'
   · simp
@@ -199,7 +199,7 @@ lemma entropy_submodular_compProd {ξ : Kernel T S} [IsZeroOrMarkovKernel ξ]
   · simp
   have : Nonempty S := nonempty_of_isProbabilityMeasure_of_isMarkovKernel μ ξ
   have : Nonempty T := μ.nonempty_of_neZero
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp
   have : Nonempty U := nonempty_of_isMarkovKernel κ
   rcases eq_zero_or_isMarkovKernel η with rfl | hκ'
@@ -263,7 +263,7 @@ lemma entropy_triple_add_entropy_le' {κ : Kernel T (S × U × V)} [IsZeroOrMark
     {μ : Measure T} [IsZeroOrProbabilityMeasure μ] [FiniteSupport μ]
     (hκ : AEFiniteKernelSupport κ μ) :
     Hk[κ, μ] + Hk[fst κ, μ] ≤ Hk[deleteMiddle κ, μ] + Hk[deleteRight κ, μ] := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp
   zpm
   · simp

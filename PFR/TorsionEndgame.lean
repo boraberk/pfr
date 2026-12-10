@@ -20,6 +20,10 @@ The extra factors of 2 relative to the entropy form comes from the lack of
 2-torsion: `d[U_A; U_A] ≤ 2 d[U_A; -U_A] ≤ 2 log K`.
 -/
 
+set_option hygiene false in
+macro "fic" : tactic => `(tactic| convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω)
+set_option hygiene false in
+macro "lz" : tactic => `(tactic| let zero : Fin p.m := ⟨0, by omega⟩)
 public section
 
 open MeasureTheory ProbabilityTheory Set
@@ -68,7 +72,7 @@ omit hΩ'_prob in
 lemma indep_yj (j : Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := by
   let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun i ↦ {(i,j)}
   let φ : (i:Fin p.m) → ((_: S i) → G) → G := fun i x ↦ x ⟨(i,j), by tauto⟩
-  convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
+  fic
   grind [Finset.pairwiseDisjoint_iff]
 
 include h_mes h_indep hident h_min in
@@ -76,7 +80,7 @@ include h_mes h_indep hident h_min in
 -/
 lemma mutual_information_le_t_12 : I[Z1 : Z2 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   have hindep_j (j: Fin p.m) : iIndepFun (fun i ↦ Y (i, j)) := indep_yj h_mes h_indep j
   have := mutual_information_le (by fun_prop) (hindep_j zero) ?_ h_mes h_indep ?_
   · have k_eq : k = D[fun i ω ↦ Y (i, zero) ω ; fun x ↦ hΩ'] := by
@@ -110,12 +114,12 @@ include h_mes h_indep hident h_min in
 lemma mutual_information_le_t_23 : I[Z2 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
   have : NeZero p.m := by rw [neZero_iff]; linarith
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   let X' : Fin p.m × Fin p.m → Ω' → G := fun (i, j) ω ↦ Y (i-j, j) ω
   have hX'_indep : iIndepFun X' := by
     let S : Fin p.m × Fin p.m → Finset (Fin p.m × Fin p.m) := fun (i,j) ↦ {(i-j,j)}
     let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1-q.2,q.2), by tauto⟩
-    convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
+    fic
     rw [Finset.pairwiseDisjoint_iff]; rintro ⟨i,j⟩ _ ⟨i',j'⟩ _ ⟨⟨i₀, j₀⟩, hij⟩
     simp only [Finset.mem_inter, Finset.mem_singleton, Prod.mk.injEq, S] at hij
     obtain ⟨⟨rfl, rfl⟩, h1, rfl⟩ := hij
@@ -174,12 +178,12 @@ include h_mes h_indep hident h_min in
 lemma mutual_information_le_t_13 : I[Z1 : Z3 | W] ≤ p.m * (4*p.m+1) * p.η * k := by
   have hm := p.hm
   have : NeZero p.m := by rw [neZero_iff]; linarith
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   let X' : Fin p.m × Fin p.m → Ω' → G := fun (i, j) ω ↦ Y (i, j-i) ω
   have hX'_indep : iIndepFun X' := by
     let S : Fin p.m × Fin p.m → Finset (Fin p.m × Fin p.m) := fun (i,j) ↦ {(i,j-i)}
     let φ : (q:Fin p.m × Fin p.m) → ((_: S q) → G) → G := fun q x ↦ x ⟨(q.1,q.2-q.1), by tauto⟩
-    convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
+    fic
     rw [Finset.pairwiseDisjoint_iff]; rintro ⟨i,j⟩ _ ⟨i',j'⟩ _ ⟨⟨i₀, j₀⟩, hij⟩
     simp only [Finset.mem_inter, Finset.mem_singleton, Prod.mk.injEq, S] at hij
     obtain ⟨⟨rfl, rfl⟩, rfl, h2⟩ := hij
@@ -303,7 +307,7 @@ lemma entropy_of_W_le : H[W] ≤ (2*p.m - 1) * k + (p.m:ℝ)⁻¹ * ∑ i, H[X i
       · fun_prop
       let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun j ↦ {p|p.2=j}
       let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ ∑ i, x ⟨(i,j), by grind⟩
-      convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
+      fic
       · aesop
       grind [Finset.pairwiseDisjoint_iff]
     _ ≤ k + (p.m:ℝ)⁻¹ * ∑ i, H[X i] + ∑ i ∈ .Ioi (0 : Fin p.m), 2 * k := by
@@ -334,7 +338,7 @@ include h_mes h_indep hident in
 /-- We have $\bbH[Z_2] \leq (8m^2-16m+1) k + \frac{1}{m} \sum_{i=1}^m \bbH[X_i]$. -/
 lemma entropy_of_Z_two_le : H[Z2] ≤ (8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)⁻¹ * ∑ i, H[X i] := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   let one : Fin p.m := ⟨1, by omega⟩
   let Y' : Fin p.m → Ω' → G := fun i ω ↦ i.val • Q i ω
   have : Y' one = Q one := by ext; simp [one, Y']
@@ -356,7 +360,7 @@ lemma entropy_of_Z_two_le : H[Z2] ≤ (8 * p.m^2 - 16 * p.m + 1) * k + (p.m:ℝ)
       · fun_prop
       let S : Fin p.m → Finset (Fin p.m × Fin p.m) := fun j ↦ {p|p.2=j}
       let φ : (j:Fin p.m) → ((_: S j) → G) → G := fun j x ↦ j.val • ∑ i, x ⟨(i,j), by grind⟩
-      convert iIndepFun.finsets_comp S _ h_indep (by fun_prop) φ (by fun_prop) with i ω
+      fic
       · aesop
       grind [Finset.pairwiseDisjoint_iff]
     _ ≤ H[Q one] + ∑ i ∈ .Ioi one, 4 * p.m * (2 * k) := by
@@ -385,7 +389,7 @@ include h_mes h_indep hident in
 lemma mutual_of_W_Z_two_le : I[W : Z2] ≤ 2 * (p.m-1) * k := by
   rw [mutualInfo_eq_entropy_sub_condEntropy (by fun_prop) (by fun_prop)]
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   have h1 := entropy_of_W_le _ h_mes h_indep hident
   have h2 : H[W | Z2] ≥ H[Q zero] := calc
     _ ≥ H[W | fun ω (i : Finset.univ.erase zero) ↦ Q (i.val) ω] := by
@@ -425,7 +429,7 @@ include h_mes h_indep hident hΩ_prob hX_mes in
 /-- We have $\sum_{i=1}^m d[X_i;Z_2|W] \leq 4(m^3-m^2) k$. -/
 lemma sum_of_conditional_distance_le : ∑ i, d[ X i # Z2 | W] ≤ 4 * (p.m^3 - p.m^2)*k := by
   have hm := p.hm
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   let one : Fin p.m := ⟨1, by omega⟩
   have hm_2 : (p.m:ℝ) ≥ 2 := by norm_cast
   have hm_pos' : 2*(p.m:ℝ)-1 > 0 := by linarith
@@ -618,7 +622,7 @@ include h_mes h_indep hident h_min hΩ hΩ_prob hX_mes in
 lemma k_eq_zero (hη_eq : p.η = 1 / (32 * p.m ^ 3)) : k = 0 := by
   let hm := p.hm
   let hη := p.hη
-  let zero : Fin p.m := ⟨0, by omega⟩
+  lz
   let δ (w : G) : ℝ :=
     I[Z1 : Z2 ; ℙ[|W ⁻¹' {w}]] + I[Z1 : Z3 ; ℙ[|W ⁻¹' {w}]] + I[Z2 : Z3 ; ℙ[|W ⁻¹' {w}]]
   have hδ_int : ∫ w, δ w ∂(Measure.map W ℙ) ≤ 3*p.m*(4*p.m+1)*p.η*k := by

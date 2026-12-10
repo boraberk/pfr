@@ -202,7 +202,7 @@ lemma entropy_compProd_aux [MeasurableSingletonClass S] [MeasurableSingletonClas
     (hη : FiniteKernelSupport η) :
     Hk[κ ⊗ₖ η, μ] = Hk[κ, μ]
       + μ[fun t ↦ Hk[comap η (Prod.mk t) measurable_prodMk_left, (κ t)]] := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp
   let A := μ.support
   have hsum (F : T → ℝ) : ∫ (t : T), F t ∂μ = ∑ t ∈ A, (μ.real {t}) * (F t) := by
@@ -360,7 +360,7 @@ lemma entropy_map_le
     {κ : Kernel T S} [IsZeroOrMarkovKernel κ] {μ : Measure T} [IsZeroOrProbabilityMeasure μ]
     (f : S → U) [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
     Hk[map κ f, μ] ≤ Hk[κ, μ] := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp
   zpm
   · simp

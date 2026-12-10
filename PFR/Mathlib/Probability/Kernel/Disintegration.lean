@@ -17,6 +17,8 @@ We can write `κ : Kernel S (T × U)` as a composition-product `(fst κ) ⊗ₖ 
 set_option hygiene false in
 macro "aec" : tactic => `(tactic| (rw [Filter.EventuallyEq, ae_iff_of_countable]; intro x hx))
 
+set_option hygiene false in
+macro "zmk" : tactic => `(tactic| rcases eq_zero_or_isMarkovKernel κ with rfl | hκ')
 @[expose] public section
 
 open Real MeasureTheory Measure ProbabilityTheory
@@ -595,7 +597,7 @@ instance AEFiniteKernelSupport.isMarkovKernel_mk
 instance AEFiniteKernelSupport.isZeroOrMarkovKernel_mk
     {κ : Kernel T S} [IsZeroOrMarkovKernel κ] (hκ : AEFiniteKernelSupport κ μ) :
     IsZeroOrMarkovKernel hκ.mk := by
-  rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+  zmk
   · simp_all
   · infer_instance
 

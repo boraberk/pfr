@@ -48,7 +48,7 @@ lemma entropy_snd_sub_mutualInfo_le_entropy_map_div
     (κ : Kernel T (G × G)) [IsZeroOrMarkovKernel κ] (μ : Measure T) [IsZeroOrProbabilityMeasure μ]
     [FiniteSupport μ] (hκ : AEFiniteKernelSupport κ μ) :
     Hk[snd κ, μ] - Ik[κ, μ] ≤ Hk[map κ (fun p ↦ p.1 / p.2), μ] := by
-      rcases eq_zero_or_isMarkovKernel κ with rfl | hκ'
+      zmk
       · simp
       rcases eq_zero_or_isProbabilityMeasure μ with rfl | hμ'
       · simp
