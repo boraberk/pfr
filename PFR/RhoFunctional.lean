@@ -13,6 +13,11 @@ Definition of the rho functional and basic facts
 set_option hygiene false in
 macro "pka" : tactic => `(tactic| (obtain ⟨A_pos, -, K_pos⟩ : (0 : ℝ) < Nat.card A ∧ (0 : ℝ) < Nat.card (A + A) ∧ 0 < K := PFR_conjecture_pos_aux' (Set.toFinite _) h₀A hA))
 
+set_option hygiene false in
+macro "hpu" : tactic => `(tactic| (have : IsProbabilityMeasure (uniformOn (A : Set G)) := isProbabilityMeasure_uniformOn A.finite_toSet hA))
+
+set_option hygiene false in
+macro "hnc" : tactic => `(tactic| have : 0 < (H : Set G).ncard := Nat.card_pos)
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set Function Measure Filter
@@ -111,8 +116,7 @@ lemma rhoMinus_le [IsZeroOrProbabilityMeasure μ]
     (habs : ∀ y, (μ'.map (T + U)) {y} = 0 → μ.map X {y} = 0) :
     ρ⁻[X ; μ # A] ≤ KL[X ; μ # T + U ; μ'] := by
   nfG
-  have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
-    isProbabilityMeasure_uniformOn A.finite_toSet hA
+  hpu
   have E : μ'.map U = uniformOn (A : Set G) := hunif.map_eq_uniformOn hU A.finite_toSet hA
   have M : (Measure.map (Prod.fst + Prod.snd) ((μ'.map T).prod (uniformOn ↑A))) =
       (Measure.map (T + U) μ') := by
@@ -451,8 +455,7 @@ lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
       have hUA : Measurable UA := measurable_snd
       let : MeasureSpace (G × G) := ⟨μ'.prod (uniformOn (A : Set G))⟩
       have hprod : (ℙ : Measure (G × G)) = μ'.prod (uniformOn (A : Set G)) := rfl
-      have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
-        isProbabilityMeasure_uniformOn A.finite_toSet hA
+      hpu
       have : IsProbabilityMeasure (Measure.map T ℙ) := by rw [hprod, Measure.map_fst_prod]; simp [hμ']
       have h_indep : IndepFun T UA := ProbabilityTheory.indepFun_fst_snd
       have hUA_unif : IsUniform A UA := by
@@ -545,8 +548,7 @@ lemma rhoMinus_of_subgroup [IsProbabilityMeasure μ] {H : AddSubgroup G}
   have μ'_sing_real z : μ'.real {z} = (uniformOn (H : Set G)).real {z + t} := by
     rw [measureReal_def, μ'_sing]
     rfl
-  have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
-    isProbabilityMeasure_uniformOn A.finite_toSet hA
+  hpu
   have h_indep : IndepFun Prod.fst Prod.snd (μ'.prod (uniformOn (A : Set G))) := indepFun_fst_snd
   apply csInf_le bddBelow_rhoMinusSet
   simp only [rhoMinusSet, Nat.card_eq_fintype_card, Fintype.card_coe, mem_ofPred_eq]
@@ -656,8 +658,7 @@ lemma rhoMinus_of_sum [IsZeroOrProbabilityMeasure μ]
   rcases eq_zero_or_isProbabilityMeasure μ with hμ | hμ
   · grind [rhoMinus_zero_measure]
   apply le_csInf (nonempty_rhoMinusSet hA)
-  have : IsProbabilityMeasure (uniformOn (A : Set G)) :=
-    isProbabilityMeasure_uniformOn A.finite_toSet hA
+  hpu
   rintro - ⟨μ', μ'_prob, habs, rfl⟩
   obtain ⟨Ω', hΩ', m, X', Y', T, U, hm, h_indep', hX', hY', hT, hU, hXX', hYY', hTμ, hU_unif⟩ :=
     independent_copies4_nondep (X₁ := X) (X₂ := Y) (X₃ := id) (X₄ := id) hX hY measurable_id
@@ -1821,11 +1822,11 @@ lemma better_PFR_conjecture_aux {A : Set G} (h₀A : A.Nonempty) {K : ℝ}
   pka
   rcases better_PFR_conjecture_aux0 h₀A hA with ⟨H, x₀, J, IAH, IHA⟩
   have H_pos : (0 : ℝ) < (H : Set G).ncard := by
-    have : 0 < (H : Set G).ncard := Nat.card_pos
+    hnc
     positivity
   have Hne : Set.Nonempty (A ∩ (H + {x₀})) := by
     by_contra h'
-    have : 0 < (H : Set G).ncard := Nat.card_pos
+    hnc
     have : (0 : ℝ) < Nat.card (A ∩ (H + {x₀}) : Set G) := lt_of_lt_of_le (by positivity) J
     rw [not_nonempty_iff_eq_empty.1 h'] at this
     simp at this
@@ -1891,7 +1892,7 @@ theorem better_PFR_conjecture {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
       ∧ A ⊆ c + H :=
     better_PFR_conjecture_aux h₀A hA
   have H_pos : (0 : ℝ) < (H : Set G).ncard := by
-    have : 0 < (H : Set G).ncard := Nat.card_pos; positivity
+    hnc; positivity
   rcases le_or_gt ((H : Set G).ncard) (Nat.card A) with h|h
   -- If `#H ≤ #A`, then `H` satisfies the conclusion of the theorem
   · refine ⟨H, c, toFinite _, toFinite _, ?_, h, A_subs_cH⟩
